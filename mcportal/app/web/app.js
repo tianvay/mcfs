@@ -2,13 +2,16 @@
 
 const $ = (sel) => document.querySelector(sel);
 const STATUS_TEXT = {
-  online: "🟢 SERVER ONLINE",
-  offline: "🔴 SERVER OFFLINE",
-  starting: "🟡 Server startet …",
-  stopping: "🟡 Server stoppt …",
-  failed: "🔴 Server-Fehler",
+  online: "Online",
+  offline: "Server offline",
+  starting: "Server startet …",
+  stopping: "Server stoppt …",
+  failed: "Server-Fehler",
   unknown: "Status unbekannt",
 };
+// areas behind the tiles of the overview (title of the page bar)
+const TAB_TITLES = { stats: "Statistik", taler: "Sterntaler", map: "Karte", features: "Funktionen", allow: "Whitelist",
+  events: "Events", world: "Welt", donate: "Spenden", server: "Server" };
 const ACTION_TEXT = { start: "Starten", stop: "Stoppen", restart: "Neustart", update: "Update" };
 const AUDIT_TEXT = {
   SERVER_START: "Server gestartet", SERVER_STOP: "Server gestoppt", SERVER_RESTART: "Server neu gestartet",
@@ -20,6 +23,7 @@ const AUDIT_TEXT = {
 
 let state = null;
 let admin = false;
+let currentTab = "home";
 let clockOffset = 0; // server time - client time
 let lastAllowCount = null;
 let lastStatsUpdate = null;
@@ -102,8 +106,7 @@ function setAdmin(on) {
   $("#login-btn").textContent = on ? "🔓 Abmelden" : "🔒 Anmelden";
   if (!changed) return;
   connect();  // the live status carries more fields for the admin
-  const current = document.querySelector('.tabs button[aria-selected="true"]');
-  showTab(current ? current.dataset.tab : "home");
+  showTab(currentTab);
 }
 
 async function login() {
@@ -124,15 +127,33 @@ $("#login-btn").addEventListener("click", async () => {
   toast("Abgemeldet");
 });
 
-// ---------- tabs ----------
+// ---------- areas (M20: tiles on the overview, a page bar with "back" on every other page) ----------
+
+function tabAllowed(name) {
+  if (name === "home") return true;
+  const tile = document.querySelector(`.hub-tile[data-tab="${name}"]`);
+  return !!tile && (admin || !tile.closest(".admin-only")) && !tile.classList.contains("pack-hidden");
+}
 
 function showTab(name) {
-  const btn = document.querySelector(`.tabs button[data-tab="${name}"]`);
-  if (!btn || (!admin && btn.classList.contains("admin-only")) || btn.classList.contains("pack-hidden")) name = "home";
-  document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+  if (!tabAllowed(name)) name = "home";
+  const changed = name !== currentTab;
+  currentTab = name;
   document.querySelectorAll(".tab").forEach((s) => (s.hidden = s.id !== `tab-${name}`));
-  try { sessionStorage.setItem("tab", name); } catch {}
-  if (name === "home" || name === "events") loadEvents();
+  const sub = name !== "home";
+  document.body.classList.toggle("sub", sub);
+  $("#pagebar").hidden = !sub;
+  if (sub) {
+    $("#pagebar").className = `pagebar t-${name}`;
+    $("#page-title").textContent = TAB_TITLES[name];
+    Skin.icon($("#page-ic"), name);
+  }
+  // the address follows the page, so a reload stays there and "back" (button, swipe) leads home
+  const want = sub ? `#${name}` : "";
+  if (location.hash !== want) history.replaceState(history.state, "", want || location.pathname + location.search);
+  if (changed) window.scrollTo(0, 0);
+  if (name === "home") { if (admin) loadEvents(); loadHomeLines(); }  // the event list is for the admin only
+  if (name === "events") loadEvents();
   if (name === "allow" && admin) loadAllowlist();
   if (name === "stats") loadStats();
   if (name === "map") loadMap();
@@ -141,8 +162,27 @@ function showTab(name) {
   if (name === "features") loadPacks();
   if (name === "taler") loadTaler();
 }
-document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
-document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.goto)));
+
+/** from the overview into an area: a new history entry, so "back" returns */
+function openTab(name) {
+  if (!tabAllowed(name) || name === currentTab) return;
+  history.pushState({ fromHome: currentTab === "home" }, "", `#${name}`);
+  showTab(name);
+}
+window.addEventListener("popstate", () => showTab(location.hash.slice(1) || "home"));
+$("#back-btn").addEventListener("click", () => {
+  if (history.state && history.state.fromHome) history.back();
+  else showTab("home");
+});
+document.querySelectorAll(".hub-tile[data-tab]").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.goto)));
+$("#tile-login").addEventListener("click", () => login());
+
+/** the small live lines on the tiles that need their own request */
+function loadHomeLines() {
+  talerHomeLine();
+  mapPreview();
+}
 
 // ---------- status ----------
 
@@ -152,17 +192,20 @@ function render(s) {
   clockOffset = s.now - Date.now() / 1000;
 
   $("#server-name").textContent = "Minecraft Family Server";
-  const badge = $("#status-badge");
-  badge.className = `badge ${s.status}`;
-  badge.textContent = s.busy ? `🟡 ${ACTION_TEXT[s.busy] || s.busy} läuft …` : STATUS_TEXT[s.status] || s.status;
-
   const n = s.players.length;
-  $("#player-count").textContent = s.status === "online"
-    ? `${n} ${n === 1 ? "Spieler" : "Spieler"} online${s.max_players ? ` (max. ${s.max_players})` : ""}`
-    : "";
-  const list = $("#player-list");
-  list.replaceChildren(...s.players.map((p) =>
-    el("li", {}, el("span", { textContent: p.name }), el("small", { textContent: `seit ${fmtDuration(now() - p.since)}` }))));
+  const online = s.status === "online";
+  $("#status-pill").className = `pill ${s.busy ? "busy" : s.status}`;
+  $("#status-text").textContent = s.busy ? `${ACTION_TEXT[s.busy] || s.busy} läuft …`
+    : online ? (s.max_players ? `Online · ${n} von ${s.max_players}` : `Online · ${n} Spieler`)
+    : STATUS_TEXT[s.status] || s.status;
+  // the players walk in the header; a tap tells since when they are there
+  Skin.walkers(online ? s.players : [], (name) => {
+    const p = state && state.players.find((x) => x.name === name);
+    if (p) toast(`${p.name} · seit ${fmtDuration(now() - p.since)} online`);
+  });
+  $("#free-slots").textContent = !online ? "" : !n ? "Gerade ist niemand da"
+    : s.max_players ? `${Math.max(0, s.max_players - n)} ${s.max_players - n === 1 ? "Platz" : "Plätze"} frei` : "";
+  $("#tl-allow").textContent = s.allowlist_count == null ? "Wer mitspielen darf" : `${s.allowlist_count} Spieler`;
 
   $("#f-version").textContent = s.version || "–";
   $("#f-start").textContent = fmtDate(s.last_start);
@@ -203,6 +246,13 @@ function render(s) {
 function tickUptime() {
   if (!state) return;
   $("#f-uptime").textContent = state.started_at ? fmtDuration(now() - state.started_at) : "–";
+  const u = state.update;
+  const updating = u && u.job && u.job.state === "running";
+  $("#tl-server-badge").hidden = !(u && (u.available || updating));
+  $("#tl-server-badge").textContent = updating ? "Update läuft" : "Update da";
+  $("#tl-server").textContent = state.busy ? `${ACTION_TEXT[state.busy] || state.busy} läuft …`
+    : state.status === "online" && state.started_at ? `Läuft seit ${fmtDuration(now() - state.started_at)}`
+    : STATUS_TEXT[state.status] || state.status;
 }
 setInterval(tickUptime, 1000);
 
@@ -624,8 +674,7 @@ async function loadAudit() {
     document.body.classList.toggle("admin", admin);
     $("#login-btn").textContent = admin ? "🔓 Abmelden" : "🔒 Anmelden";
   } catch { /* stays logged out */ }
-  let initial = "home";
-  try { initial = sessionStorage.getItem("tab") || "home"; } catch {}
-  showTab(initial);
+  currentTab = null;  // first showTab always draws
+  showTab(location.hash.slice(1) || "home");  // a reload stays on its page
   connect();
 })();

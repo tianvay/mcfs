@@ -136,8 +136,8 @@ document.getElementById("packs-restart-btn").addEventListener("click", async () 
 // called from render() in app.js with every status update
 function packsOnState(s) {
   const p = s.packs || { off: [], restart_needed: false };
-  // no events pack running: the whole tab disappears
-  const eventsTab = document.querySelector('.tabs button[data-tab="events"]');
+  // no events pack running: the whole area (its tile) disappears
+  const eventsTab = document.querySelector('.hub-tile[data-tab="events"]');
   eventsTab.classList.toggle("pack-hidden", p.off.includes("mcportal_events"));
   if (eventsTab.classList.contains("pack-hidden") && !$("#tab-events").hidden) showTab("home");
   const key = `${p.off.join(",")}|${p.restart_needed}|${s.status}|${s.busy}`;

@@ -51,11 +51,42 @@ async function loadMapWaypoints() {
 function mapOnState(s) {
   if (!s.map) return;
   renderMapState(s.map);
+  if (s.map.build !== mapPreviewBuild && mapPreviewBuild !== null && !$("#tab-home").hidden) mapPreview();
   const visible = !$("#tab-map").hidden;
   if (s.map.build !== mapBuild && visible) loadMap();
   const wpKey = String(s.waypoints && s.waypoints.updated);
   if (mapWaypointsKey !== null && wpKey !== mapWaypointsKey && visible) loadMapWaypoints();
   mapWaypointsKey = wpKey;
+}
+
+/** overview tile (M20): the coarsest map level of the overworld as its picture */
+let mapPreviewBuild = null;
+async function mapPreview() {
+  try {
+    const m = await api("GET", "/api/map");
+    const dims = m.index && m.index.dims;
+    const dimName = dims && (dims.overworld ? "overworld" : Object.keys(dims)[0]);
+    if (!dimName || m.index.build === mapPreviewBuild) return;
+    const tiles = dims[dimName].tiles;
+    const level = Math.max(...Object.keys(tiles).map(Number));
+    const list = tiles[level];
+    if (!list || !list.length) return;
+    mapPreviewBuild = m.index.build;
+    const xs = list.map((t) => t[0]), zs = list.map((t) => t[1]);
+    const x0 = Math.min(...xs), z0 = Math.min(...zs);
+    const c = $("#tl-map-canvas");
+    c.width = (Math.max(...xs) - x0 + 1) * 256;
+    c.height = (Math.max(...zs) - z0 + 1) * 256;
+    const g = c.getContext("2d");
+    await Promise.all(list.map(([x, z]) => new Promise((done) => {
+      const img = new Image();
+      img.onload = () => { g.drawImage(img, (x - x0) * 256, (z - z0) * 256); done(); };
+      img.onerror = done;
+      img.src = `/api/map/tiles/${m.index.build}/${dimName}/${level}/${x}_${z}.png`;
+    })));
+    c.hidden = false;
+    c.closest(".hub-tile").classList.add("has-map");
+  } catch { /* the tile stays without picture */ }
 }
 
 function renderMapState(m) {
@@ -65,6 +96,7 @@ function renderMapState(m) {
     : m.running === "render" ? `⏳ Karte wird gezeichnet …${m.progress ? ` (${m.progress} Chunks)` : ""}`
     : "🔄 Jetzt neu zeichnen";
   $("#map-stand").textContent = m.rendered_at ? fmtDate(m.rendered_at) : "noch nie";
+  $("#tl-map").textContent = m.rendered_at ? `Stand ${fmtDate(m.rendered_at)}` : "Die Welt von oben";
   $("#map-next").textContent = m.next_run ? fmtDate(m.next_run) : "–";
   const err = $("#map-error");
   err.hidden = !m.error;

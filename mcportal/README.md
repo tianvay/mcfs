@@ -17,7 +17,7 @@ app/
 ├── audit.py                 Aktionsprotokoll (/var/lib/mcportal/audit.jsonl)
 ├── adapters/base.py         Schnittstelle zum Minecraft-Server
 ├── adapters/bedrock/        einzige Stelle mit Bedrock-/systemd-Wissen
-└── web/                     HTML/CSS/JS ohne Build-Schritt
+└── web/                     HTML/CSS/JS ohne Build-Schritt (skin.js: Skins und Kopf-Deko, M20)
 deploy/
 ├── install.sh               Installation S1–S5, M1, M3 (kein Minecraft-Neustart)
 ├── m2-console.sh            M2: Konsole + sauberer Stop (apply | rollback | status)
@@ -96,6 +96,13 @@ es geht keine Chat-Nachricht raus). Jede Spende steht im Protokoll (`DONATE`).
   öffentlichen Repository: Das Portal lädt jedes Bild beim ersten Anschauen nach
   `/var/lib/mcportal/item-icons/<release>/`. Ohne Internet oder ohne passende Textur zeigt der Tab einen
   Platzhalter. Laub und Gras sind grau, weil Minecraft sie erst im Spiel einfärbt.
+
+## Aussehen (Skins)
+
+Die Übersicht zeigt oben die Spieler, die gerade online sind, als laufende Figuren und darunter eine Kachel je
+Bereich. Unten auf jeder Seite wählt man den Skin: **Wiese** (Minecraft-Look, hell und dunkel nach Gerät) oder
+**Mocha** (Catppuccin Mocha, dunkel). Jedes Gerät merkt sich seine Wahl, die Funktionen sind dieselben. Details und
+wie man einen Skin ergänzt: [`../docs/19-portal-skins.md`](../docs/19-portal-skins.md).
 
 ## Sterntaler
 

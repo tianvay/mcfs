@@ -7,6 +7,10 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
+- [ ] **Portal-Design mit Skins (M20)** (`docs/19-portal-skins.md`): auf dem Laptop `sudo bash ~/mcportal-src/deploy/install.sh`,
+      dann am iPad und Handy ansehen: laufen die Figuren, wenn jemand spielt? Wechsel Wiese/Mocha, Zurück-Geste,
+      Kartenbild auf der Kachel (lokal ohne echte Karte nicht prüfbar), Gast- und Admin-Ansicht.
+
 - [ ] **Sterntaler und Shop (M19)** (`docs/18-sterntaler-shop.md`): auf dem Laptop installieren, dann im Spiel `/shop`
       öffnen und kaufen; Bergbrecher (3 × 3 × 3, fällt beim Zielblock das Richtige? Tempo wie Diamant?), Axt an einem
       Baum und an einer Blockhütte, Magnet in Schnellleiste und Zweithand, Sichel auf dem Feld, Abnutzung. Im Log

@@ -42,6 +42,16 @@ function shopOffer(items, currency) {
       el("small", { textContent: i.desc })))));
 }
 
+/** line on the overview tile: who leads (M20) */
+async function talerHomeLine() {
+  if (talerOff(state)) return;
+  try {
+    const data = await api("GET", "/api/sterntaler");
+    const top = data.installed && data.players.find((p) => p.balance > 0);
+    $("#tl-taler").textContent = top ? `${top.name} führt mit ${top.balance} ⭐` : "Rangliste und Shop";
+  } catch { /* the tile keeps its plain text */ }
+}
+
 function renderTaler(data) {
   talerData = data;
   const cur = data.currency;
@@ -101,11 +111,12 @@ document.getElementById("taler-form").addEventListener("submit", async (ev) => {
 
 // called from render() in app.js with every status update
 function talerOnState(s) {
-  // shop pack switched off (tab Funktionen): no tab, no tiles
-  const tab = document.querySelector('.tabs button[data-tab="taler"]');
+  // shop pack switched off (tab Funktionen): no area, no tiles
+  const tab = document.querySelector('.hub-tile[data-tab="taler"]');
   tab.classList.toggle("pack-hidden", talerOff(s));
   if (talerOff(s) && talerVisible()) showTab("home");
   const key = `${s.sterntaler && s.sterntaler.updated}`;
   if (talerKey !== key && talerKey !== null && talerVisible()) loadTaler();
+  if (talerKey !== key && talerKey !== null && !$("#tab-home").hidden) talerHomeLine();
   talerKey = key;
 }

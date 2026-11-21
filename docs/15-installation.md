@@ -83,6 +83,10 @@ und `/shop` sind vom ersten Start an da, das Portal zeigt den Tab „Sterntaler�
 `server.properties`-Wert und kein Systempaket. Eine neue Welt hat keine Event-Geschichte, also auch kein
 Startguthaben.
 
+**Portal-Design (M20, [Portal-Design mit Skins](19-portal-skins.md)):** Kacheln, laufende Spielerfiguren und die
+Skins Wiese und Mocha sind reine Portal-Dateien. `deploy/install.sh` kopiert sie mit dem Ordner `app/`. Es braucht
+keinen eigenen Schritt, kein Systempaket und keine Schriftdateien. Den Skin wählt jedes Gerät unten im Portal selbst.
+
 **`server.properties`:** Mojangs Datei plus `provision/server.properties.overrides`, darunter `allow-cheats=true`,
 `content-log-console-output-enabled=true`, `content-log-level=warning` und `texturepack-required=true`. Dazu kommen
 Name, Welt, Seed, Spielmodus und Ports aus `server.conf`.

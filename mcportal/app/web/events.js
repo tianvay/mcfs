@@ -103,8 +103,11 @@ function renderHomeHint() {
   const card = $("#home-event");
   const list = eventsData ? eventsData.active : [];
   card.hidden = !list.length;
+  $("#tl-events-badge").hidden = !list.length;
+  const text = list.map((a) => `${eventName(a.type)} ${evProgress(a).timer}`).join(" · ");
+  $("#tl-events").textContent = list.length ? text : "Starten und Automatik";
   if (!list.length) return;
-  $("#home-event-text").textContent = list.map((a) => `${eventName(a.type)} ${evProgress(a).timer}`).join(" · ");
+  $("#home-event-text").textContent = text;
 }
 
 function eventsOnState(s) {

@@ -3,7 +3,7 @@
 Self-hosted Minecraft-Bedrock-Server fürs Heimnetz mit einem kleinen Webportal
 (`http://<server>:8080`): Status, Spieler online, Start/Stop, Whitelist mit Operator-Status,
 Update per Knopfdruck mit Backup und Rollback, Block-Statistik pro Spieler, Weltkarte, Events mit
-Sterntalern und Shop.
+Sterntalern und Shop. Das Portal ist für Handy und iPad gemacht und hat zwei Skins zur Wahl: Wiese und Mocha.
 
 > Stand: läuft auf einem Linux-Mint-Laptop. Ein frischer Ubuntu-Server lässt sich mit einem Befehl genauso
 > einrichten (siehe [Installation](#installation)).
@@ -57,7 +57,8 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 16. [Funktionen ein- und ausschalten](docs/16-funktionen-schalten.md) – Packs im Portal, auch reines Vanilla, M17
 17. [Wie oft kommen Events?](docs/17-event-haeufigkeit.md) – Schieberegler 1–4 Stunden gemeinsamer Spielzeit, M18
 18. [Sterntaler und Shop](docs/18-sterntaler-shop.md) – bei Events verdienen, mit `/shop` Werkzeuge kaufen, M19
-19. [To-dos](docs/TODO.md)
+19. [Portal-Design mit Skins](docs/19-portal-skins.md) – Kacheln, laufende Spielerfiguren, Skins Wiese und Mocha, M20
+20. [To-dos](docs/TODO.md)
 
 ## Grundsätze
 

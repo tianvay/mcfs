@@ -11,35 +11,31 @@
   <meta name="apple-mobile-web-app-title" content="Minecraft">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <script src="/static/skin-init.js"></script>
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-  <header class="top">
-    <h1>🎮 <span id="server-name">Minecraft Family Server</span></h1>
-    <span id="conn" class="conn" title="Live-Verbindung">●</span>
+  <!-- header (M20): sky or aurora depending on the skin, the online players walk on the ground -->
+  <header class="hero" id="hero">
+    <div class="hero-top">
+      <div>
+        <h1 id="server-name">Minecraft Family Server</h1>
+        <span id="status-pill" class="pill"><span id="conn" class="conn" title="Live-Verbindung"></span><span id="status-text">…</span></span>
+      </div>
+      <button id="login-btn" class="login" type="button">🔒 Anmelden</button>
+    </div>
+    <div class="walkers" id="walkers"><span id="free-slots" class="free"></span></div>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="home" aria-selected="true">Übersicht</button>
-    <button role="tab" class="admin-only" data-tab="allow" aria-selected="false">Whitelist</button>
-    <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
-    <button role="tab" data-tab="taler" aria-selected="false">Sterntaler</button>
-    <button role="tab" class="admin-only" data-tab="events" aria-selected="false">Events</button>
-    <button role="tab" class="admin-only" data-tab="world" aria-selected="false">Welt</button>
-    <button role="tab" class="admin-only" data-tab="donate" aria-selected="false">Spenden</button>
-    <button role="tab" data-tab="map" aria-selected="false">Karte</button>
-    <button role="tab" data-tab="features" aria-selected="false">Funktionen</button>
-    <button role="tab" class="admin-only" data-tab="server" aria-selected="false">Server</button>
-  </nav>
+  <div id="pagebar" class="pagebar" hidden>
+    <button id="back-btn" class="back" type="button">‹ Übersicht</button>
+    <span id="page-ic" class="ic"></span>
+    <h2 id="page-title"></h2>
+  </div>
 
   <main>
-    <!-- Übersicht -->
+    <!-- Übersicht: facts and one tile per area -->
     <section id="tab-home" class="tab">
-      <div class="card status-card">
-        <div id="status-badge" class="badge">…</div>
-        <div class="players-count"><span id="player-count">–</span></div>
-        <ul id="player-list" class="player-list"></ul>
-      </div>
       <div id="home-event" class="card update-hint event-hint admin-only" hidden>
         <span>🎉 <span id="home-event-text"></span></span>
         <button class="btn primary small" data-goto="events">Ansehen</button>
@@ -48,16 +44,39 @@
         <span id="home-update-text"></span>
         <button class="btn primary small" data-goto="server">Ansehen</button>
       </div>
-      <dl class="facts card">
+      <dl class="facts strip">
         <div><dt>Version</dt><dd id="f-version">–</dd></div>
         <div><dt>Laufzeit</dt><dd id="f-uptime">–</dd></div>
         <div><dt>Letzter Start</dt><dd id="f-start">–</dd></div>
         <div><dt>Letztes Update</dt><dd id="f-update">–</dd></div>
         <div class="admin-only"><dt>Whitelist</dt><dd id="f-allow">–</dd></div>
       </dl>
-      <div class="row admin-only">
-        <button class="btn" data-goto="allow">📋 Whitelist</button>
-        <button class="btn" data-goto="server">⚙️ Server</button>
+      <div class="hub">
+        <button class="hub-tile t-stats" type="button" data-tab="stats"><span class="ic" data-ic="stats"></span>
+          <b>Statistik</b><small id="tl-stats">Spielzeit, Erfolge und Rekorde</small></button>
+        <button class="hub-tile t-taler" type="button" data-tab="taler"><span class="ic" data-ic="taler"></span>
+          <b>Sterntaler</b><small id="tl-taler">Rangliste und Shop</small></button>
+        <button class="hub-tile t-map wide" type="button" data-tab="map"><canvas id="tl-map-canvas" class="tile-map px" hidden></canvas>
+          <span class="ic" data-ic="map"></span><b>Karte</b><small id="tl-map">Die Welt von oben</small></button>
+        <button class="hub-tile t-features" type="button" data-tab="features"><span class="ic" data-ic="features"></span>
+          <b>Funktionen</b><small>Was läuft, mit Rezepten</small></button>
+        <button id="tile-login" class="hub-tile t-lock lock public-only" type="button"><span class="ic" data-ic="lock"></span>
+          <b>Verwaltung</b><small>Nach dem Anmelden</small></button>
+      </div>
+      <p class="hub-sec admin-only">Verwaltung</p>
+      <div class="hub admin-only">
+        <button class="hub-tile t-allow" type="button" data-tab="allow"><span class="ic" data-ic="allow"></span>
+          <b>Whitelist</b><small id="tl-allow">Wer mitspielen darf</small></button>
+        <button class="hub-tile t-events" type="button" data-tab="events"><span class="ic" data-ic="events"></span>
+          <span id="tl-events-badge" class="hub-badge live" hidden>läuft</span>
+          <b>Events</b><small id="tl-events">Starten und Automatik</small></button>
+        <button class="hub-tile t-world" type="button" data-tab="world"><span class="ic" data-ic="world"></span>
+          <b>Welt</b><small>Wetter und Tageszeit</small></button>
+        <button class="hub-tile t-donate" type="button" data-tab="donate"><span class="ic" data-ic="donate"></span>
+          <b>Spenden</b><small>Items verschenken</small></button>
+        <button class="hub-tile t-server wide" type="button" data-tab="server"><span class="ic" data-ic="server"></span>
+          <span id="tl-server-badge" class="hub-badge" hidden>Update</span>
+          <b>Server</b><small id="tl-server">Starten, Updates, Protokoll</small></button>
       </div>
     </section>
 
@@ -86,7 +105,6 @@
       </div>
     </section>
 
-    <!-- Server -->
     <!-- Events -->
     <section id="tab-events" class="tab" hidden>
       <div class="card events-card">
@@ -304,7 +322,8 @@
   </main>
 
   <footer class="foot">
-    <button id="login-btn" class="btn small" type="button">🔒 Anmelden</button>
+    <span class="foot-label" id="skin-label">Aussehen</span>
+    <div id="skin-seg" class="seg" role="group" aria-labelledby="skin-label"></div>
   </footer>
 
   <dialog id="dlg">
@@ -319,6 +338,7 @@
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <script src="/static/skin.js"></script>
   <script src="/static/map.js"></script>
   <script src="/static/events.js"></script>
   <script src="/static/donate.js"></script>
