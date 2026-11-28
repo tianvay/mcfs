@@ -2,7 +2,11 @@
 
 Stand: 2026-11-28
 
-## Pack 2.1.0 (M22): Tageszeit für den Portal-Kopf
+## Pack 2.1.1 (M22): Tageszeit für den Portal-Kopf
+
+2.1.0 hatte die Tageszeit an die Startzeile gehängt; die Installationsskripte erkennen die Startzeile dann nicht
+und rollen zurück (so geschehen am 28.11. auf dem Laptop). 2.1.1 lässt die Startzeile unverändert
+`{"v":2,"started":true}` und schreibt die Tageszeit direkt danach in eine eigene Zeile.
 
 Jede Zeile trägt zusätzlich `"sky":{"t":<Tageszeit 0–23999>,"m":<Mondphase 0–7>}` (dazu `"stop":true`, wenn
 `doDaylightCycle` aus ist). Springt die Zeit (Schlafen, `/time set`), kommt sofort eine Zeile mit nur `sky`. Die

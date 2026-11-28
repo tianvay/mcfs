@@ -1,6 +1,6 @@
 # Tageszeit aus Minecraft im Portal-Kopf (Änderung M22)
 
-Stand: 2026-11-28 · Statistik-Pack 2.1.0 und Portal
+Stand: 2026-11-28 · Statistik-Pack 2.1.1 und Portal
 
 Der Himmel im Portal-Kopf richtet sich jetzt nach der Uhrzeit **in Minecraft**, nicht mehr nach der Uhr des Geräts.
 Sonne und Mond wandern über den Himmel, der Mond zeigt seine echte Phase. Rechts oben unter „Anmelden“ steht die
@@ -17,17 +17,18 @@ Uhrzeit im Spiel, z. B. „☀️ 14:30 in Minecraft“. Das ist für alle sicht
   Tagsüber wird das Polarlicht warm (Pfirsich, Gelb, Himmelblau) und die Sterne verblassen. Nachts bleibt es das
   violette Polarlicht wie bisher, in der Dämmerung ein dunkles Rosé.
 - Auf den Unterseiten (kleiner Kopf) läuft die Bahn flacher mit, die Uhrzeit ist dort ausgeblendet.
-- Ist das Statistik-Pack aus oder älter als 2.1.0 oder der Server aus, gilt wie bisher die Uhr des Geräts
+- Ist das Statistik-Pack aus oder älter als 2.1.1 oder der Server aus, gilt wie bisher die Uhr des Geräts
   (Nacht zwischen 20 und 7 Uhr), und es gibt keine Uhrzeit.
 - Events gehen vor: Bei Unwetter, Blutmond usw. (M21) zeigt der Kopf deren Himmel.
 
 ## Wie es funktioniert
 
 Bedrock gibt die Tageszeit nur an Skripte heraus (`world.getTimeOfDay()`, `world.getMoonPhase()`). Das Statistik-Pack
-schreibt ohnehin alle 20 Sekunden eine Zeile ins Log, solange jemand spielt. Ab 2.1.0 hängt es daran
+schreibt ohnehin alle 20 Sekunden eine Zeile ins Log, solange jemand spielt. Ab 2.1.1 hängt es daran
 `"sky":{"t":<0–23999>,"m":<0–7>}` an, dazu `"stop":true`, wenn die Spielregel `doDaylightCycle` aus ist. Springt die
 Zeit, weil jemand schläft (auf dem Server reicht ein Spieler, `playerssleepingpercentage 1`) oder `/time set` benutzt
-wird, schreibt das Pack sofort eine Zeile mit nur `sky`. Weitere Logzeilen gibt es nicht.
+wird, schreibt das Pack sofort eine Zeile mit nur `sky`, ebenso einmal direkt nach seiner Startzeile. Weitere
+Logzeilen gibt es nicht. Die Startzeile selbst bleibt unverändert `{"v":2,"started":true}`, siehe unten.
 
 Das Portal merkt sich die letzte Meldung (`/var/lib/mcportal/stats.json`, Feld `sky`) und gibt sie im öffentlichen
 Statusfeld `sky` heraus (`PUBLIC_STATUS`). Zwischen zwei Meldungen rechnet die Seite selbst weiter: 20 Ticks pro
@@ -37,23 +38,36 @@ Zeit 0 ist 6 Uhr morgens, 6000 ist Mittag, 18000 Mitternacht.
 
 Ältere Portale ignorieren das neue Feld, die Statistik zählt unverändert (Format bleibt `"v":2`).
 
+## Fehler mit 2.1.0 (28.11.2026)
+
+Die erste Fassung (2.1.0) hängte die Tageszeit an die Startzeile: `{"v":2,"started":true,"sky":{…}}`. Die
+Installationsskripte (`world-pack.sh`, `m5-stats-pack.sh`, `provision/lib.sh`) warten nach dem Neustart aber auf
+genau `{"v":…,"started":true}`. Auf dem Laptop lief 2.1.0 deshalb ab 23:20 und meldete die Tageszeit, doch
+`world-pack.sh` erkannte die Startzeile nicht, wartete 400 Sekunden und stellte um 23:27 wieder 2.0.1 her. Danach kam
+keine Tageszeit mehr, und das Portal blendete die Uhrzeit nach 90 Sekunden aus.
+
+2.1.1 schreibt die Startzeile wieder genau wie vorher und die Tageszeit in einer eigenen Zeile direkt danach. Der
+neue Test `mcportal/tests/test_pack_startline.py` prüft für alle Packs, dass die Startzeile zum Muster der Skripte
+passt.
+
 ## Dateien
 
 | Datei | Änderung |
 |---|---|
 | `mcportal/minecraft-pack/mcportal_stats/scripts/main.js` | `sky` an jeder Zeile und an der Startzeile; Zeitsprünge sofort melden |
-| `mcportal/minecraft-pack/mcportal_stats/manifest.json` | Version 2.1.0 |
+| `mcportal/minecraft-pack/mcportal_stats/manifest.json` | Version 2.1.1 |
 | `mcportal/app/services/stats.py` | `sky` prüfen, speichern, als Statusfeld herausgeben |
 | `mcportal/app/main.py` | `sky` in `PUBLIC_STATUS` |
 | `mcportal/app/adapters/fake.py` | Testserver meldet eine laufende Tageszeit |
 | `mcportal/app/web/skin.js` | `Skin.sky()`: Bahn, Tagesabschnitt, Mondphase, Uhrzeit; Geräte-Uhr nur noch als Rückfall |
 | `mcportal/app/web/app.js`, `index.html`, `app.css` | Aufruf, Uhrzeit-Feld, Aussehen für Wiese und Mocha |
 | `mcportal/tests/test_stats.py` | Test: `sky` wird geprüft, gespeichert, zählt nichts |
+| `mcportal/tests/test_pack_startline.py` | Test: Startzeile aller Packs passt zu den Installationsskripten |
 
 ## Installation, Sicherung, Rückweg
 
 **Neuer Server:** nichts Neues. `provision/packs.list` enthält `mcportal_stats` schon, die Version kommt aus
-`manifest.json`. `setup.sh --install` bringt also 2.1.0 mit, `deploy/install.sh` das Portal.
+`manifest.json`. `setup.sh --install` bringt also 2.1.1 mit, `deploy/install.sh` das Portal.
 
 **Familienserver (Laptop) aktualisieren.** Den Stand habe ich nach `~/mcportal-src/` kopiert. Das Pack braucht einen
 Minecraft-Neustart, also dann installieren, wenn niemand spielt. `world-pack.sh` wartet auf die Startzeile des Packs
@@ -71,7 +85,7 @@ und stellt sonst den alten Stand wieder her.
    sudo bash ~/mcportal-src/deploy/install.sh
    ```
 
-3. Auf dem Laptop das Statistik-Pack 2.1.0 in die Welt bringen (Minecraft startet einmal neu):
+3. Auf dem Laptop das Statistik-Pack 2.1.1 in die Welt bringen (Minecraft startet einmal neu):
 
    ```bash
    sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats apply

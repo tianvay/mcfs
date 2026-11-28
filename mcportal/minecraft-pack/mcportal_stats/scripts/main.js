@@ -13,7 +13,7 @@
 //   xp                experience points collected (only gains, spending XP doesn't subtract)
 //   time              seconds online
 // Since 2.1.0 (M22) every line also carries the sky for the portal header, and a jump of the time (sleeping,
-// /time set) sends a line at once:
+// /time set) sends a line at once, and so does the start (2.1.1: in a line of its own after the unchanged startup line):
 //   "sky":{"t":<time of day 0-23999>,"m":<moon phase 0-7, 0 = full moon>,"stop":true (only if doDaylightCycle is off)}
 // Uses only the stable @minecraft/server API - no experiments in the world.
 // console.warn on purpose: the server runs with content-log-level=warning, which
@@ -246,8 +246,9 @@ system.runInterval(() => {
   try { watchSky(); } catch { /* world not ready yet */ }
 }, SAMPLE_TICKS);
 
+// The startup line stays exactly as it is: the install scripts (world-pack.sh, m5-stats-pack.sh, provision/lib.sh)
+// look for '{"v":2,"started":true}' and roll back otherwise. The sky follows in a line of its own.
 system.run(() => {
-  let s = null;
-  try { s = sky(); } catch { /* world not ready yet */ }
-  console.warn(`${TAG} ${JSON.stringify(s ? { v: 2, started: true, sky: s } : { v: 2, started: true })}`);
+  console.warn(`${TAG} {"v":2,"started":true}`);
+  try { console.warn(`${TAG} ${JSON.stringify({ v: 2, sky: sky() })}`); } catch { /* world not ready yet */ }
 });

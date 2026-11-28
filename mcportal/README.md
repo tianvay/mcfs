@@ -109,7 +109,7 @@ Kopfgeld, den fallenden Meteoriten und seinen Krater, Regen, Blutmond … Das is
 Anmeldung (Statusfeld `scene`, ohne Koordinaten). Details: [`../docs/20-events-im-kopf.md`](../docs/20-events-im-kopf.md).
 
 Sonne und Mond im Kopf folgen der Uhrzeit **in Minecraft**, mit echter Mondphase, und rechts oben steht
-„☀️ 14:30 in Minecraft“. Die Tageszeit meldet das Statistik-Pack ab 2.1.0 (Statusfeld `sky`). Ohne das Pack gilt die
+„☀️ 14:30 in Minecraft“. Die Tageszeit meldet das Statistik-Pack ab 2.1.1 (Statusfeld `sky`). Ohne das Pack gilt die
 Uhr des Geräts. Mocha zeigt statt der Pixel-Sonne einen Lichtpunkt auf einer Umlaufbahn. Details:
 [`../docs/21-tageszeit.md`](../docs/21-tageszeit.md).
 

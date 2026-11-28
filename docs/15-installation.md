@@ -90,7 +90,7 @@ keinen eigenen Schritt, kein Systempaket und keine Schriftdateien. Den Skin wäh
 **Events im Portal-Kopf (M21, [Laufende Events im Portal-Kopf](20-events-im-kopf.md)):** ebenfalls nur Portal-Dateien
 (`app/`), die `deploy/install.sh` mitkopiert. Das Bild erscheint, sobald das Events-Pack läuft und ein Event startet.
 
-**Tageszeit im Portal-Kopf (M22, [Tageszeit aus Minecraft](21-tageszeit.md)):** kommt vom Statistik-Pack ab 2.1.0,
+**Tageszeit im Portal-Kopf (M22, [Tageszeit aus Minecraft](21-tageszeit.md)):** kommt vom Statistik-Pack ab 2.1.1,
 das `provision/packs.list` schon enthält (Version aus `manifest.json`). Kein eigener Schritt, keine Spielregel,
 kein Systempaket.
 

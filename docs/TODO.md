@@ -78,7 +78,7 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
       Gejagter“), Tierwanderung („Tierfreund“), Elite-Mob („Bosskiller“), Der eine Zombie („David gegen Goliath“),
       Königin der Nacht (große Spinne + kleine, „Arachnidenjäger“), Geisterstunde (unsichtbare Gegner, „Ich habe
       nichts gesehen“).
-- [ ] Karte K3 Spielerpositionen (Statistik-Pack 2.1.0) · K4 nur Geändertes neu zeichnen, Biom-Färbung
+- [ ] Karte K3 Spielerpositionen (Statistik-Pack 2.2.0) · K4 nur Geändertes neu zeichnen, Biom-Färbung
       (Plan: `docs/08-karte.md`).
 - [ ] Welt-Umzug auf einen neuen Server (`setup.sh --install` startet immer mit neuer Welt).
 - [ ] **Web-Konsole** und **Log-Ansicht**.

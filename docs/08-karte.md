@@ -76,7 +76,7 @@ von 60 s; zusätzlich schreibt das Portal vor `hold` eine Markierungsdatei und s
   Wegpunkte; Klick springt hin (auch ins Ende). Nether-Wegpunkte stehen in der Liste, sind aber nicht
   anklickbar (Nether wird nicht gezeichnet). Schalter „Wegpunkte zeigen“. Neue, umbenannte oder gelöschte
   Wegpunkte erscheinen ohne Neuzeichnen der Karte nach wenigen Sekunden. Gelöschte (Ruinen) erscheinen nicht.
-- **Spieler:** braucht eine kleine Erweiterung des Statistik-Packs (2.1.0): alle 30 s je Online-Spieler
+- **Spieler:** braucht eine kleine Erweiterung des Statistik-Packs (2.2.0): alle 30 s je Online-Spieler
   eine Zeile `{"v":1,"event":"pos","player":…,"dim":…,"x":…,"y":…,"z":…}`. Das Portal zeigt
   Online-Spieler live (SSE) und offline Spieler mit „zuletzt gesehen“. Das ist eine Änderung an der
   Minecraft-Installation und läuft nach dem üblichen Ablauf (Backup → Upgrade → Prüfen, Rückweg über
@@ -89,7 +89,7 @@ von 60 s; zusätzlich schreibt das Portal vor `hold` eine Markierungsdatei und s
 |---|---|---|
 | **K1** | LevelDB-/Chunk-Leser, Renderer, Kacheln, Viewer, Tab „Karte“, Knopf + Nachtlauf; Oberwelt und Ende | nur Konsolenbefehle `save hold/query/resume` |
 | **K2** | Wegpunkte und Weltspawn auf der Karte | keiner |
-| **K3** | Spielerpositionen (Statistik-Pack 2.1.0) | Pack-Upgrade |
+| **K3** | Spielerpositionen (Statistik-Pack 2.2.0) | Pack-Upgrade |
 | **K4** | inkrementell (nur geänderte Chunks neu), Biom-Färbung von Gras/Laub/Wasser | keiner |
 
 Jede Phase wird zuerst gegen Kopien der echten Welt und den Testserver (`~/bds-test`) geprüft.
