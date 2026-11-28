@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import {
   book, canAfford, cubeOffsets, emptyAccount, fieldOffsets, isCubeBlock, isLeaves, isLog, isRipe, ITEMS, parseControl,
-  readAccount, REWARDS, rewardsFor, treeLogs, wear,
+  holidayReward, readAccount, REWARDS, rewardsFor, treeLogs, wear,
 } from "../scripts/core.js";
 
 test("taking part in an event is worth 5, and nothing costs more than four of them", () => {
@@ -133,4 +133,17 @@ test("wear", () => {
   assert.deepEqual(wear(10, 100, 27), { damage: 37, broken: false });
   assert.deepEqual(wear(90, 100, 10), { damage: 100, broken: true });
   assert.deepEqual(wear(5, 100, -3), { damage: 5, broken: false });
+});
+
+test("gifts of the holidays pack become bookings, nothing else does", () => {
+  assert.deepEqual(holidayReward({ v: 1, kind: "gift", holiday: "advent", player: "Steve", amount: 5,
+    detail: "Adventskalender, Türchen 2" }),
+  { player: "Steve", amount: 5, reason: "holiday", detail: "Adventskalender, Türchen 2" });
+  for (const n of [null, {}, { kind: "gift", player: "Steve" }, { kind: "gift", player: "Steve", amount: 0 },
+    { kind: "gift", player: "Steve", amount: 51 }, { kind: "gift", player: "", amount: 5 },
+    { kind: "gift", player: "Steve", amount: 2.5 }, { kind: "fine", player: "Steve", amount: 5 }]) {
+    assert.equal(holidayReward(n), null, JSON.stringify(n));
+  }
+  // counts as earned, like an event
+  assert.deepEqual(book({ b: 1, e: 1 }, 5, "holiday").account, { b: 6, e: 6 });
 });

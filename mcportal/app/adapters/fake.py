@@ -196,6 +196,7 @@ class FakeAdapter:
             if getattr(self, "_shop_boot_due", None) and time.time() > self._shop_boot_due:
                 self._shop_boot_due = None
                 self._shop_boot()
+                self._hol_boot()
             if self._state == "active" and time.time() - last_stats > 8:
                 last_stats = time.time()
                 self._emit_stats()
@@ -404,6 +405,51 @@ class FakeAdapter:
         from .bedrock.commands import shop_seed
         shop_seed(name, amount)  # same validation as the real console command
         self._shop_book(name, amount, "seed")
+
+    # ---------- holidays pack (advent calendar, M23) ----------
+
+    FAKE_ADVENT = [[1, "16 Kekse", None], [2, "5 Sterntaler + 8 Brot", None], [3, "16 Fackeln + 8 Laternen", None],
+                   [4, "Sattel", None], [5, "4 Enderperlen", None], [6, "Eisenstiefel mit Schutz I + 16 Kekse", "Nikolaus"],
+                   [7, "10 Smaragde", None], [8, "5 Sterntaler + 8 Kürbiskuchen", None], [9, "Kuchen", None],
+                   [10, "2 Diamanten", None], [11, "32 Steinziegel + 16 Glas", None], [12, "16 Erfahrungsfläschchen", None],
+                   [13, "8 Goldbarren", None], [14, "2 Namensschilder", None],
+                   [15, "5 Sterntaler + 8 Goldene Karotten", None], [16, "16 Feuerwerksraketen", None],
+                   [17, "2 Goldene Äpfel", None], [18, "Schallplatte", None], [19, "3 Diamanten", None],
+                   [20, "5 Sterntaler + 16 Steaks", None], [21, "32 Knochenmehl", None], [22, "16 Leuchtsteine", None],
+                   [23, "Totem der Unsterblichkeit", None], [24, "Elytren + 32 Feuerwerksraketen", "Heiligabend"]]
+
+    def _hol_log(self, payload: dict) -> None:
+        self._log("[Scripting] [mcportal-holidays] " + json.dumps({"v": 1, **payload}, ensure_ascii=False))
+
+    def _hol_state(self) -> None:
+        self._hol_log({"event": "state", "holiday": "advent", "season": self._hol_season, "date": self._hol_date,
+                       "test_date": False, "players": {n: sorted(d) for n, d in self._hol.items() if d}})
+
+    def _hol_boot(self) -> None:
+        """Like the holidays pack at every start (MCPORTAL_TODAY pretends another day): Steve opened most doors."""
+        from ..services.holidays import advent_season, berlin_today, last_season
+        today = berlin_today()
+        s = advent_season(today)
+        self._hol_season, self._hol_date = (s[0] if s else last_season(today)), today.isoformat()
+        day = min(s[1], 24) if s else 24
+        self._hol = getattr(self, "_hol", {"Steve": {d for d in range(1, day) if d != 3}, "Alex": {1, 2} & set(range(1, day + 1))})
+        self._hol_log({"started": True})
+        self._hol_log({"event": "catalog", "holiday": "advent", "title": "Adventskalender", "doors": 24,
+                       "gifts": [{"door": d, "gift": g, "note": n} for d, g, n in self.FAKE_ADVENT]})
+        self._hol_state()
+
+    def holiday_state_live(self) -> None:
+        if getattr(self, "_hol", None) is not None:
+            self._hol_state()
+
+    def holiday_reset_live(self, holiday: str, door: int, name: str) -> None:
+        from .bedrock.commands import holiday_reset
+        holiday_reset(holiday, door, name)  # same validation as the real console command
+        if getattr(self, "_hol", None) is None:
+            return
+        self._hol.setdefault(name, set()).discard(door)
+        self._hol_log({"event": "reset", "holiday": holiday, "season": self._hol_season, "player": name, "door": door})
+        self._hol_state()
 
     def event_every_live(self, minutes: int) -> None:
         from .bedrock.commands import event_every

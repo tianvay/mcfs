@@ -8,7 +8,7 @@ const TALER_REASONS = {
   participation: "Event mitgemacht", bounty: "Kopfgeld-Boss besiegt", treasure_found: "Schatz gefunden",
   coven_defeated: "Hexenzirkel gesprengt", curse_broken: "Fluch gebrochen", meteor_hit: "Meteoriteneinschlag miterlebt",
   lightning_survived: "Blitz im Unwetter überlebt", star: "Sternstück gefunden", buy: "Gekauft",
-  seed: "Startguthaben für frühere Events", admin: "Vom Admin",
+  seed: "Startguthaben für frühere Events", admin: "Vom Admin", holiday: "Feiertagsgeschenk",
 };
 const TALER_REWARD_ORDER = ["participation", "bounty", "treasure_found", "coven_defeated", "curse_broken",
   "meteor_hit", "lightning_survived", "star"];

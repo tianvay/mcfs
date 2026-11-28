@@ -1,6 +1,6 @@
 # Sterntaler und Shop (Änderung M19)
 
-Stand: 2026-11-11 (Version 1.0.0) · Packs `mcportal_shop` (Verhalten) + `mcportal_shop_rp` (Grafik) ·
+Stand: 2026-11-29 (Version 1.1.0: Sterntaler aus dem Adventskalender, M23) · Packs `mcportal_shop` (Verhalten) + `mcportal_shop_rp` (Grafik) ·
 Portal: Tab „Sterntaler“
 
 Wer bei den Events mitmacht, verdient **Sterntaler**. Im Spiel kauft man damit vier besondere Werkzeuge. Das Portal
@@ -17,6 +17,7 @@ zeigt für alle die Kontostände und das Angebot, der Admin sieht zusätzlich je
 | Meteoriteneinschlag miterlebt | +2 |
 | Blitz im Unwetter überlebt | +2 |
 | Sternstück aufgesammelt | +1 |
+| Türchen im Adventskalender (an manchen Tagen, seit Shop 1.1.0, M23) | +5 |
 
 Im Chat steht dann z. B. `[Sterntaler] +5 Event mitgemacht – Kontostand 25. Einkaufen mit /shop`. Wer beim Ende
 eines Events schon offline ist, bekommt die Sterntaler trotzdem.

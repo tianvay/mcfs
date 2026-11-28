@@ -72,7 +72,7 @@ Danach ist das Portal unter `http://<IP des Servers>:8080` erreichbar, nur aus d
 Einen Probestart mit Kopie wie bei `--prepare` gibt es hier nicht. Es läuft noch kein Server, den man schützen
 müsste. Der echte Start wird genauso geprüft.
 
-**Packs:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop (Verhalten) sowie
+**Packs:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage (Verhalten) sowie
 Wegpunkte-, Events-, Spawnfackel-, Blaupause- und Sterntaler-Grafik. Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
 auf dem echten Server.
 Neue Welten starten mit automatischen Events **alle 90 Minuten gemeinsamer Spielzeit** (Standard im Events-Pack).
@@ -82,6 +82,12 @@ Der **Sterntaler-Shop** (M19, [Sterntaler und Shop](18-sterntaler-shop.md)) komm
 und `/shop` sind vom ersten Start an da, das Portal zeigt den Tab „Sterntaler“. Er braucht keine Spielregel, keinen
 `server.properties`-Wert und kein Systempaket. Eine neue Welt hat keine Event-Geschichte, also auch kein
 Startguthaben.
+
+**Feiertage mit Adventskalender (M23, [Adventskalender und Feiertage](22-adventskalender.md)):** das Pack
+`mcportal_holidays` kommt über `packs.list` mit (Sterntaler-Shop ab 1.1.0 bucht die Sterntaler aus den Türchen).
+Vom 1. Dezember bis 6. Januar erscheint im Portal die Kachel „Adventskalender“. Das Datum rechnet das Pack selbst in
+deutscher Zeit, die Zeitzone des Servers spielt keine Rolle. Keine Spielregel, kein `server.properties`-Wert, kein
+Systempaket, kein Grafik-Pack.
 
 **Portal-Design (M20, [Portal-Design mit Skins](19-portal-skins.md)):** Kacheln, laufende Spielerfiguren und die
 Skins Wiese und Mocha sind reine Portal-Dateien. `deploy/install.sh` kopiert sie mit dem Ordner `app/`. Es braucht

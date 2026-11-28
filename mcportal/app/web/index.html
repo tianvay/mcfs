@@ -61,6 +61,9 @@
           <b>Statistik</b><small id="tl-stats">Spielzeit, Erfolge und Rekorde</small></button>
         <button class="hub-tile t-taler" type="button" data-tab="taler"><span class="ic" data-ic="taler"></span>
           <b>Sterntaler</b><small id="tl-taler">Rangliste und Shop</small></button>
+        <button class="hub-tile t-advent pack-hidden" type="button" data-tab="advent"><span class="ic" data-ic="advent"></span>
+          <span id="tl-advent-badge" class="hub-badge live" hidden>heute</span>
+          <b>Adventskalender</b><small id="tl-advent">Jeden Tag ein Türchen</small></button>
         <button class="hub-tile t-map wide" type="button" data-tab="map"><canvas id="tl-map-canvas" class="tile-map px" hidden></canvas>
           <span class="ic" data-ic="map"></span><b>Karte</b><small id="tl-map">Die Welt von oben</small></button>
         <button class="hub-tile t-features" type="button" data-tab="features"><span class="ic" data-ic="features"></span>
@@ -142,6 +145,43 @@
         <ul id="events-undo" class="events-list"></ul>
         <p class="note small">Was Events in der Welt verändert haben (z. B. Meteoritenkrater), lässt sich hier
           rückgängig machen.</p>
+      </div>
+    </section>
+
+    <!-- Adventskalender (M23, pack mcportal_holidays): 24 doors with the heads of who opened them - for everyone;
+         what is inside shows once the door's day has passed; the admin can close a door again -->
+    <section id="tab-advent" class="tab" hidden>
+      <p id="advent-missing" class="note">Das Feiertags-Pack hat sich noch nicht gemeldet.</p>
+      <div id="advent-body" hidden>
+        <div class="card">
+          <h2>🎄 Adventskalender</h2>
+          <p id="advent-note" class="note small"></p>
+          <ol id="advent-doors" class="advent-doors"></ol>
+        </div>
+        <div class="card">
+          <h2>Wer hat schon wie viele?</h2>
+          <ol id="advent-rank" class="taler-rank advent-rank"></ol>
+        </div>
+        <div class="card">
+          <h2>Zuletzt geöffnet</h2>
+          <ul id="advent-recent" class="taler-ledger"></ul>
+        </div>
+        <div class="card admin-only">
+          <h2>Türchen zurücksetzen</h2>
+          <form id="advent-form" class="add-form" autocomplete="off">
+            <label for="advent-player">Wenn ein Geschenk verloren ging: Das Türchen ist wieder zu, und der Spieler
+              kann es noch einmal öffnen.</label>
+            <div class="row">
+              <input id="advent-player" list="advent-names" maxlength="36" required placeholder="Spieler">
+              <datalist id="advent-names"></datalist>
+              <input id="advent-door" class="taler-amount" type="number" inputmode="numeric" min="1" max="24" step="1"
+                     required placeholder="Tür">
+              <button class="btn primary" type="submit">Zurücksetzen</button>
+            </div>
+          </form>
+          <p id="advent-test" class="note small" hidden>Das Pack läuft gerade mit einem Testdatum
+            (<code>scriptevent mcfs:holiday date off</code> beendet es).</p>
+        </div>
       </div>
     </section>
 
@@ -349,6 +389,7 @@
   <script src="/static/donate.js"></script>
   <script src="/static/packs.js"></script>
   <script src="/static/sterntaler.js"></script>
+  <script src="/static/holidays.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

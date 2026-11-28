@@ -65,6 +65,12 @@ class BedrockAdapter:
     def shop_seed_live(self, name: str, amount: int) -> None:
         console.send(self.fifo, commands.shop_seed(name, amount))
 
+    def holiday_state_live(self) -> None:
+        console.send(self.fifo, commands.holiday_state())
+
+    def holiday_reset_live(self, holiday: str, door: int, name: str) -> None:
+        console.send(self.fifo, commands.holiday_reset(holiday, door, name))
+
     def event_undo_live(self, undo_id: str) -> None:
         console.send(self.fifo, commands.event_undo(undo_id))
 

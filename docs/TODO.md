@@ -7,6 +7,12 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
+- [ ] **Adventskalender (M23)** (`docs/22-adventskalender.md`): **bis 01.12. installieren.** Vorher der Testserver
+      (Gegenstands-IDs, Verzauberung, Sterntaler-Buchung, Konsole), wenn niemand spielt. Dann im Spiel: Kommt beim
+      ersten Einloggen am Tag der Titel und geht der Kalender auf? `/advent`, Türchen öffnen, Geschenk im Inventar,
+      an Sterntaler-Tagen `+5 Feiertagsgeschenk`. Im Portal: Kachel, Köpfe auf den Türchen, Admin „zurücksetzen“.
+      Am 24.12.: Elytren, Feuerwerk, Chatzeile für alle.
+
 - [ ] **Tageszeit im Portal-Kopf (M22)** (`docs/21-tageszeit.md`): Portal installieren und
       `world-pack.sh mcportal_stats apply`, dann spielen: Stimmt die Uhrzeit oben rechts mit dem Himmel im Spiel
       überein? Schlafen: springt die Sonne sofort auf Morgen? Mondphase nachts mit dem Spiel vergleichen.
@@ -82,6 +88,48 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
       (Plan: `docs/08-karte.md`).
 - [ ] Welt-Umzug auf einen neuen Server (`setup.sh --install` startet immer mit neuer Welt).
 - [ ] **Web-Konsole** und **Log-Ansicht**.
+
+#### Ideensammlung vom 29.11.2026
+
+Gebaut: **Adventskalender (M23)**, `docs/22-adventskalender.md` (Pack `mcportal_holidays`, schon für weitere Feiertage angelegt).
+
+Feiertage
+- [ ] **Weitere Feiertage** als Module im Pack `mcportal_holidays` (Aufbau steht, `docs/22-adventskalender.md`):
+      **Geburtstage** (Datum in der Whitelist im Portal, per `scriptevent mcfs:holiday birthdays …` ins Pack; Kuchen,
+      Feuerwerk, „Geburtstagskind“), Silvester-Feuerwerk um 0 Uhr, Ostereiersuche, Halloween. Erfolg „Alle 24 Türchen“.
+
+Behavior Packs
+- [ ] **Grabstein bei Tod:** Inventar in Truhe/Grabstein am Todesort, automatisch privater Wegpunkt, im Portal
+      „Dein Grab: Nether, 120/64/-300“.
+- [ ] **Grundstücke (Bauschutz):** mit einem Stab abstecken, Fremde können dort nichts abbauen/setzen außer
+      freigegeben (`beforeEvents.playerBreakBlock`/`playerPlaceBlock`); Grundstücke auf der Portal-Karte.
+- [ ] **Tagesaufgaben:** drei kleine Aufgaben pro Spieler und Tag („3 Fische fangen“, „10 Setzlinge pflanzen“),
+      Belohnung Sterntaler; Zähler aus der Statistik.
+- [ ] **Gemeinschaftsprojekt:** Admin setzt ein Sammelziel (z. B. 2000 Bruchstein), Spendenkiste,
+      Fortschrittsbalken im Portal-Kopf und im Spiel, Belohnung für alle.
+- [ ] **Quiz-Dorfbewohner:** eigener NPC mit Rechenaufgaben, Englisch-Vokabeln, Hauptstädten; Schwierigkeit pro
+      Spieler im Portal; richtige Antworten bringen Sterntaler.
+- [ ] **Briefkasten:** Briefe zwischen Spielern (auch an Offline-Spieler); **Nachrichten aus dem Portal ins Spiel**
+      („Abendessen in 10 Minuten!“) als Titel + Ton, über scriptevent.
+- [ ] **Schnitzeljagd-Editor:** Admin legt Hinweis-Steine mit Text und Reihenfolge ab, Kompass zeigt auf den
+      nächsten, am Ende eine Schatztruhe.
+
+Neue Shop-Gegenstände
+- [ ] **Aufzug-Block** (Springen hoch, Schleichen runter zum nächsten Aufzug-Block der Spalte) · **Wünschelrute**
+      (Partikel an Erzen in der Nähe) · **Heimkehr-Kristall** (zum eigenen Bett) · **Gießkanne** (Knochenmehl auf
+      5 × 5, Abklingzeit) · **Fallschirm** (langsamer Fall in der Hand).
+
+Portal
+- [ ] **Elternfunktion Spielzeit:** pro Kind Uhrzeit-Grenze oder Tageskontingent, Warnung nach 10 und 2 Minuten,
+      dann freundlicher Kick.
+- [ ] **Zeitraffer der Welt:** tägliches Kartenbild, Animation des Wachstums seit 30.10.
+- [ ] **Handy-Benachrichtigung** (z. B. ntfy): Kind kommt online, Boss erscheint, Server startet neu.
+- [ ] **Wochenzeitung:** jeden Sonntag automatisch Rekorde, neue Erfolge, besiegte Bosse aus der Statistik.
+- [ ] **Zeitmaschine:** Backups im Portal auflisten und zurückspielen (doppelte Bestätigung).
+
+Ausgefallener
+- [ ] **Kinderzeichnungen im Spiel:** gemaltes Haustier/Boss als Textur und eigenes Wesen (Resource Pack + Entity).
+- [ ] **Bauwettbewerb:** Thema mit Zeitlimit, Parzellen, Abstimmung im Portal.
 
 ## Erledigt
 

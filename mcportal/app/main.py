@@ -21,6 +21,7 @@ from .services.map import MapService
 from .services.allowlist import AllowlistService
 from .services.donate import DonateService
 from .services.events import EventsService
+from .services.holidays import HolidaysService
 from .services.minecraft import MinecraftService, PortalError
 from .services.packs import PacksService
 from .services.stats import StatsService
@@ -32,11 +33,13 @@ WEB_DIR = Path(__file__).parent / "web"
 SESSION_COOKIE = "mcportal_session"
 EVENTS_PACK = "mcportal_events"
 SHOP_PACK = "mcportal_shop"
+HOLIDAYS_PACK = "mcportal_holidays"
 SSE_PING_SECONDS = 15
 # Status fields everyone may see; everything else (seed, whitelist, update, events, errors ...) is admin only.
 # A list of what is allowed, so a new field stays hidden until it is added here.
 PUBLIC_STATUS = {"server_name", "status", "active_state", "started_at", "last_start", "version", "last_update",
                  "players", "max_players", "busy", "map", "stats", "achievements", "waypoints", "packs", "sterntaler",
+                 "holidays",
                  "scene", "sky", "now"}
 # Set by the server on SIGTERM/SIGINT so open live streams end by themselves
 SHUTTING_DOWN = threading.Event()
@@ -71,6 +74,12 @@ class GiftIn(BaseModel):
 class GrantIn(BaseModel):
     player: str
     amount: int
+
+
+class HolidayResetIn(BaseModel):
+    holiday: str
+    door: int
+    player: str
 
 
 class WorldIn(BaseModel):
@@ -126,6 +135,7 @@ def create_app(cfg: Config) -> FastAPI:
     donate = DonateService(adapter, mc, audit, cfg.data_dir)
     # start credit: the events that ran before the shop existed (history of the events service)
     sterntaler = SterntalerService(adapter, mc, audit, cfg.data_dir, lambda: game_events.data["history"])
+    holidays = HolidaysService(adapter, mc, audit, cfg.data_dir)
     packs = PacksService(adapter, mc, audit, cfg.data_dir, cfg.backup_dir)
     world_map.after_render.append(game_events.sync_register)  # builds found on the map -> build register
     sessions = Sessions(cfg.data_dir / "sessions.json", cfg.password_hash)
@@ -140,6 +150,7 @@ def create_app(cfg: Config) -> FastAPI:
         await waypoints.startup()
         await game_events.startup()
         await sterntaler.startup()
+        await holidays.startup()
         await update.startup()
         await world_map.startup()
         await donate.startup()
@@ -335,6 +346,20 @@ def create_app(cfg: Config) -> FastAPI:
             raise PortalError("Die Sterntaler sind ausgeschaltet (Tab Funktionen).", 409)
         await sterntaler.grant(body.player, body.amount, user)
         return {"accepted": body.amount}
+
+    # ---------- Feiertage: advent calendar (pack mcportal_holidays, M23) ----------
+
+    @app.get("/api/holidays")
+    async def holidays_summary(request: Request):
+        # for everyone: doors and who opened them (what is inside only once it is no surprise any more)
+        return await asyncio.to_thread(holidays.summary, is_admin(request))
+
+    @app.post("/api/holidays/reset", status_code=202)
+    async def holidays_reset(body: HolidayResetIn, user: str = Depends(require_admin)):
+        if not packs.active(HOLIDAYS_PACK):
+            raise PortalError("Die Feiertage sind ausgeschaltet (Tab Funktionen).", 409)
+        await holidays.reset(body.holiday, body.door, body.player, user)
+        return {"accepted": body.door}
 
     # ---------- features = packs of the world (tab "Server") ----------
 

@@ -166,5 +166,22 @@ def shop_seed(name: str, amount: int) -> str:
     return f"scriptevent mcfs:shop seed {amount} {_shop_name(name)}"
 
 
+# Feiertage (pack mcportal_holidays, M23): fixed words, a checked door number and a checked gamertag
+HOLIDAY_DOORS = {"advent": 24}
+
+
+def holiday_state() -> str:
+    return "scriptevent mcfs:holiday state"
+
+
+def holiday_reset(holiday: str, door: int, name: str) -> str:
+    """Close a door again, so the player can open it once more."""
+    if holiday not in HOLIDAY_DOORS:
+        raise ValueError("unknown holiday")
+    if type(door) is not int or not 1 <= door <= HOLIDAY_DOORS[holiday]:
+        raise ValueError("invalid door")
+    return f"scriptevent mcfs:holiday reset {holiday} {door} {_shop_name(name)}"
+
+
 def allowlist_remove(name: str) -> str:
     return f"allowlist remove {_name_arg(name)}"

@@ -2,6 +2,7 @@
 //
 //  * Sterntaler are earned at the timed events: the events pack tells every pack what happened
 //    (system.sendScriptEvent "mcfs:event_news"); core.REWARDS says what it is worth (5 for taking part ...).
+//    Gifts of the holidays pack come the same way ("mcfs:holiday_news", since 1.1.0 / M23).
 //  * The account of each player lives in the world (dynamic property "mcfs_shop:<name>", survives restarts).
 //  * /shop (mcfs:shop) opens the shop: balance, offer, buying. Items of this pack (items/*.json):
 //      Bergbrecher     pickaxe, takes natural rock and ores in 3 x 3 x 3 along (sneaking: one block)
@@ -20,7 +21,7 @@ import {
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import {
   book, canAfford, CURRENCY, isCrop, isCubeBlock, isLog, ITEMS, MAGNET_RADIUS, MAGNET_WAIT_TICKS, parseControl,
-  PROP_PREFIX, readAccount, REASON_TEXT, REWARDS, rewardsFor, wear,
+  holidayReward, PROP_PREFIX, readAccount, REASON_TEXT, REWARDS, rewardsFor, wear,
 } from "./core.js";
 import { breakBlock, breakCube, fellTree, harvest } from "./work.js";
 
@@ -92,6 +93,12 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
     let n;
     try { n = JSON.parse(ev.message); } catch { return; }
     for (const r of rewardsFor(n)) booking(r.player, r.amount, r.reason, r.detail);
+  } else if (ev.id === "mcfs:holiday_news") {
+    // gifts of the holidays pack (advent calendar, M23)
+    let n;
+    try { n = JSON.parse(ev.message); } catch { return; }
+    const r = holidayReward(n);
+    if (r) booking(r.player, r.amount, r.reason, r.detail);
   } else if (ev.id === "mcfs:shop") {
     const cmd = parseControl(ev.message);
     if (cmd.action === "balances") reportBalances();

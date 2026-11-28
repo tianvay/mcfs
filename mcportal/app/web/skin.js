@@ -46,6 +46,8 @@ const Skin = (() => {
       { B: "#5a3a1a", D: "#a8702f", G: "#d8d8d8" }),
     server: pix(["OOOOOOOO", "OBBBBBBO", "OBOOOOBO", "OBOWWOBO", "OBOWWOBO", "OBOOOOBO", "OBBBBBBO", "OOOOOOOO"],
       { O: "#cf8a3c", B: "#6b3a1a", W: "#cfe9ff" }),
+    advent: pix(["...GG...", "RRRGGRRR", "RRRGGRRR", "GGGGGGGG", "RRRGGRRR", "RRRGGRRR", "RRRGGRRR", "RRRGGRRR"],
+      { R: "#c62f3a", G: "#f2c335" }),
     lock: pix(["..KKKK..", ".K....K.", ".K....K.", "YYYYYYYY", "YYYKKYYY", "YYYKKYYY", "YYYYYYYY", "YYYYYYYY"],
       { K: "#777", Y: "#e8b42a" }),
   };
@@ -61,6 +63,7 @@ const Skin = (() => {
     world: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     donate: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/>',
     server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+    advent: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
   };
 
@@ -97,6 +100,16 @@ const Skin = (() => {
     x.fillStyle = ["#3a3f8f", "#2b2b2b", "#5a4a3a"][(k >> 4) % 3]; x.fillRect(1, 14, 6, 5);
     x.fillStyle = "#555"; x.fillRect(1, 19, 3, 1); x.fillRect(4, 19, 3, 1);
     c.className = "px";
+    return c;
+  }
+
+  /** just the head of a player's figure (8 x 8), e.g. for the advent calendar */
+  function face(name) {
+    const c = document.createElement("canvas");
+    c.width = 8; c.height = 8;
+    c.getContext("2d").drawImage(figure(name), 0, 0, 8, 8, 0, 0, 8, 8);
+    c.className = "px";
+    c.title = name;
     return c;
   }
 
@@ -364,5 +377,5 @@ const Skin = (() => {
   decorate();
   picker();
   document.querySelectorAll(".ic[data-ic]").forEach((b) => icon(b, b.dataset.ic));
-  return { icon, walkers, scene, sky };
+  return { icon, walkers, scene, sky, face };
 })();

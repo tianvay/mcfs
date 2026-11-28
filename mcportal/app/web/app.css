@@ -25,6 +25,7 @@
   /* one colour per area (icons, glow) */
   --c-stats: #3a7bd5; --c-taler: #b07800; --c-map: #2f9f8f; --c-features: #8a5bd0; --c-events: #d83a2e;
   --c-allow: #3f8f3a; --c-world: #c98a00; --c-donate: #c0448a; --c-server: #2f7fb5; --c-lock: #5d6b5a;
+  --c-advent: #c62f3a;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -52,6 +53,7 @@
   --radius: 16px;
   --c-stats: #89b4fa; --c-taler: #f9e2af; --c-map: #94e2d5; --c-features: #cba6f7; --c-events: #fab387;
   --c-allow: #a6e3a1; --c-world: #f9e2af; --c-donate: #f5c2e7; --c-server: #74c7ec; --c-lock: #7f849c;
+  --c-advent: #f38ba8;
   color-scheme: dark;
 }
 
@@ -270,7 +272,7 @@ body.sub .scene-mobs { display: none; }
 [data-skin="mocha"] .ic { border-radius: 12px; background: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); }
 [data-skin="mocha"] .ic img { display: none; }
 [data-skin="mocha"] .ic svg { display: block; }
-.t-stats { --c: var(--c-stats); } .t-taler { --c: var(--c-taler); } .t-map { --c: var(--c-map); } .t-features { --c: var(--c-features); }
+.t-stats { --c: var(--c-stats); } .t-taler { --c: var(--c-taler); } .t-advent { --c: var(--c-advent); } .t-map { --c: var(--c-map); } .t-features { --c: var(--c-features); }
 .t-events { --c: var(--c-events); } .t-allow { --c: var(--c-allow); } .t-world { --c: var(--c-world); } .t-donate { --c: var(--c-donate); }
 .t-server { --c: var(--c-server); } .t-lock { --c: var(--c-lock); }
 
@@ -624,3 +626,21 @@ body.admin .public-only { display: none !important; }
 .taler-delta.plus { color: var(--ok); }
 .taler-delta.minus { color: var(--bad); }
 .add-form .row > .taler-amount { flex: 0 1 7em; min-width: 5em; }
+
+/* tab "Adventskalender" (M23) */
+.advent-doors { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.advent-door { position: relative; display: grid; align-content: start; gap: 4px; min-height: 92px; padding: 8px;
+  border-radius: 10px; background: var(--bg); border: 2px solid var(--line); }
+.advent-door .num { font: 800 1.4rem var(--head); line-height: 1; color: var(--c-advent); }
+.advent-door .advent-tag { font-size: .72rem; font-weight: 700; color: var(--muted); }
+.advent-door.today .advent-tag { color: var(--c-advent); }
+.advent-door .gift { font-size: .78rem; overflow-wrap: anywhere; hyphens: auto; }
+.advent-door.locked { opacity: .55; }
+.advent-door.locked .num { color: var(--muted); }
+.advent-door.today { border-color: var(--c-advent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-advent) 25%, transparent); }
+.advent-door .faces { display: flex; flex-wrap: wrap; gap: 3px; margin-top: auto; }
+.advent-door .faces canvas { width: 20px; height: 20px; border-radius: 3px; }
+.advent-rank canvas.px { width: 20px; height: 20px; border-radius: 3px; flex: none; }
+#advent-form .row { flex-wrap: wrap; }
+#advent-form .row > #advent-player { flex: 1 1 12em; }

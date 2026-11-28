@@ -89,9 +89,9 @@ class GroupTest(unittest.TestCase):
             files, _ = make_world(Path(d))
             features = {f["id"]: f for f in group_features(files.installed_packs())}
         self.assertEqual(set(features), {"mcportal_achievements", "mcportal_blueprint", "mcportal_events",
-                                         "mcportal_shop", "mcportal_spawntorch", "mcportal_stats",
-                                         "mcportal_waypoints"},
-                         "seven switches - every resource pack belongs to its behavior pack")
+                                         "mcportal_holidays", "mcportal_shop", "mcportal_spawntorch",
+                                         "mcportal_stats", "mcportal_waypoints"},
+                         "eight switches - every resource pack belongs to its behavior pack")
         self.assertEqual([p["folder"] for p in features["mcportal_shop"]["packs"]], ["mcportal_shop", "mcportal_shop_rp"])
         self.assertEqual(features["mcportal_shop"]["name"], "Sterntaler")
         self.assertTrue(features["mcportal_shop"]["items"], "the shop's tools go when it is switched off")
@@ -230,7 +230,8 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ids.count(self.packs["mcportal_stats"]["uuid"]), 1)
 
     async def test_vanilla_with_statistics_and_achievements(self):
-        for f in ("mcportal_waypoints", "mcportal_events", "mcportal_spawntorch", "mcportal_blueprint", "mcportal_shop"):
+        for f in ("mcportal_waypoints", "mcportal_events", "mcportal_spawntorch", "mcportal_blueprint", "mcportal_shop",
+                  "mcportal_holidays"):
             await self.svc.set_enabled(f, False, "admin")
         self.restart()
         self.assertEqual(self.files.read_world_packs("resource"), [], "no resource packs = no extra items/looks")

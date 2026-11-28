@@ -10,7 +10,7 @@ const STATUS_TEXT = {
   unknown: "Status unbekannt",
 };
 // areas behind the tiles of the overview (title of the page bar)
-const TAB_TITLES = { stats: "Statistik", taler: "Sterntaler", map: "Karte", features: "Funktionen", allow: "Whitelist",
+const TAB_TITLES = { stats: "Statistik", taler: "Sterntaler", advent: "Adventskalender", map: "Karte", features: "Funktionen", allow: "Whitelist",
   events: "Events", world: "Welt", donate: "Spenden", server: "Server" };
 const ACTION_TEXT = { start: "Starten", stop: "Stoppen", restart: "Neustart", update: "Update" };
 const AUDIT_TEXT = {
@@ -19,6 +19,7 @@ const AUDIT_TEXT = {
   OPERATOR_GRANT: "Operator-Rechte vergeben", OPERATOR_REVOKE: "Operator-Rechte entzogen",
   UPDATE: "Server-Update", GAMEMODE_SURVIVAL: "Spielmodus auf Überleben gesetzt", MAP: "Karte gezeichnet", EVENT: "Event", WORLD_WEATHER: "Wetter", WORLD_TIME: "Tageszeit", EVENT_UNDO: "Event rückgängig",
   DONATE: "Gespendet", STERNTALER: "Sterntaler", PACK_ON: "Funktion eingeschaltet", PACK_OFF: "Funktion ausgeschaltet",
+  HOLIDAY_RESET: "Türchen zurückgesetzt",
 };
 
 let state = null;
@@ -161,6 +162,7 @@ function showTab(name) {
   if (name === "server" && admin) loadAudit();
   if (name === "features") loadPacks();
   if (name === "taler") loadTaler();
+  if (name === "advent") loadAdvent();
 }
 
 /** from the overview into an area: a new history entry, so "back" returns */
@@ -181,6 +183,7 @@ $("#tile-login").addEventListener("click", () => login());
 /** the small live lines on the tiles that need their own request */
 function loadHomeLines() {
   talerHomeLine();
+  adventHomeLine();
   mapPreview();
 }
 
@@ -244,6 +247,7 @@ function render(s) {
   donateOnState(s);
   packsOnState(s);
   talerOnState(s);
+  adventOnState(s);
   const statsKey = `${s.stats && s.stats.updated}|${s.achievements && s.achievements.updated}`
     + `|${s.waypoints && s.waypoints.updated}|${s.sterntaler && s.sterntaler.updated}|${talerOff(s)}`;
   if (statsKey !== lastStatsUpdate && lastStatsUpdate !== null && !$("#tab-stats").hidden) loadStats();

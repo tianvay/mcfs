@@ -41,6 +41,7 @@ export const REASON_TEXT = {
   star: "Sternstück gefunden",
   seed: "Startguthaben für frühere Events",
   admin: "vom Admin",
+  holiday: "Feiertagsgeschenk",
 };
 
 const names = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => typeof n === "string" && n))];
@@ -64,6 +65,21 @@ export function rewardsFor(n) {
     case "lightning_survived": return each([n.player], n.event);
     default: return [];
   }
+}
+
+/** most a holiday gift may be worth (the holidays pack decides the amount) */
+export const HOLIDAY_MAX = 50;
+
+/**
+ * Booking for a gift of the holidays pack (system.sendScriptEvent "mcfs:holiday_news", M23):
+ * {kind: "gift", player, amount, detail} -> {player, amount, reason: "holiday", detail} or null
+ */
+export function holidayReward(n) {
+  if (!n || typeof n !== "object" || n.kind !== "gift") return null;
+  if (typeof n.player !== "string" || !n.player || !Number.isInteger(n.amount)) return null;
+  if (n.amount < 1 || n.amount > HOLIDAY_MAX) return null;
+  const detail = typeof n.detail === "string" ? n.detail.slice(0, 60) : undefined;
+  return { player: n.player, amount: n.amount, reason: "holiday", detail };
 }
 
 export function emptyAccount() {
