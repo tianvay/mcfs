@@ -1,0 +1,94 @@
+# Tageszeit aus Minecraft im Portal-Kopf (Änderung M22)
+
+Stand: 2026-11-28 · Statistik-Pack 2.1.0 und Portal
+
+Der Himmel im Portal-Kopf richtet sich jetzt nach der Uhrzeit **in Minecraft**, nicht mehr nach der Uhr des Geräts.
+Sonne und Mond wandern über den Himmel, der Mond zeigt seine echte Phase. Rechts oben unter „Anmelden“ steht die
+Uhrzeit im Spiel, z. B. „☀️ 14:30 in Minecraft“. Das ist für alle sichtbar, auch ohne Anmeldung.
+
+## Was man sieht
+
+- **Wiese:** Die Sonne geht links auf (6 Uhr in Minecraft), steht mittags oben und geht rechts unter (18 Uhr).
+  Danach zieht der Mond dieselbe Bahn. Morgens und abends ist der Himmel rot-orange, nachts dunkelblau mit Sternen.
+  Der Mond zeigt die Phase aus dem Spiel, vom Vollmond bis Neumond. Die dunkle Seite liegt beim abnehmenden Mond
+  rechts, beim zunehmenden links. Antippen oder Zeigen auf die Uhrzeit nennt die Mondphase.
+- **Mocha (die Alternative):** Mocha hat keine Pixel-Sonne. Stattdessen zieht ein leuchtender Punkt über eine dünne,
+  gestrichelte Umlaufbahn: tags in Pfirsich, in der Dämmerung in Rosa und nachts in Lavendel, dann mit Mondphase.
+  Tagsüber wird das Polarlicht warm (Pfirsich, Gelb, Himmelblau) und die Sterne verblassen. Nachts bleibt es das
+  violette Polarlicht wie bisher, in der Dämmerung ein dunkles Rosé.
+- Auf den Unterseiten (kleiner Kopf) läuft die Bahn flacher mit, die Uhrzeit ist dort ausgeblendet.
+- Ist das Statistik-Pack aus oder älter als 2.1.0 oder der Server aus, gilt wie bisher die Uhr des Geräts
+  (Nacht zwischen 20 und 7 Uhr), und es gibt keine Uhrzeit.
+- Events gehen vor: Bei Unwetter, Blutmond usw. (M21) zeigt der Kopf deren Himmel.
+
+## Wie es funktioniert
+
+Bedrock gibt die Tageszeit nur an Skripte heraus (`world.getTimeOfDay()`, `world.getMoonPhase()`). Das Statistik-Pack
+schreibt ohnehin alle 20 Sekunden eine Zeile ins Log, solange jemand spielt. Ab 2.1.0 hängt es daran
+`"sky":{"t":<0–23999>,"m":<0–7>}` an, dazu `"stop":true`, wenn die Spielregel `doDaylightCycle` aus ist. Springt die
+Zeit, weil jemand schläft (auf dem Server reicht ein Spieler, `playerssleepingpercentage 1`) oder `/time set` benutzt
+wird, schreibt das Pack sofort eine Zeile mit nur `sky`. Weitere Logzeilen gibt es nicht.
+
+Das Portal merkt sich die letzte Meldung (`/var/lib/mcportal/stats.json`, Feld `sky`) und gibt sie im öffentlichen
+Statusfeld `sky` heraus (`PUBLIC_STATUS`). Zwischen zwei Meldungen rechnet die Seite selbst weiter: 20 Ticks pro
+Sekunde, aber nur, solange jemand online ist. Ohne Spieler steht die Welt still. Kommt 90 Sekunden lang keine
+Meldung, obwohl jemand spielt (Pack aus oder zurückgestellt), gilt wieder die Uhr des Geräts. Ein Minecraft-Tag dauert 20 Minuten,
+Zeit 0 ist 6 Uhr morgens, 6000 ist Mittag, 18000 Mitternacht.
+
+Ältere Portale ignorieren das neue Feld, die Statistik zählt unverändert (Format bleibt `"v":2`).
+
+## Dateien
+
+| Datei | Änderung |
+|---|---|
+| `mcportal/minecraft-pack/mcportal_stats/scripts/main.js` | `sky` an jeder Zeile und an der Startzeile; Zeitsprünge sofort melden |
+| `mcportal/minecraft-pack/mcportal_stats/manifest.json` | Version 2.1.0 |
+| `mcportal/app/services/stats.py` | `sky` prüfen, speichern, als Statusfeld herausgeben |
+| `mcportal/app/main.py` | `sky` in `PUBLIC_STATUS` |
+| `mcportal/app/adapters/fake.py` | Testserver meldet eine laufende Tageszeit |
+| `mcportal/app/web/skin.js` | `Skin.sky()`: Bahn, Tagesabschnitt, Mondphase, Uhrzeit; Geräte-Uhr nur noch als Rückfall |
+| `mcportal/app/web/app.js`, `index.html`, `app.css` | Aufruf, Uhrzeit-Feld, Aussehen für Wiese und Mocha |
+| `mcportal/tests/test_stats.py` | Test: `sky` wird geprüft, gespeichert, zählt nichts |
+
+## Installation, Sicherung, Rückweg
+
+**Neuer Server:** nichts Neues. `provision/packs.list` enthält `mcportal_stats` schon, die Version kommt aus
+`manifest.json`. `setup.sh --install` bringt also 2.1.0 mit, `deploy/install.sh` das Portal.
+
+**Familienserver (Laptop) aktualisieren.** Den Stand habe ich nach `~/mcportal-src/` kopiert. Das Pack braucht einen
+Minecraft-Neustart, also dann installieren, wenn niemand spielt. `world-pack.sh` wartet auf die Startzeile des Packs
+und stellt sonst den alten Stand wieder her.
+
+1. Auf dem Windows-PC in PowerShell auf den Laptop wechseln:
+
+   ```powershell
+   ssh fred@192.168.178.38
+   ```
+
+2. Auf dem Laptop das Portal neu installieren (Minecraft läuft weiter):
+
+   ```bash
+   sudo bash ~/mcportal-src/deploy/install.sh
+   ```
+
+3. Auf dem Laptop das Statistik-Pack 2.1.0 in die Welt bringen (Minecraft startet einmal neu):
+
+   ```bash
+   sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats apply
+   ```
+
+4. Am iPad die Portalseite neu laden und ins Spiel gehen. Nach höchstens 20 Sekunden steht rechts oben
+   „☀️ … in Minecraft“.
+
+**Sicherung:** `world-pack.sh` legt `<Home des Minecraft-Nutzers>/mcportal-backups/<zeit>_pre_mcportal_stats/` an
+(Pack-Liste der Welt und alter Pack-Ordner), `install.sh` `/var/lib/mcportal/backups/<zeit>_pre_portal_install/`.
+Statistikdaten ändern sich nicht.
+
+**Rückweg:** Auf dem Laptop das Pack auf 2.0.1 zurückstellen (Minecraft startet einmal neu):
+
+```bash
+sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats rollback
+```
+
+Das Portal darf bleiben: Meldet das Pack 90 Sekunden lang nichts, obwohl jemand spielt, nimmt es wieder die Uhr des
+Geräts, wie vor M22.

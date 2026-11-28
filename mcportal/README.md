@@ -108,6 +108,11 @@ Läuft ein Event, steht es als Pille unter dem Status, und der Kopf zeigt ein Bi
 Kopfgeld, den fallenden Meteoriten und seinen Krater, Regen, Blutmond … Das ist für alle sichtbar, auch ohne
 Anmeldung (Statusfeld `scene`, ohne Koordinaten). Details: [`../docs/20-events-im-kopf.md`](../docs/20-events-im-kopf.md).
 
+Sonne und Mond im Kopf folgen der Uhrzeit **in Minecraft**, mit echter Mondphase, und rechts oben steht
+„☀️ 14:30 in Minecraft“. Die Tageszeit meldet das Statistik-Pack ab 2.1.0 (Statusfeld `sky`). Ohne das Pack gilt die
+Uhr des Geräts. Mocha zeigt statt der Pixel-Sonne einen Lichtpunkt auf einer Umlaufbahn. Details:
+[`../docs/21-tageszeit.md`](../docs/21-tageszeit.md).
+
 ## Sterntaler
 
 Tab „Sterntaler“: Kontostände aller Spieler, das Angebot des Shops und wofür es Sterntaler gibt – für alle. Der
@@ -137,6 +142,7 @@ Wegpunkten, Spawnfackel, Blaupause und Sterntalern warnt das Portal: Minecraft l
 | Funktionen: was läuft, mit Rezepten | ✅ | ✅ |
 | Funktionen ein-/ausschalten (auch ausgeschaltete sehen) | – | ✅ |
 | Laufendes Event im Kopf (Name und Bild, ohne Koordinaten) | ✅ | ✅ |
+| Uhrzeit und Mondphase in Minecraft (Kopf) | ✅ | ✅ |
 | Events (ansehen, starten, Abstand 1–4 Std. einstellen, Hinweis auf der Übersicht; Tab fehlt, wenn das Events-Pack aus ist) | – | ✅ |
 | Welt: Wetter und Tageszeit | – | ✅ |
 | Server: Start/Stop/Neustart/Update, Protokoll | – | ✅ |

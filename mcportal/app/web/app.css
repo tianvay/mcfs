@@ -130,6 +130,25 @@ body.sub .hero .sun { transform: scale(.7); top: calc(8px + env(safe-area-inset-
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
 
+/* time of day in Minecraft (M22, skin.js drawSky): sun and moon move on half an ellipse, dawn and dusk, moon phase */
+.mc-clock { position: absolute; top: calc(60px + env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); white-space: nowrap;
+  font: 600 .78rem system-ui, sans-serif; color: rgba(255, 255, 255, .92); text-shadow: 1px 1px 0 rgba(0, 0, 0, .4); }
+body.sub .mc-clock { display: none; }
+.mc-clock:not(:empty) { cursor: pointer; }
+[data-skin="mocha"] .mc-clock { font: 500 .75rem var(--mono); color: var(--muted); text-shadow: none; }
+.hero .orbit, .hero .orb { display: none; }
+.hero.mc-sky .sun { left: var(--orb-x); top: calc(var(--orb-y) + env(safe-area-inset-top)); right: auto; margin: -20px 0 0 -20px;
+  transition: left 5s linear, top 5s linear, background 1.5s, box-shadow 1.5s; animation: none; }
+body.sub .hero.mc-sky .sun { top: calc(var(--orb-ys) + env(safe-area-inset-top)); right: auto; }
+.hero.mc-sky.dawn, .hero.mc-sky.dusk { background: linear-gradient(#4a5ba8, #f2a65a); }
+.hero.mc-sky.dawn .sun, .hero.mc-sky.dusk .sun { background: #ffd27a; box-shadow: 0 0 0 6px #f29b4a, 0 0 40px 14px rgba(255, 160, 80, .55); }
+.hero.mc-sky.moon-up .sun { background: #e8ecf5; box-shadow: 0 0 0 6px #c9cfdc, 0 0 36px 8px rgba(200, 210, 255, .3); }
+.hero.mc-sky.moon-up .sun::after { content: ""; position: absolute; left: 9px; top: 11px; width: 8px; height: 8px; background: #b9c0cf;
+  box-shadow: 16px 10px 0 -1px #b9c0cf, 5px 18px 0 -2px #b9c0cf; }
+.hero.mc-sky.moon-up .sun::before, .hero.mc-sky.moon-up .orb::before { content: ""; position: absolute; z-index: 1; top: -6px; bottom: -6px;
+  left: var(--shade-l); right: var(--shade-r); width: calc(var(--shade) * (100% + 12px)); background: #141a48; }
+.hero.mc-sky.moon-up .sun::before { margin: 0 -6px; }
+
 /* running events (M21, made by skin.js Skin.scene): label, sky effects, mobs on the ground - same in all skins */
 .event-pill { display: block; width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; padding: 3px 12px; color: #fff; font-size: .82rem;
   background: rgba(176, 32, 32, .85); animation: pulse 2s infinite; }
@@ -155,7 +174,7 @@ body.sub .scene-mobs { display: none; }
 .mob.clover canvas { width: 20px; height: 20px; animation: none; }
 .fx { position: absolute; pointer-events: none; }
 /* Unwetter: dark sky, rain, lightning */
-.hero.ev-storm { background: linear-gradient(#3b4250, #6b7380); }
+#hero.ev-storm { background: linear-gradient(#3b4250, #6b7380); }
 .hero.ev-storm .sun { display: none; }
 .hero.ev-storm .cloud { background: #8a9099; box-shadow: 16px -10px 0 #8a9099, 38px -10px 0 #8a9099, 58px 0 0 #8a9099; opacity: 1; }
 .fx.rain { inset: -40px 0 0; background: repeating-linear-gradient(105deg, transparent 0 14px, rgba(200, 220, 255, .45) 14px 15px);
@@ -164,7 +183,7 @@ body.sub .scene-mobs { display: none; }
 @keyframes rain { to { background-position: -16px 60px; } }
 @keyframes flash { 0%, 90%, 94%, 100% { opacity: 0; } 91%, 95% { opacity: .7; } }
 /* Blutmond: red night, big red moon */
-.hero.ev-blood_moon { background: linear-gradient(#2a0508, #6e1018); }
+#hero.ev-blood_moon { background: linear-gradient(#2a0508, #6e1018); }
 .hero.ev-blood_moon .sun { display: none; }
 .fx.moon { top: calc(66px + env(safe-area-inset-top)); right: max(24px, 10%); width: 46px; height: 46px; background: #d8352a;
   box-shadow: 0 0 0 6px #a32018, 0 0 50px 18px rgba(230, 40, 30, .55); animation: bob 6s ease-in-out infinite; }
@@ -190,8 +209,8 @@ body.sub .scene-mobs { display: none; }
   background: radial-gradient(circle at 50% 100%, transparent 54%, #8a5bd0 54% 60%, #3a7bd5 60% 66%, #3fbf3a 66% 72%, #f2c335 72% 78%,
   #e08a2e 78% 84%, #d83a2e 84% 90%, transparent 90%); }
 /* Spukort, Hexenzirkel: a tint over the night sky */
-.hero.ev-haunted { background: linear-gradient(#141428, #3a3a58); }
-.hero.ev-witch_coven { background: linear-gradient(#1a0a2a, #4a2070); }
+#hero.ev-haunted { background: linear-gradient(#141428, #3a3a58); }
+#hero.ev-witch_coven { background: linear-gradient(#1a0a2a, #4a2070); }
 
 /* mocha header: dark gradient, aurora glow, stars, pastel pixel ground */
 [data-skin="mocha"] .hero, [data-skin="mocha"] .hero.night { background: linear-gradient(180deg, var(--crust), var(--base)); }
@@ -204,6 +223,25 @@ body.sub .scene-mobs { display: none; }
 [data-skin="mocha"] .hero .aurora.a2 { width: 240px; height: 150px; right: -50px; top: 10px; background: #89b4fa; animation-delay: -5s; }
 [data-skin="mocha"] .hero .aurora.a3 { width: 200px; height: 120px; left: 40%; top: 60px; background: #f5c2e7; opacity: .25; animation-delay: -9s; }
 @keyframes aurora { to { transform: translate(40px, 20px) scale(1.15); } }
+/* mocha with the time of day in Minecraft (M22): a dashed orbit with a glowing dot, warm aurora by day */
+[data-skin="mocha"] .hero.mc-sky .orbit { display: block; position: absolute; z-index: -1; left: 6%; width: 88%; height: 180px;
+  top: calc(32px + env(safe-area-inset-top)); border: 1px dashed rgba(180, 190, 254, .22); border-radius: 50%; }
+[data-skin="mocha"] .hero.mc-sky .orb { display: block; position: absolute; z-index: -1; width: 18px; height: 18px; border-radius: 50%; overflow: hidden;
+  left: var(--orb-x); top: calc(var(--orb-y) + env(safe-area-inset-top)); margin: -9px 0 0 -9px; background: #fab387;
+  box-shadow: 0 0 18px 6px rgba(250, 179, 135, .45); transition: left 5s linear, top 5s linear, background 1.5s; }
+[data-skin="mocha"] body.sub .hero.mc-sky .orbit { height: 80px; top: calc(14px + env(safe-area-inset-top)); }
+[data-skin="mocha"] body.sub .hero.mc-sky .orb { top: calc(var(--orb-ys) + env(safe-area-inset-top)); }
+[data-skin="mocha"] .hero.mc-sky.moon-up .orb { background: #b4befe; box-shadow: 0 0 18px 6px rgba(180, 190, 254, .35); overflow: visible; }
+[data-skin="mocha"] .hero.mc-sky.moon-up .orb::before { top: 0; bottom: 0; width: calc(var(--shade) * 100%); background: #1e1e2e; border-radius: 50%; }
+[data-skin="mocha"] .hero.mc-sky.dawn .orb, [data-skin="mocha"] .hero.mc-sky.dusk .orb { background: #f38ba8; box-shadow: 0 0 18px 6px rgba(243, 139, 168, .45); }
+[data-skin="mocha"] .hero.mc-sky.day { background: linear-gradient(180deg, #24273a, #363a4f); }
+[data-skin="mocha"] .hero.mc-sky.dawn, [data-skin="mocha"] .hero.mc-sky.dusk { background: linear-gradient(180deg, #1e1e2e, #4a3048); }
+[data-skin="mocha"] .hero.mc-sky.day .aurora.a1 { background: #fab387; }
+[data-skin="mocha"] .hero.mc-sky.day .aurora.a2 { background: #f9e2af; }
+[data-skin="mocha"] .hero.mc-sky.day .aurora.a3 { background: #89dceb; }
+[data-skin="mocha"] .hero.mc-sky.day .star { opacity: .15 !important; animation: none; }
+[data-skin="mocha"] .hero.mc-sky.dawn .aurora.a1, [data-skin="mocha"] .hero.mc-sky.dusk .aurora.a1 { background: #f38ba8; }
+[data-skin="mocha"] .hero.mc-sky.dawn .aurora.a2, [data-skin="mocha"] .hero.mc-sky.dusk .aurora.a2 { background: #fab387; }
 [data-skin="mocha"] .hero h1 { letter-spacing: -.02em; text-shadow: none; color: #cba6f7;
   background: linear-gradient(90deg, #f5c2e7, #cba6f7 45%, #89b4fa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 [data-skin="mocha"] .pill { background: rgba(166, 227, 161, .12); color: #a6e3a1; border: 1px solid rgba(166, 227, 161, .3); font-weight: 600; }

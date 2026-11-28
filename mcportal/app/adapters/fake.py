@@ -201,7 +201,7 @@ class FakeAdapter:
                 self._emit_stats()
 
     def _emit_stats(self) -> None:
-        """Like the stats behavior pack 2.0: one line with the deltas of the last interval."""
+        """Like the stats behavior pack 2.1: one line with the deltas of the last interval and the sky."""
         import random
         r = random.randint
         blocks = ["minecraft:cobblestone", "minecraft:oak_planks", "minecraft:dirt", "minecraft:glass", "minecraft:torch",
@@ -221,7 +221,10 @@ class FakeAdapter:
                 e["bred"] = {random.choice(["minecraft:cow", "minecraft:sheep", "minecraft:chicken"]): 1}
             players[n] = e
         if players:
-            self._log("[Scripting] [mcportal-stats] " + json.dumps({"v": 2, "players": players}))
+            # pack 2.1.0: the sky too; one Minecraft day = 20 real minutes, moon phase changes every day
+            ticks = int(time.time() * 20)
+            sky = {"t": ticks % 24000, "m": (ticks // 24000) % 8}
+            self._log("[Scripting] [mcportal-stats] " + json.dumps({"v": 2, "players": players, "sky": sky}))
         self._emit_achievement()
         self._emit_waypoints()
 

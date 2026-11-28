@@ -7,6 +7,10 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
+- [ ] **Tageszeit im Portal-Kopf (M22)** (`docs/21-tageszeit.md`): Portal installieren und
+      `world-pack.sh mcportal_stats apply`, dann spielen: Stimmt die Uhrzeit oben rechts mit dem Himmel im Spiel
+      überein? Schlafen: springt die Sonne sofort auf Morgen? Mondphase nachts mit dem Spiel vergleichen.
+
 - [ ] **Events im Portal-Kopf (M21)** (`docs/20-events-im-kopf.md`): auf dem Laptop installieren, im Admin-Tab ein
       Kopfgeld, eine Zombie-Invasion und einen Meteoriten starten und am iPad ohne Anmeldung ansehen: Pille, Boss
       mit richtigem Namen, Meteorit fällt und wird nach dem Einschlag zum Krater, Nacht-Events erst bei Nacht.

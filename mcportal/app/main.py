@@ -37,7 +37,7 @@ SSE_PING_SECONDS = 15
 # A list of what is allowed, so a new field stays hidden until it is added here.
 PUBLIC_STATUS = {"server_name", "status", "active_state", "started_at", "last_start", "version", "last_update",
                  "players", "max_players", "busy", "map", "stats", "achievements", "waypoints", "packs", "sterntaler",
-                 "scene", "now"}
+                 "scene", "sky", "now"}
 # Set by the server on SIGTERM/SIGINT so open live streams end by themselves
 SHUTTING_DOWN = threading.Event()
 

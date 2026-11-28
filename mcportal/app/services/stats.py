@@ -31,6 +31,16 @@ def _plausible(n) -> bool:
     return isinstance(n, (int, float)) and not isinstance(n, bool) and 0 < n < 1_000_000
 
 
+def _sky(raw) -> dict | None:
+    """{"t": time of day 0-23999, "m": moon phase 0-7, "stop": daylight cycle off} from the pack, checked"""
+    if not isinstance(raw, dict):
+        return None
+    t, m = raw.get("t"), raw.get("m")
+    if type(t) is not int or not 0 <= t < 24000 or type(m) is not int or not 0 <= m < 8:
+        return None
+    return {"t": t, "m": m, "stop": raw.get("stop") is True}
+
+
 def _is_sapling(block: str) -> bool:
     return block.endswith("_sapling") or block in (
         "minecraft:mangrove_propagule", "minecraft:azalea", "minecraft:flowering_azalea")
@@ -52,6 +62,8 @@ class StatsService:
         self._buffer: list[LogLine] = []
         mc.line_listeners.append(self._on_live_line)
         mc.extras["stats"] = lambda: {"updated": self.data.get("updated"), "pack_seen": self.data.get("pack_seen")}
+        # time of day and moon phase in Minecraft for the portal header (M22, pack 2.1.0); None until reported
+        mc.extras["sky"] = lambda: self.data.get("sky")
 
     # ---------- persistence ----------
 
@@ -109,6 +121,9 @@ class StatsService:
         d = self.data
         if payload.get("started"):
             d["pack_seen"] = ts
+        sky = _sky(payload.get("sky"))
+        if sky:
+            d["sky"] = {**sky, "at": ts}
         d["since"] = d["since"] or ts
         day = time.strftime("%Y-%m-%d", time.localtime(ts))
         for name, counts in (payload.get("players") or {}).items():

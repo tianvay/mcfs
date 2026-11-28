@@ -1,6 +1,13 @@
 # Statistik (Änderungen M5 und M6)
 
-Stand: 2026-11-06
+Stand: 2026-11-28
+
+## Pack 2.1.0 (M22): Tageszeit für den Portal-Kopf
+
+Jede Zeile trägt zusätzlich `"sky":{"t":<Tageszeit 0–23999>,"m":<Mondphase 0–7>}` (dazu `"stop":true`, wenn
+`doDaylightCycle` aus ist). Springt die Zeit (Schlafen, `/time set`), kommt sofort eine Zeile mit nur `sky`. Die
+Zählung ändert sich nicht, das Format bleibt `"v":2`. Wozu und wie installieren:
+[Tageszeit aus Minecraft im Portal-Kopf](21-tageszeit.md).
 
 ## Pack 2.0.1: Essen wird vollständig gezählt
 

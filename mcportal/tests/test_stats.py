@@ -117,6 +117,23 @@ class StatsTest(unittest.TestCase):
         self.assertEqual(sorted(p["name"] for p in s.summary()["players"]), ["a", "b"])
         self.assertEqual(sum(p["placed"] for p in s.summary()["players"]), 2)
 
+    def test_sky_for_the_header(self):
+        def line(ts, payload):
+            return parse_journal_line(f"{ts} mcserver bedrock_server[1]: [2026-10-25 21:12:00:000 WARN] "
+                                      f"[Scripting] [mcportal-stats] {json.dumps({'v': 2, **payload})}")
+        s, mc = self.service([])
+        self.assertIsNone(mc.extras["sky"](), "pack older than 2.1.0: nothing")
+        for l in (line(400.0, {"players": {"a": {"time": 20}}, "sky": {"t": 13500, "m": 0}}),
+                  line(410.0, {"sky": {"t": 99999, "m": 0}}),          # garbage: ignored
+                  line(420.0, {"sky": {"t": 1000, "m": 9}})):          # garbage: ignored
+            for fn in mc.line_listeners:
+                fn(l)
+        self.assertEqual(mc.extras["sky"](), {"t": 13500, "m": 0, "stop": False, "at": 400.0})
+        for fn in mc.line_listeners:
+            fn(line(430.0, {"sky": {"t": 0, "m": 1, "stop": True}}))   # only sky (somebody slept): counts nothing
+        self.assertEqual(mc.extras["sky"](), {"t": 0, "m": 1, "stop": True, "at": 430.0})
+        self.assertEqual(s.summary()["players"][0]["time_total"], 20)
+
 
 if __name__ == "__main__":
     unittest.main()

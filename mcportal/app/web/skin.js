@@ -2,7 +2,7 @@
 // Skins (M20): the look of the portal, chosen per device. All skins share the same page and functions;
 // a skin only sets colours (app.css, [data-skin=...]) and its decoration here: header (sky or aurora),
 // walking player figures, icons (pixel art or line icons). Everything is drawn in the browser - no image files.
-// Loaded before app.js; app.js calls Skin.walkers() and Skin.scene() with every status update.
+// Loaded before app.js; app.js calls Skin.walkers(), Skin.scene() and Skin.sky() with every status update.
 
 const Skin = (() => {
   const SKINS = [["wiese", "Wiese"], ["mocha", "Mocha"]];
@@ -243,13 +243,87 @@ const Skin = (() => {
     }
   }
 
+  // ---------- sky (M22): sun and moon follow the time of day in Minecraft ----------
+  // status.sky from the stats pack 2.1.0: {t: 0-23999 (0 = 6 o'clock, 6000 = noon, 18000 = midnight), m: moon phase
+  // 0-7 (0 = full moon), stop: daylight cycle off, at: when}. The pack reports every 20 s while somebody plays;
+  // in between the time runs on here (20 ticks a second, only while somebody is online - the world stands still
+  // otherwise). Without it (pack off or older, server off) the device clock decides day and night as before.
+  const MOON = ["Vollmond", "abnehmender Mond", "Halbmond (abnehmend)", "abnehmende Sichel", "Neumond",
+    "zunehmende Sichel", "Halbmond (zunehmend)", "zunehmender Mond"];
+  let mcSky = null;
+  let skyNow = () => Date.now() / 1000;
+
+  /** Minecraft time of day now */
+  function skyTicks() {
+    const run = mcSky.moving && !mcSky.stop ? Math.max(0, skyNow() - mcSky.at) * 20 : 0;
+    return Math.floor(mcSky.t + run) % 24000;
+  }
+  const skyPart = (t) => (t >= 23000 || t < 500 ? "dawn" : t < 11500 ? "day" : t < 13000 ? "dusk" : "night");
+
+  // the pack reports every 20 s while somebody plays; nothing for 90 s although somebody is there = pack gone
+  const SKY_STALE = 90;
+  const skyStale = () => mcSky && mcSky.moving && skyNow() - mcSky.at > SKY_STALE;
+
+  function drawSky() {
+    const hero = document.getElementById("hero");
+    const label = document.getElementById("mc-clock");
+    if (skyStale()) mcSky = null;
+    hero.classList.toggle("mc-sky", !!mcSky);
+    if (!mcSky) {
+      hero.classList.remove("day", "dawn", "dusk", "moon-up");
+      label.textContent = "";
+      deviceNight();
+      return;
+    }
+    const t = skyTicks();
+    const part = skyPart(t);
+    for (const c of ["day", "dawn", "dusk", "night"]) hero.classList.toggle(c, c === part);
+    // sun from 0 (rising, left) to 12000 (setting, right), then the moon from 12000 to 24000, on half an ellipse
+    const p = (t % 12000) / 12000;
+    const a = Math.PI * p;
+    hero.style.setProperty("--orb-x", `${(50 - 44 * Math.cos(a)).toFixed(2)}%`);
+    hero.style.setProperty("--orb-y", `${Math.round(32 + 90 * (1 - Math.sin(a)))}px`);
+    hero.style.setProperty("--orb-ys", `${Math.round(14 + 40 * (1 - Math.sin(a)))}px`);
+    const isMoon = t >= 12000;
+    hero.classList.toggle("moon-up", isMoon);
+    // moon phase: share of the dark side; waning (1-3) dark on the right, waxing (5-7) dark on the left
+    const m = mcSky.m;
+    const shade = m <= 4 ? m / 4 : (8 - m) / 4;
+    hero.style.setProperty("--shade", String(shade));
+    hero.style.setProperty("--shade-l", m > 4 ? "0" : "auto");
+    hero.style.setProperty("--shade-r", m > 4 ? "auto" : "0");
+    const h = (Math.floor(t / 1000) + 6) % 24;
+    const min = Math.floor((t % 1000) * 0.06);
+    const time = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    label.textContent = `${isMoon ? "🌙" : "☀️"} ${time} in Minecraft`;
+    label.title = isMoon ? `Uhrzeit in Minecraft · ${MOON[m]}` : "Uhrzeit in Minecraft";
+  }
+
+  /** `sky` from the status (or null), `moving`: the world runs (online, somebody there), `nowFn`: server time */
+  function sky(data, moving, nowFn) {
+    mcSky = data && Number.isInteger(data.t) ? { ...data, moving } : null;
+    if (nowFn) skyNow = nowFn;
+    drawSky();
+  }
+  setInterval(() => { if (mcSky) drawSky(); }, 5000);
+  // a tap tells the moon phase (no tooltips on the iPad)
+  document.getElementById("mc-clock").addEventListener("click", (e) => {
+    if (e.currentTarget.title && typeof toast === "function") toast(e.currentTarget.title);
+  });
+
+  // Wiese without Minecraft time: night sky between 20 and 7 o'clock (local time of the device)
+  function deviceNight() {
+    const h = new Date().getHours();
+    document.getElementById("hero").classList.toggle("night", h >= 20 || h < 7);
+  }
+
   // ---------- header decoration ----------
   function decorate() {
     const hero = document.getElementById("hero");
     const add = (cls, parent = hero) => { const d = document.createElement("div"); d.className = cls; parent.prepend(d); return d; };
     add("grass").style.backgroundImage = `url(${GRASS})`;
     add("ground").style.backgroundImage = `url(${PASTEL_GROUND})`;
-    add("hills"); add("sun");
+    add("hills"); add("sun"); add("orbit"); add("orb");
     ["a1", "a2", "a3"].forEach((a) => add(`aurora ${a}`));
     for (let i = 0; i < 4; i++) {
       const c = add("cloud");
@@ -261,10 +335,8 @@ const Skin = (() => {
       s.style.left = `${Math.random() * 100}%`; s.style.top = `${Math.random() * 70}%`;
       s.style.animationDelay = `${Math.random() * 3}s`;
     }
-    // Wiese: night sky between 20 and 7 o'clock (local time of the device)
-    const night = () => { const h = new Date().getHours(); hero.classList.toggle("night", h >= 20 || h < 7); };
-    night();
-    setInterval(night, 5 * 60 * 1000);
+    deviceNight();
+    setInterval(() => { if (!mcSky) deviceNight(); }, 5 * 60 * 1000);
   }
 
   // ---------- choosing ----------
@@ -292,5 +364,5 @@ const Skin = (() => {
   decorate();
   picker();
   document.querySelectorAll(".ic[data-ic]").forEach((b) => icon(b, b.dataset.ic));
-  return { icon, walkers, scene };
+  return { icon, walkers, scene, sky };
 })();

@@ -203,6 +203,8 @@ function render(s) {
     const p = state && state.players.find((x) => x.name === name);
     if (p) toast(`${p.name} · seit ${fmtDuration(now() - p.since)} online`);
   });
+  // sun and moon after the time of day in Minecraft (M22); the world only runs while somebody is online
+  Skin.sky(online ? s.sky : null, n > 0, now);
   // running events in the header (M21), for everyone: label next to the status, picture in sky and grass
   const scene = online && s.scene ? s.scene.active : [];
   Skin.scene(scene);

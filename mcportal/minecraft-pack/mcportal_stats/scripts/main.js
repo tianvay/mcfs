@@ -12,6 +12,9 @@
 //   dist              blocks travelled by mode: walk, swim, boat, minecart, horse, ride, elytra, fly
 //   xp                experience points collected (only gains, spending XP doesn't subtract)
 //   time              seconds online
+// Since 2.1.0 (M22) every line also carries the sky for the portal header, and a jump of the time (sleeping,
+// /time set) sends a line at once:
+//   "sky":{"t":<time of day 0-23999>,"m":<moon phase 0-7, 0 = full moon>,"stop":true (only if doDaylightCycle is off)}
 // Uses only the stable @minecraft/server API - no experiments in the world.
 // console.warn on purpose: the server runs with content-log-level=warning, which
 // lets these lines through but keeps info-level content noise out of the log.
@@ -205,10 +208,46 @@ function flush() {
     if (Object.keys(c).length) players[name] = c;
   }
   pending = new Map();
-  if (Object.keys(players).length) console.warn(`${TAG} ${JSON.stringify({ v: 2, players })}`);
+  if (!Object.keys(players).length) return;
+  let s;
+  try { s = sky(); } catch { /* without sky, the line stays as in 2.0 */ }
+  console.warn(`${TAG} ${JSON.stringify(s ? { v: 2, players, sky: s } : { v: 2, players })}`);
+}
+
+// ---------- sky (M22): time of day and moon phase for the portal header ----------
+
+const SKY_JUMP = 200; // ticks off the expected time = somebody slept or set the time
+let skyLast = null;
+
+function sky() {
+  const out = { t: world.getTimeOfDay(), m: world.getMoonPhase() };
+  try {
+    if (world.gameRules.doDayLightCycle === false) out.stop = true;
+  } catch { /* no game rules in this API version: then the time is taken as running */ }
+  return out;
+}
+
+/** every second: a jump of the time is reported at once, not only with the next flush */
+function watchSky() {
+  const now = sky();
+  if (skyLast) {
+    const expected = skyLast.stop ? skyLast.t : (skyLast.t + SAMPLE_TICKS) % 24000;
+    const off = Math.abs(now.t - expected);
+    if (Math.min(off, 24000 - off) > SKY_JUMP || !!now.stop !== !!skyLast.stop) {
+      console.warn(`${TAG} ${JSON.stringify({ v: 2, sky: now })}`);
+    }
+  }
+  skyLast = now;
 }
 
 system.runInterval(sample, SAMPLE_TICKS);
 system.runInterval(flush, FLUSH_TICKS);
+system.runInterval(() => {
+  try { watchSky(); } catch { /* world not ready yet */ }
+}, SAMPLE_TICKS);
 
-system.run(() => console.warn(`${TAG} {"v":2,"started":true}`));
+system.run(() => {
+  let s = null;
+  try { s = sky(); } catch { /* world not ready yet */ }
+  console.warn(`${TAG} ${JSON.stringify(s ? { v: 2, started: true, sky: s } : { v: 2, started: true })}`);
+});
