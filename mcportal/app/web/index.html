@@ -21,9 +21,13 @@
       <div>
         <h1 id="server-name">Minecraft Family Server</h1>
         <span id="status-pill" class="pill"><span id="conn" class="conn" title="Live-Verbindung"></span><span id="status-text">…</span></span>
+        <span id="event-pill" class="pill event-pill" hidden></span>
       </div>
       <button id="login-btn" class="login" type="button">🔒 Anmelden</button>
     </div>
+    <!-- running events (M21): effects in the sky, mobs on the ground - for everyone, also without login -->
+    <div class="scene-sky" id="scene-sky" aria-hidden="true"></div>
+    <div class="scene-mobs" id="scene-mobs" aria-hidden="true"></div>
     <div class="walkers" id="walkers"><span id="free-slots" class="free"></span></div>
   </header>
 

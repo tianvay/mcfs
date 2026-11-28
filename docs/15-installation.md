@@ -87,6 +87,9 @@ Startguthaben.
 Skins Wiese und Mocha sind reine Portal-Dateien. `deploy/install.sh` kopiert sie mit dem Ordner `app/`. Es braucht
 keinen eigenen Schritt, kein Systempaket und keine Schriftdateien. Den Skin wählt jedes Gerät unten im Portal selbst.
 
+**Events im Portal-Kopf (M21, [Laufende Events im Portal-Kopf](20-events-im-kopf.md)):** ebenfalls nur Portal-Dateien
+(`app/`), die `deploy/install.sh` mitkopiert. Das Bild erscheint, sobald das Events-Pack läuft und ein Event startet.
+
 **`server.properties`:** Mojangs Datei plus `provision/server.properties.overrides`, darunter `allow-cheats=true`,
 `content-log-console-output-enabled=true`, `content-log-level=warning` und `texturepack-required=true`. Dazu kommen
 Name, Welt, Seed, Spielmodus und Ports aus `server.conf`.

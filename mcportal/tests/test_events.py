@@ -172,6 +172,26 @@ class EventsTest(unittest.TestCase):
             asyncio.run(s.control("start", t, "admin"))
         self.assertEqual(adapter.sent[-1], "scriptevent mcfs:event start bounty")
 
+    def test_scene_for_the_header_has_no_coordinates(self):
+        s, mc, _ = self.service(LINES[:3])
+        self.assertEqual(mc.extras["scene"](), {"active": [{"type": "storm", "phase": None}]})
+        self.feed(mc, ev(200.0, {**STATE, "active": [
+            {"type": "bounty", "remaining": 900, "total": 1800, "by": "auto",
+             "boss": {"name": "Spinnen-Susi", "x": 10, "y": 64, "z": -5}},
+            {"type": "meteor", "remaining": 900, "total": 1800, "by": "auto",
+             "meteor": {"x": 1, "y": 2, "z": 3, "impacted": True, "undo": "meteor-1"}},
+            {"type": "witch_coven", "remaining": 900, "total": 1800, "by": "auto", "phase": "running",
+             "coven": {"x": 1, "y": 2, "z": 3, "left": 3, "total": 5}},
+            {"type": "unknown_thing", "remaining": 1, "total": 1, "by": "auto"},
+        ]}))
+        self.assertEqual(mc.extras["scene"]()["active"], [
+            {"type": "bounty", "phase": None, "boss": "Spinnen-Susi"},
+            {"type": "meteor", "phase": None, "impacted": True},
+            {"type": "witch_coven", "phase": "running", "left": 3},
+        ])
+        self.feed(mc, ev(300.0, {"event": "ended", "type": "bounty", "by": "killed", "ran": 900, "participants": []}))
+        self.assertEqual([a["type"] for a in mc.extras["scene"]()["active"]], ["meteor", "witch_coven"])
+
     def test_build_register_sync_sends_only_new_chunks_in_batches(self):
         s, mc, adapter = self.service(LINES)
         sent = []

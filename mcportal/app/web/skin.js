@@ -2,7 +2,7 @@
 // Skins (M20): the look of the portal, chosen per device. All skins share the same page and functions;
 // a skin only sets colours (app.css, [data-skin=...]) and its decoration here: header (sky or aurora),
 // walking player figures, icons (pixel art or line icons). Everything is drawn in the browser - no image files.
-// Loaded before app.js; app.js calls Skin.walkers() with every status update.
+// Loaded before app.js; app.js calls Skin.walkers() and Skin.scene() with every status update.
 
 const Skin = (() => {
   const SKINS = [["wiese", "Wiese"], ["mocha", "Mocha"]];
@@ -128,6 +128,121 @@ const Skin = (() => {
     });
   }
 
+  // ---------- events in the header (M21): mobs on the ground, effects in the sky ----------
+  // The status gives `scene.active` for everyone (no login): type, phase, boss name, meteor down, witches left,
+  // chest found. Night events show nothing but the label while they wait for the night.
+  function sprite(rows, pal) {
+    const c = tex((x, y) => pal[(rows[y] || "")[x]], rows[0].length, rows.length);
+    c.className = "px";
+    return c;
+  }
+  const ZOMBIE = ["gGgggGgg", "gggGgggg", "gGgggggG", "gggggggg", "gKKggKKg", "gggggggg", "ggdddggg", "gggggggg",
+    "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "gCCCCCCg", "gCCCCCCg",
+    ".PPPPPP.", ".PPPPPP.", ".PPPPPP.", ".PP..PP.", ".PP..PP.", ".SS..SS."];
+  const ZPAL = { g: "#5f9c48", G: "#4a7d38", K: "#1b1b1b", d: "#3d6a2c", C: "#2fa6a6", P: "#3b3ba0", S: "#4a4a4a" };
+  const SKELETON = ["WWWWWWWW", "WWWWWWWW", "WKKWWKKW", "WKKWWKKW", "WWWKKWWW", "WWWWWWWW", "WKWKWKWW", "WWWWWWWW",
+    "..WWWW..", "W.wWWw.W", "W.WWWW.W", "W.wWWw.W", "W.WWWW.W", "...WW...",
+    "..W..W..", "..W..W..", "..W..W..", "..W..W..", "..W..W..", "..w..w.."];
+  const SPAL = { W: "#d9d9d9", w: "#a8a8a8", K: "#2b2b2b" };
+  const SPIDER = ["................", "...BBBBB........", "..BBBBBBBHHHH...", ".BBBBBBBBHRHRH..",
+    ".BBBBBBBBHHHHH..", "..LLBBBBLLHHL...", ".L..L..L..L..L..", "L..L..L..L..L..L"];
+  const CREEPER = ["gGggGggg", "ggGgggGg", "gKKggKKg", "gKKggKKg", "gggKKggg", "ggKKKKgg", "ggKggKgg", "gGgggggG",
+    ".gGggGg.", ".ggGggg.", ".gggGgg.", ".gGgggg.", ".ggggGg.", ".gGgggg.", ".ggGggg.", ".gggggg.",
+    "gGgggGgg", "gggGgggG", "gGg..gGg", "ggg..ggg"];
+  const CPAL = { g: "#5bc24a", G: "#3e8f33", K: "#111" };
+  const WITCH = ["...KK...", "..KKKK..", "..KGKK..", "KKKKKKKK", "ssssssss", "sKssssKs", "sssNNsss", "sssNNsss",
+    "PPPPPPPP", "PPPPPPPP", "sPPPPPPs", "sPPPPPPs", "PPPPPPPP", "PPPPPPPP", "PPPPPPPP", "PPPPPPPP",
+    "PPPPPPPP", "PPPPPPPP", ".PP..PP.", ".KK..KK."];
+  const WPAL = { K: "#1d1a24", G: "#5bc24a", s: "#c79a7a", N: "#6fa84f", P: "#5a2a7a" };
+  const GHOST = [".WWWWWW.", "WWWWWWWW", "WKKWWKKW", "WKKWWKKW", "WWWWWWWW", "WWWKKWWW", "WWWWWWWW", "WWWWWWWW",
+    "WWWWWWWW", "W.WW.WW."];
+  const CHEST = ["BBBBBBBB", "BDDDDDDB", "BDDDDDDB", "BBBGGBBB", "BDDGGDDB", "BDDDDDDB", "BDDDDDDB", "BBBBBBBB"];
+  const CHEST_OPEN = ["BBBBBBBB", "BDDDDDDB", "BBBBBBBB", "........", "BYYOYYYB", "BDDGGDDB", "BDDDDDDB", "BBBBBBBB"];
+  const CHPAL = { B: "#5a3a1a", D: "#a8702f", G: "#d8d8d8", Y: "#f2c335", O: "#fff6b0" };
+  const ORE = ["SSsSSSsS", "SCSSsSCS", "SSSsSSSS", "sSSCCSSs", "SSSCSSsS", "SsSSSSSS", "SCSSsSCS", "SSSSSSsS"];
+  const OPAL = { S: "#8a8a8a", s: "#6f6f6f", C: "#5ee1e0" };
+  const CLOVER = ["..GG.GG.", ".GGGGGGG", ".GGGgGGG", "..GGGGG.", ".GGGgGGG", ".GGGGGGG", "..GG.GG.", "....g..."];
+  const KLEE = { G: "#3fbf3a", g: "#2a8a28" };
+
+  // the three bosses of "Kopfgeld" (events pack core.js BOSSES), recognised by their name
+  const BOSSES = [
+    [/zombie/i, () => sprite(["DDDDDDDD", "DdDDDDdD", "D.gggg.D", ...ZOMBIE.slice(3)], { ...ZPAL, D: "#5ee1e0", d: "#2fb4b3" })],
+    [/skelett/i, () => sprite(["YYYYYYYY", "YyYYYYyY", ...SKELETON.slice(2)], { ...SPAL, Y: "#f2c335", y: "#c99a1e" })],
+    [/spinne/i, () => sprite(SPIDER, { B: "#7a1616", H: "#4a1010", R: "#ff3b3b", L: "#3a0d0d" })],
+  ];
+
+  function mob(canvas, cls, left, i) {
+    const m = document.createElement("div");
+    m.className = `mob ${cls}`;
+    m.style.left = `${left}%`;
+    m.style.setProperty("--d", `${6 + (i * 1.7) % 5}s`);
+    m.style.animationDelay = `-${(i * 2.3) % 6}s`;
+    m.append(canvas);
+    return m;
+  }
+  function fx(cls, n = 1, style) {
+    return Array.from({ length: n }, (_, i) => {
+      const d = document.createElement("div");
+      d.className = `fx ${cls}`;
+      if (style) style(d, i);
+      return d;
+    });
+  }
+  const row = (n, from, to, make) => Array.from({ length: n }, (_, i) => make(i, from + i * ((to - from) / Math.max(1, n - 1))));
+
+  const NIGHT = ["blood_moon", "zombie_invasion", "haunted", "creeper_chaos", "witch_coven", "shooting_stars"];
+  const PICTURES = {
+    storm: () => ({ sky: [...fx("rain"), ...fx("flash")] }),
+    blood_moon: () => ({ sky: fx("moon"),
+      mobs: row(3, 12, 70, (i, x) => mob(i === 1 ? sprite(SKELETON, SPAL) : sprite(ZOMBIE, ZPAL), "", x, i)) }),
+    zombie_invasion: () => ({ mobs: row(5, 4, 80, (i, x) => mob(sprite(ZOMBIE, ZPAL), "", x, i)) }),
+    creeper_chaos: () => ({ mobs: row(3, 14, 72, (i, x) => mob(sprite(CREEPER, CPAL), "", x, i)) }),
+    witch_coven: (a) => ({ mobs: row(a.left ?? 3, 10, 78, (i, x) => mob(sprite(WITCH, WPAL), "", x, i)) }),
+    haunted: () => ({ mobs: row(3, 14, 72, (i, x) => mob(sprite(GHOST, { W: "#f4f4ff", K: "#3a3a55" }), "ghost", x, i)) }),
+    bounty: (a) => {
+      const b = a.boss && BOSSES.find(([re]) => re.test(a.boss));
+      if (!b) return {};
+      const m = mob(b[1](), /spinne/i.test(a.boss) ? "boss wide" : "boss", 55, 1);
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = `👑 ${a.boss}`;
+      m.prepend(tag);
+      return { mobs: [m] };
+    },
+    meteor: (a) => (a.impacted
+      ? { mobs: [...fx("crater"), ...fx("smoke", 3, (d, i) => { d.style.animationDelay = `-${i}s`; d.style.marginLeft = `${i * 10 - 10}px`; })] }
+      : { sky: fx("meteor") }),
+    shooting_stars: () => ({ sky: fx("shoot", 3, (d, i) => {
+      d.style.top = `${8 + i * 14}%`; d.style.left = `${15 + i * 28}%`; d.style.animationDelay = `-${i * 1.3}s`;
+    }) }),
+    treasure: (a) => ({ mobs: [mob(sprite(a.found ? CHEST_OPEN : CHEST, CHPAL), "still chest", 46, 0)],
+      sky: fx("sparkle", 3, (d, i) => { d.style.left = `calc(46% + ${i * 9}px)`; d.style.animationDelay = `-${i * .6}s`; }) }),
+    mining_rush: () => ({ mobs: row(3, 14, 64, (i, x) => mob(sprite(ORE, OPAL), "still ore", x, i)),
+      sky: row(3, 14, 64, (i, x) => fx("sparkle", 1, (d) => { d.style.left = `calc(${x}% + 6px)`; d.style.animationDelay = `-${i * .5}s`; })[0]) }),
+    lucky_day: () => ({ sky: fx("rainbow"), mobs: row(3, 20, 74, (i, x) => mob(sprite(CLOVER, KLEE), "clover", x, i)) }),
+  };
+
+  let sceneKey = null;
+  /** draws the running events into the header; `active` from status.scene (empty list: nothing) */
+  function scene(active) {
+    const key = JSON.stringify(active);
+    if (key === sceneKey) return;
+    sceneKey = key;
+    const hero = document.getElementById("hero");
+    const sky = document.getElementById("scene-sky");
+    const mobs = document.getElementById("scene-mobs");
+    sky.replaceChildren(); mobs.replaceChildren();
+    [...hero.classList].filter((c) => c.startsWith("ev-")).forEach((c) => hero.classList.remove(c));
+    for (const a of active) {
+      if (a.phase === "waiting" || !PICTURES[a.type]) continue;
+      hero.classList.add(`ev-${a.type}`);
+      if (NIGHT.includes(a.type)) hero.classList.add("ev-night");
+      const pic = PICTURES[a.type](a);
+      sky.append(...(pic.sky || []));
+      mobs.append(...(pic.mobs || []));
+    }
+  }
+
   // ---------- header decoration ----------
   function decorate() {
     const hero = document.getElementById("hero");
@@ -177,5 +292,5 @@ const Skin = (() => {
   decorate();
   picker();
   document.querySelectorAll(".ic[data-ic]").forEach((b) => icon(b, b.dataset.ic));
-  return { icon, walkers };
+  return { icon, walkers, scene };
 })();

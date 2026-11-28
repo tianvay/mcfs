@@ -104,6 +104,10 @@ Bereich. Unten auf jeder Seite wählt man den Skin: **Wiese** (Minecraft-Look, h
 **Mocha** (Catppuccin Mocha, dunkel). Jedes Gerät merkt sich seine Wahl, die Funktionen sind dieselben. Details und
 wie man einen Skin ergänzt: [`../docs/19-portal-skins.md`](../docs/19-portal-skins.md).
 
+Läuft ein Event, steht es als Pille unter dem Status, und der Kopf zeigt ein Bild dazu: Zombies, den Boss beim
+Kopfgeld, den fallenden Meteoriten und seinen Krater, Regen, Blutmond … Das ist für alle sichtbar, auch ohne
+Anmeldung (Statusfeld `scene`, ohne Koordinaten). Details: [`../docs/20-events-im-kopf.md`](../docs/20-events-im-kopf.md).
+
 ## Sterntaler
 
 Tab „Sterntaler“: Kontostände aller Spieler, das Angebot des Shops und wofür es Sterntaler gibt – für alle. Der
@@ -132,6 +136,7 @@ Wegpunkten, Spawnfackel, Blaupause und Sterntalern warnt das Portal: Minecraft l
 | Whitelist und Operatoren | – | ✅ |
 | Funktionen: was läuft, mit Rezepten | ✅ | ✅ |
 | Funktionen ein-/ausschalten (auch ausgeschaltete sehen) | – | ✅ |
+| Laufendes Event im Kopf (Name und Bild, ohne Koordinaten) | ✅ | ✅ |
 | Events (ansehen, starten, Abstand 1–4 Std. einstellen, Hinweis auf der Übersicht; Tab fehlt, wenn das Events-Pack aus ist) | – | ✅ |
 | Welt: Wetter und Tageszeit | – | ✅ |
 | Server: Start/Stop/Neustart/Update, Protokoll | – | ✅ |

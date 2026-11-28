@@ -47,6 +47,30 @@ class EventsService:
             "updated": self.data.get("updated"),
             "active": [a.get("type") for a in (self.data["state"] or {}).get("active", [])],
         }
+        mc.extras["scene"] = self.scene
+
+    def scene(self) -> dict:
+        """What the header of the portal shows during an event (M21) - for everyone, also without login.
+
+        Only what is needed for the picture: type, phase, which boss, meteor down, witches left, chest found.
+        No coordinates, no times, no names of players.
+        """
+        out = []
+        for a in (self.data["state"] or {}).get("active", []):
+            if not isinstance(a, dict) or a.get("type") not in EVENT_TYPES:
+                continue
+            item: dict = {"type": a["type"], "phase": a.get("phase") if a.get("phase") in ("waiting", "running") else None}
+            boss = a.get("boss")
+            if isinstance(boss, dict) and isinstance(boss.get("name"), str):
+                item["boss"] = boss["name"][:40]
+            if isinstance(a.get("meteor"), dict):
+                item["impacted"] = bool(a["meteor"].get("impacted"))
+            if isinstance(a.get("coven"), dict) and isinstance(a["coven"].get("left"), int):
+                item["left"] = max(0, min(9, a["coven"]["left"]))
+            if isinstance(a.get("treasure"), dict):
+                item["found"] = bool(a["treasure"].get("found"))
+            out.append(item)
+        return {"active": out}
 
     def _load(self) -> dict:
         try:

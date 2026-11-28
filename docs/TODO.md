@@ -7,6 +7,10 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
+- [ ] **Events im Portal-Kopf (M21)** (`docs/20-events-im-kopf.md`): auf dem Laptop installieren, im Admin-Tab ein
+      Kopfgeld, eine Zombie-Invasion und einen Meteoriten starten und am iPad ohne Anmeldung ansehen: Pille, Boss
+      mit richtigem Namen, Meteorit fällt und wird nach dem Einschlag zum Krater, Nacht-Events erst bei Nacht.
+
 - [ ] **Portal-Design mit Skins (M20)** (`docs/19-portal-skins.md`): auf dem Laptop `sudo bash ~/mcportal-src/deploy/install.sh`,
       dann am iPad und Handy ansehen: laufen die Figuren, wenn jemand spielt? Wechsel Wiese/Mocha, Zurück-Geste,
       Kartenbild auf der Kachel (lokal ohne echte Karte nicht prüfbar), Gast- und Admin-Ansicht.

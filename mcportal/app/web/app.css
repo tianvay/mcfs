@@ -73,7 +73,7 @@ body:not(.sub) main { max-width: 900px; }
 /* ---------- header: sky (wiese) or aurora (mocha), with the online players walking on the ground ---------- */
 .hero { position: relative; overflow: hidden; isolation: isolate; height: calc(200px + env(safe-area-inset-top));
   background: linear-gradient(#6fb2ff, #cfe8ff); transition: height .3s ease, background 1.5s; }
-.hero.night { background: linear-gradient(#0a0f2c, #2b3070); }
+.hero.night, .hero.ev-night { background: linear-gradient(#0a0f2c, #2b3070); }
 body.sub .hero { height: calc(96px + env(safe-area-inset-top)); }
 .hero-top { position: relative; max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
   padding: calc(14px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
@@ -110,25 +110,88 @@ body.sub .walkers { display: none; }
 /* sky parts (made by skin.js) */
 .hero .sun { position: absolute; z-index: -1; width: 40px; height: 40px; top: calc(22px + env(safe-area-inset-top)); right: max(18px, 8%);
   background: #fff6a8; box-shadow: 0 0 0 6px #ffe86b, 0 0 40px 14px rgba(255, 240, 150, .55); animation: bob 6s ease-in-out infinite; }
-.hero.night .sun { background: #e8ecf5; box-shadow: 0 0 0 6px #c9cfdc, 0 0 36px 8px rgba(200, 210, 255, .3); }
-.hero.night .sun::after { content: ""; position: absolute; left: 9px; top: 11px; width: 8px; height: 8px; background: #b9c0cf;
+.hero.night .sun, .hero.ev-night .sun { background: #e8ecf5; box-shadow: 0 0 0 6px #c9cfdc, 0 0 36px 8px rgba(200, 210, 255, .3); }
+.hero.night .sun::after, .hero.ev-night .sun::after { content: ""; position: absolute; left: 9px; top: 11px; width: 8px; height: 8px; background: #b9c0cf;
   box-shadow: 16px 10px 0 -1px #b9c0cf, 5px 18px 0 -2px #b9c0cf; }
 body.sub .hero .sun { transform: scale(.7); top: calc(8px + env(safe-area-inset-top)); right: 40%; }
 .hero .cloud { position: absolute; z-index: -1; height: 16px; background: #fff; opacity: .9; animation: drift linear infinite;
   box-shadow: 16px -10px 0 #fff, 38px -10px 0 #fff, 58px 0 0 #fff; }
-.hero.night .cloud { opacity: .14; }
+.hero.night .cloud, .hero.ev-night .cloud { opacity: .14; }
 .hero .star { position: absolute; z-index: -1; width: 2px; height: 2px; background: #fff; opacity: 0; }
-.hero.night .star { animation: twinkle 3s ease-in-out infinite; }
+.hero.night .star, .hero.ev-night .star { animation: twinkle 3s ease-in-out infinite; }
 .hero .hills { position: absolute; z-index: -1; left: 0; right: 0; bottom: 20px; height: 46px; transition: filter 1.5s; background:
   radial-gradient(70px 38px at 12% 100%, #7cbf5a 98%, transparent), radial-gradient(110px 50px at 52% 100%, #67ab48 98%, transparent),
   radial-gradient(80px 40px at 90% 100%, #7cbf5a 98%, transparent); }
-.hero.night .hills { filter: brightness(.45) saturate(.7); }
+.hero.night .hills, .hero.ev-night .hills { filter: brightness(.45) saturate(.7); }
 .hero .grass, .hero .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background-size: 24px 24px; image-rendering: pixelated; transition: filter 1.5s; }
-.hero.night .grass { filter: brightness(.55); }
+.hero.night .grass, .hero.ev-night .grass { filter: brightness(.55); }
 .hero .ground, .hero .aurora { display: none; }
 @keyframes drift { from { transform: translateX(-120px); } to { transform: translateX(110vw); } }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+
+/* running events (M21, made by skin.js Skin.scene): label, sky effects, mobs on the ground - same in all skins */
+.event-pill { display: block; width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; padding: 3px 12px; color: #fff; font-size: .82rem;
+  background: rgba(176, 32, 32, .85); animation: pulse 2s infinite; }
+body.sub .event-pill { display: none; }
+[data-skin="mocha"] .pill.event-pill { background: rgba(243, 139, 168, .16); color: #f38ba8; border-color: rgba(243, 139, 168, .45); }
+.hero.has-event { height: calc(240px + env(safe-area-inset-top)); }
+body.sub .hero.has-event { height: calc(96px + env(safe-area-inset-top)); }
+.scene-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.scene-mobs { position: absolute; left: 0; right: 0; bottom: 18px; height: 86px; max-width: 900px; margin: 0 auto; pointer-events: none; }
+body.sub .scene-mobs { display: none; }
+.mob { position: absolute; bottom: 0; display: grid; justify-items: center; animation: stroll var(--d) ease-in-out infinite alternate; --dist: 50px; }
+.mob canvas { width: 24px; height: 60px; animation: step .6s steps(2) infinite; }
+.mob.boss canvas { width: 36px; height: 90px; filter: drop-shadow(0 0 6px rgba(255, 60, 60, .8)); }
+.mob.boss.wide canvas { width: 72px; height: 36px; }
+.mob.boss { --dist: 70px; }
+.mob .tag { position: absolute; bottom: calc(100% + 2px); white-space: nowrap; padding: 0 6px; font: 700 .72rem system-ui, sans-serif;
+  color: #fff; background: rgba(150, 20, 20, .8); }
+.mob.ghost { bottom: 22px; opacity: .8; animation: stroll var(--d) ease-in-out infinite alternate, bob 2.4s ease-in-out infinite; }
+.mob.ghost canvas { height: 30px; animation: none; }
+.mob.still { animation: none; }
+.mob.still canvas { width: 24px; height: 24px; animation: none; }
+.mob.clover { bottom: 34px; animation: bob 3s ease-in-out infinite; }
+.mob.clover canvas { width: 20px; height: 20px; animation: none; }
+.fx { position: absolute; pointer-events: none; }
+/* Unwetter: dark sky, rain, lightning */
+.hero.ev-storm { background: linear-gradient(#3b4250, #6b7380); }
+.hero.ev-storm .sun { display: none; }
+.hero.ev-storm .cloud { background: #8a9099; box-shadow: 16px -10px 0 #8a9099, 38px -10px 0 #8a9099, 58px 0 0 #8a9099; opacity: 1; }
+.fx.rain { inset: -40px 0 0; background: repeating-linear-gradient(105deg, transparent 0 14px, rgba(200, 220, 255, .45) 14px 15px);
+  background-size: 60px 60px; animation: rain .5s linear infinite; }
+.fx.flash { inset: 0; background: #fff; opacity: 0; animation: flash 7s infinite; }
+@keyframes rain { to { background-position: -16px 60px; } }
+@keyframes flash { 0%, 90%, 94%, 100% { opacity: 0; } 91%, 95% { opacity: .7; } }
+/* Blutmond: red night, big red moon */
+.hero.ev-blood_moon { background: linear-gradient(#2a0508, #6e1018); }
+.hero.ev-blood_moon .sun { display: none; }
+.fx.moon { top: calc(66px + env(safe-area-inset-top)); right: max(24px, 10%); width: 46px; height: 46px; background: #d8352a;
+  box-shadow: 0 0 0 6px #a32018, 0 0 50px 18px rgba(230, 40, 30, .55); animation: bob 6s ease-in-out infinite; }
+/* Meteorit: falls again and again until it hits; then a smoking crater */
+.fx.meteor { top: -30px; left: 10%; width: 14px; height: 14px; background: #ffb030; box-shadow: 0 0 0 3px #e0501a, 0 0 24px 10px rgba(255, 140, 40, .8);
+  animation: meteor 3.5s cubic-bezier(.4, 0, .9, .6) infinite; }
+.fx.meteor::after { content: ""; position: absolute; right: 10px; bottom: 10px; width: 90px; height: 6px; transform-origin: right center;
+  transform: rotate(35deg); background: linear-gradient(90deg, transparent, rgba(255, 170, 60, .85)); }
+@keyframes meteor { 0% { transform: translate(0, 0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(55vw, 190px); opacity: 0; } }
+.fx.crater { left: 62%; bottom: -14px; width: 60px; height: 18px; border-radius: 50% 50% 0 0; background: #2a1a12;
+  box-shadow: inset 0 4px 0 #ff6a1a, 0 0 18px 4px rgba(255, 100, 30, .5); }
+.fx.smoke { left: calc(62% + 22px); bottom: 0; width: 16px; height: 16px; border-radius: 50%; background: rgba(90, 90, 90, .7); animation: smoke 3s ease-out infinite; }
+@keyframes smoke { from { transform: translateY(0) scale(.6); opacity: .9; } to { transform: translateY(-80px) scale(2.2); opacity: 0; } }
+/* Sternschnuppen */
+.fx.shoot { width: 70px; height: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(20deg); opacity: 0; animation: shoot 4s ease-in infinite; }
+@keyframes shoot { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 1; } 35%, 100% { opacity: 0; translate: 160px 60px; } }
+/* Schatzsuche, Mining Rush: sparkles above chest and ore */
+.fx.sparkle { bottom: 70px; width: 6px; height: 6px; background: #fff6b0; box-shadow: 0 0 8px 2px #ffe86b; opacity: 0; animation: sparkle 1.8s ease-in-out infinite; }
+.hero.ev-mining_rush .fx.sparkle { background: #c8ffff; box-shadow: 0 0 8px 2px #5ee1e0; }
+@keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1) translateY(-10px); } }
+/* Glückstag: rainbow */
+.fx.rainbow { left: 50%; bottom: 10px; width: min(340px, 70vw); aspect-ratio: 2; transform: translateX(-50%); border-radius: 999px 999px 0 0; opacity: .5;
+  background: radial-gradient(circle at 50% 100%, transparent 54%, #8a5bd0 54% 60%, #3a7bd5 60% 66%, #3fbf3a 66% 72%, #f2c335 72% 78%,
+  #e08a2e 78% 84%, #d83a2e 84% 90%, transparent 90%); }
+/* Spukort, Hexenzirkel: a tint over the night sky */
+.hero.ev-haunted { background: linear-gradient(#141428, #3a3a58); }
+.hero.ev-witch_coven { background: linear-gradient(#1a0a2a, #4a2070); }
 
 /* mocha header: dark gradient, aurora glow, stars, pastel pixel ground */
 [data-skin="mocha"] .hero, [data-skin="mocha"] .hero.night { background: linear-gradient(180deg, var(--crust), var(--base)); }

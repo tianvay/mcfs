@@ -203,6 +203,15 @@ function render(s) {
     const p = state && state.players.find((x) => x.name === name);
     if (p) toast(`${p.name} · seit ${fmtDuration(now() - p.since)} online`);
   });
+  // running events in the header (M21), for everyone: label next to the status, picture in sky and grass
+  const scene = online && s.scene ? s.scene.active : [];
+  Skin.scene(scene);
+  const pill = $("#event-pill");
+  pill.hidden = !scene.length;
+  $("#hero").classList.toggle("has-event", !!scene.length);  // a bit taller, so the label covers no name
+  pill.textContent = [...scene].sort((a, b) => (a.phase === "waiting") - (b.phase === "waiting")).map((a) => eventName(a.type)
+    + (a.boss ? `: ${a.boss}` : "") + (a.phase === "waiting" ? " · heute Nacht" : "")).join(" · ");
+  pill.title = pill.textContent;  // the label may be cut short on a phone
   $("#free-slots").textContent = !online ? "" : !n ? "Gerade ist niemand da"
     : s.max_players ? `${Math.max(0, s.max_players - n)} ${s.max_players - n === 1 ? "Platz" : "Plätze"} frei` : "";
   $("#tl-allow").textContent = s.allowlist_count == null ? "Wer mitspielen darf" : `${s.allowlist_count} Spieler`;
