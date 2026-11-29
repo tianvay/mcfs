@@ -121,18 +121,27 @@ Türchen geöffnet hat. Der Admin kann ein Türchen für einen Spieler wieder sc
 `/advent`. Das Pack `mcportal_holidays` führt die Türchen in der Welt, das Portal liest sie aus dem Log
 (`/var/lib/mcportal/holidays.json`). Details: [docs/22-adventskalender.md](../docs/22-adventskalender.md).
 
+## Tagesaufgaben
+
+Kachel „Tagesaufgaben“: Jeder Spieler bekommt jeden Tag drei eigene Aufgaben (leicht, mittel, schwer, z. B.
+„32 Holzstämme fällen“, „10 Zombies besiegen“, „3 Creeper besiegen“). Das Portal zeigt für alle, wer wie weit ist,
+die Serien und was zuletzt geschafft wurde. Der Admin kann für einen Spieler neue Aufgaben würfeln oder eine
+Aufgabe als geschafft markieren. Im Spiel zeigt `/aufgaben` den Stand, dort darf man einmal am Tag tauschen.
+Belohnung: 2, 3 und 5 Sterntaler, alle drei +5. Das Pack `mcportal_daily` führt die Aufgaben in der Welt, das Portal
+liest sie aus dem Log (`/var/lib/mcportal/daily.json`). Details: [docs/23-tagesaufgaben.md](../docs/23-tagesaufgaben.md).
+
 ## Sterntaler
 
 Tab „Sterntaler“: Kontostände aller Spieler, das Angebot des Shops und wofür es Sterntaler gibt – für alle. Der
-Admin sieht dazu das Kontobuch und kann Sterntaler gutschreiben oder abziehen. Verdient wird bei den Events,
-gekauft im Spiel mit `/shop`. Die Konten führt das Pack `mcportal_shop` in der Welt; das Portal liest sie aus dem
+Admin sieht dazu das Kontobuch und kann Sterntaler gutschreiben oder abziehen. Verdient wird bei den Events
+und mit den Tagesaufgaben, gekauft im Spiel mit `/shop`. Die Konten führt das Pack `mcportal_shop` in der Welt; das Portal liest sie aus dem
 Log (`/var/lib/mcportal/sterntaler.json`). Details: [docs/18-sterntaler-shop.md](../docs/18-sterntaler-shop.md).
 
 ## Funktionen ein- und ausschalten
 
 Tab „Funktionen“: Ohne Anmeldung sieht man, welche Erweiterungen laufen, bei eigenen Gegenständen mit dem Rezept
 (Werkbank-Raster mit Bildern). Der Admin sieht alle und hat einen Schalter pro Erweiterung (Statistik, Erfolge,
-Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage). Alles aus heißt reines Minecraft. Statistik und Erfolge allein bringen keine eigenen
+Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage, Tagesaufgaben). Alles aus heißt reines Minecraft. Statistik und Erfolge allein bringen keine eigenen
 Gegenstände mit. Das Portal ändert nur `world_behavior_packs.json`/`world_resource_packs.json` der Welt (vorher
 gesichert), die Pack-Ordner bleiben liegen. Wirksam wird das nach dem nächsten Neustart. Vor dem Ausschalten von
 Wegpunkten, Spawnfackel, Blaupause und Sterntalern warnt das Portal: Minecraft löscht deren Gegenstände dauerhaft. Details:

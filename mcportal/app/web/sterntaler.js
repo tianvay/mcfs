@@ -9,6 +9,7 @@ const TALER_REASONS = {
   coven_defeated: "Hexenzirkel gesprengt", curse_broken: "Fluch gebrochen", meteor_hit: "Meteoriteneinschlag miterlebt",
   lightning_survived: "Blitz im Unwetter überlebt", star: "Sternstück gefunden", buy: "Gekauft",
   seed: "Startguthaben für frühere Events", admin: "Vom Admin", holiday: "Feiertagsgeschenk",
+  daily: "Tagesaufgabe",
 };
 const TALER_REWARD_ORDER = ["participation", "bounty", "treasure_found", "coven_defeated", "curse_broken",
   "meteor_hit", "lightning_survived", "star"];
@@ -74,7 +75,10 @@ function renderTaler(data) {
   $("#taler-shop").replaceChildren(shopOffer(data.items, cur));
   $("#taler-rewards").replaceChildren(...TALER_REWARD_ORDER.filter((k) => data.rewards[k]).map((k) => el("li", {},
     el("span", { textContent: TALER_REASONS[k] }),
-    el("span", { className: "taler-price", textContent: `${k === "participation" ? "" : "+"}${data.rewards[k]}` }))));
+    el("span", { className: "taler-price", textContent: `${k === "participation" ? "" : "+"}${data.rewards[k]}` }))),
+    // the daily tasks (M24) pay from their own pack; the amounts are in its tab
+    ...(dailyOn(state) ? [el("li", {}, el("span", { textContent: "Tagesaufgabe (/aufgaben), alle drei: Bonus" }),
+      el("span", { className: "taler-price", textContent: "2–5, +5" }))] : []));
 
   if (!data.ledger) return;  // not the admin
   const names = new Set([...data.players.map((p) => p.name), ...((state && state.players) || []).map((p) => p.name)]);

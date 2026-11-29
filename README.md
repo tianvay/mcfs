@@ -3,7 +3,7 @@
 Self-hosted Minecraft-Bedrock-Server fürs Heimnetz mit einem kleinen Webportal
 (`http://<server>:8080`): Status, Spieler online, Start/Stop, Whitelist mit Operator-Status,
 Update per Knopfdruck mit Backup und Rollback, Block-Statistik pro Spieler, Weltkarte, Events mit
-Sterntalern und Shop, Adventskalender im Dezember. Das Portal ist für Handy und iPad gemacht und hat zwei Skins zur Wahl: Wiese und Mocha. Läuft ein Event, zeigt der Kopf des Portals es allen
+Sterntalern und Shop, Tagesaufgaben, Adventskalender im Dezember. Das Portal ist für Handy und iPad gemacht und hat zwei Skins zur Wahl: Wiese und Mocha. Läuft ein Event, zeigt der Kopf des Portals es allen
 (Zombies, Bosse, Meteorit …), und Sonne und Mond folgen der Uhrzeit im Spiel.
 
 > Stand: läuft auf einem Linux-Mint-Laptop. Ein frischer Ubuntu-Server lässt sich mit einem Befehl genauso
@@ -14,7 +14,7 @@ Sterntalern und Shop, Adventskalender im Dezember. Das Portal ist für Handy und
 | Pfad | Was |
 |---|---|
 | [`mcportal/`](mcportal/) | Webportal (Python/FastAPI), Installations- und Änderungs-Scripts, Tests – [README](mcportal/README.md) |
-| [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage (+ Grafik-Packs) |
+| [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben (+ Grafik-Packs) |
 | [`docs/`](docs/) | Analyse, Architektur, Änderungen M1–M9, To-dos |
 | [`analyse/inspect.sh`](analyse/inspect.sh) | Read-only Bestandsaufnahme eines Servers |
 | [`.claude/skills/bedrock-behavior-pack/`](.claude/skills/bedrock-behavior-pack/) | Skill für Claude Code: Behavior Packs für diesen Server bauen, testen, installieren und ans Portal anbinden |
@@ -32,7 +32,7 @@ Das Script fragt nach **Servername**, **Weltname**, **Seed** und der **Höchstza
 Vorschlag: „Family and Friends“, „FAF“, ein zufälliger Seed und 10 Spieler. Am Ende fragt es nach dem **Admin-Passwort** fürs Portal.
 
 Danach läuft der neueste Bedrock-Server als Benutzer `minecraft` mit allen Packs (Statistik, Wegpunkte, Events,
-Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender), dazu das Portal unter `http://<IP des Servers>:8080`. Beide starten beim
+Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben), dazu das Portal unter `http://<IP des Servers>:8080`. Beide starten beim
 Hochfahren von selbst. Im Portal lassen sich die Erweiterungen einzeln abschalten (Tab „Funktionen“), bis hin
 zu reinem Vanilla-Minecraft mit Statistik und Erfolgen.
 
@@ -62,7 +62,8 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 20. [Laufende Events im Portal-Kopf](docs/20-events-im-kopf.md) – Zombies, Bosse, Meteorit … für alle sichtbar, M21
 21. [Tageszeit aus Minecraft im Portal-Kopf](docs/21-tageszeit.md) – Sonne, Mond mit Phase, Uhrzeit im Spiel, M22
 22. [Adventskalender und Feiertage](docs/22-adventskalender.md) – jeden Tag ein Türchen mit `/advent`, Kachel im Portal, M23
-23. [To-dos](docs/TODO.md)
+23. [Tagesaufgaben](docs/23-tagesaufgaben.md) – jeden Tag drei eigene Aufgaben mit Sterntalern, `/aufgaben`, Kachel im Portal, M24
+24. [To-dos](docs/TODO.md)
 
 ## Grundsätze
 

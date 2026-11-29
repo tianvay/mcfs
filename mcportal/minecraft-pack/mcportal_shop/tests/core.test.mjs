@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import {
   book, canAfford, cubeOffsets, emptyAccount, fieldOffsets, isCubeBlock, isLeaves, isLog, isRipe, ITEMS, parseControl,
-  holidayReward, readAccount, REWARDS, rewardsFor, treeLogs, wear,
+  dailyReward, holidayReward, readAccount, REWARDS, rewardsFor, treeLogs, wear,
 } from "../scripts/core.js";
 
 test("taking part in an event is worth 5, and nothing costs more than four of them", () => {
@@ -146,4 +146,16 @@ test("gifts of the holidays pack become bookings, nothing else does", () => {
   }
   // counts as earned, like an event
   assert.deepEqual(book({ b: 1, e: 1 }, 5, "holiday").account, { b: 6, e: 6 });
+});
+
+test("daily tasks become bookings (shop 1.2.0), nothing else does", () => {
+  assert.deepEqual(dailyReward({ v: 1, kind: "done", player: "Steve", amount: 3, detail: "10 Zombies besiegen" }),
+    { player: "Steve", amount: 3, reason: "daily", detail: "10 Zombies besiegen" });
+  assert.equal(dailyReward({ kind: "bonus", player: "Alex", amount: 5 }).reason, "daily");
+  for (const n of [null, {}, { kind: "done", player: "Steve" }, { kind: "done", player: "Steve", amount: 0 },
+    { kind: "done", player: "Steve", amount: 11 }, { kind: "bonus", player: "", amount: 5 },
+    { kind: "done", player: "Steve", amount: 1.5 }, { kind: "gift", player: "Steve", amount: 5 }]) {
+    assert.equal(dailyReward(n), null, JSON.stringify(n));
+  }
+  assert.deepEqual(book({ b: 2, e: 4 }, 5, "daily").account, { b: 7, e: 9 });
 });

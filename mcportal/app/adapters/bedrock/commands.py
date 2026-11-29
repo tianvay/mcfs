@@ -183,5 +183,25 @@ def holiday_reset(holiday: str, door: int, name: str) -> str:
     return f"scriptevent mcfs:holiday reset {holiday} {door} {_shop_name(name)}"
 
 
+# Tagesaufgaben (pack mcportal_daily, M24): fixed words, a checked slot number and a checked gamertag
+DAILY_SLOTS = 3
+
+
+def daily_state() -> str:
+    return "scriptevent mcfs:daily state"
+
+
+def daily_reroll(name: str) -> str:
+    """New tasks for today (only the ones not done yet)."""
+    return f"scriptevent mcfs:daily reroll {_shop_name(name)}"
+
+
+def daily_complete(slot: int, name: str) -> str:
+    """Mark task 1-3 of today as done, with its Sterntaler."""
+    if type(slot) is not int or not 1 <= slot <= DAILY_SLOTS:
+        raise ValueError("invalid slot")
+    return f"scriptevent mcfs:daily complete {slot} {_shop_name(name)}"
+
+
 def allowlist_remove(name: str) -> str:
     return f"allowlist remove {_name_arg(name)}"

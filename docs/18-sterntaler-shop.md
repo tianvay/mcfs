@@ -1,6 +1,7 @@
 # Sterntaler und Shop (Änderung M19)
 
-Stand: 2026-11-29 (Version 1.1.0: Sterntaler aus dem Adventskalender, M23) · Packs `mcportal_shop` (Verhalten) + `mcportal_shop_rp` (Grafik) ·
+Stand: 2026-11-29 (Version 1.1.0: Sterntaler aus dem Adventskalender, M23; Version 1.2.0: Sterntaler aus den
+Tagesaufgaben, M24) · Packs `mcportal_shop` (Verhalten) + `mcportal_shop_rp` (Grafik) ·
 Portal: Tab „Sterntaler“
 
 Wer bei den Events mitmacht, verdient **Sterntaler**. Im Spiel kauft man damit vier besondere Werkzeuge. Das Portal
@@ -18,6 +19,8 @@ zeigt für alle die Kontostände und das Angebot, der Admin sieht zusätzlich je
 | Blitz im Unwetter überlebt | +2 |
 | Sternstück aufgesammelt | +1 |
 | Türchen im Adventskalender (an manchen Tagen, seit Shop 1.1.0, M23) | +5 |
+| Tagesaufgabe leicht / mittel / schwer (seit Shop 1.2.0, M24, [Tagesaufgaben](23-tagesaufgaben.md)) | 2 / 3 / 5 |
+| alle drei Tagesaufgaben an einem Tag | +5 |
 
 Im Chat steht dann z. B. `[Sterntaler] +5 Event mitgemacht – Kontostand 25. Einkaufen mit /shop`. Wer beim Ende
 eines Events schon offline ist, bekommt die Sterntaler trotzdem.
@@ -74,6 +77,8 @@ nicht für Operatoren.
   (`system.sendScriptEvent("mcfs:event_news", …)`, davon leben die Event-Erfolge). Das Shop-Pack hört dieselben
   Nachrichten. Am Events-Pack ändert sich nichts. Ohne Events-Pack gibt es keine neuen Sterntaler, einkaufen
   geht weiter.
+- **Andere Packs:** Feiertage schicken `mcfs:holiday_news` (`holidayReward`, höchstens 50), Tagesaufgaben
+  `mcfs:daily_news` (`dailyReward`, 1 bis 10 pro Nachricht, Grund `daily`, seit 1.2.0).
 - **Nur Skripte und die Konsole** können Sterntaler buchen. Ein `/scriptevent` von einem Spieler wird ignoriert.
 - **Log für das Portal:** `[mcportal-shop] {"v":1,"event":"booking","player":…,"delta":…,"reason":…,"detail":…,
   "balance":…,"earned":…}`; bei jedem Start zusätzlich `catalog` (Angebot, Beträge) und `balances` (alle Konten).

@@ -42,6 +42,7 @@ export const REASON_TEXT = {
   seed: "Startguthaben für frühere Events",
   admin: "vom Admin",
   holiday: "Feiertagsgeschenk",
+  daily: "Tagesaufgabe",
 };
 
 const names = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => typeof n === "string" && n))];
@@ -80,6 +81,21 @@ export function holidayReward(n) {
   if (n.amount < 1 || n.amount > HOLIDAY_MAX) return null;
   const detail = typeof n.detail === "string" ? n.detail.slice(0, 60) : undefined;
   return { player: n.player, amount: n.amount, reason: "holiday", detail };
+}
+
+/** most one message of the daily tasks pack may be worth (a hard task 5, the bonus 5) */
+export const DAILY_MAX = 10;
+
+/**
+ * Booking for the daily tasks pack (system.sendScriptEvent "mcfs:daily_news", M24, shop 1.2.0):
+ * {kind: "done"|"bonus", player, amount, detail} -> {player, amount, reason: "daily", detail} or null
+ */
+export function dailyReward(n) {
+  if (!n || typeof n !== "object" || (n.kind !== "done" && n.kind !== "bonus")) return null;
+  if (typeof n.player !== "string" || !n.player || !Number.isInteger(n.amount)) return null;
+  if (n.amount < 1 || n.amount > DAILY_MAX) return null;
+  const detail = typeof n.detail === "string" ? n.detail.slice(0, 60) : undefined;
+  return { player: n.player, amount: n.amount, reason: "daily", detail };
 }
 
 export function emptyAccount() {

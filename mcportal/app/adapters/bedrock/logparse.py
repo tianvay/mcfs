@@ -212,6 +212,11 @@ def parse_holidays(line: LogLine) -> dict | None:
     return parse_pack_line(line, "mcportal-holidays")
 
 
+def parse_daily(line: LogLine) -> dict | None:
+    """Line of the daily tasks pack (minecraft-pack/mcportal_daily, M24)."""
+    return parse_pack_line(line, "mcportal-daily")
+
+
 def parse_shop(line: LogLine) -> dict | None:
     """Line of the Sterntaler shop pack (minecraft-pack/mcportal_shop)."""
     return parse_pack_line(line, "mcportal-shop")

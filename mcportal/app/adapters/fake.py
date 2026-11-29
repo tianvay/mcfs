@@ -197,6 +197,7 @@ class FakeAdapter:
                 self._shop_boot_due = None
                 self._shop_boot()
                 self._hol_boot()
+                self._daily_boot()
             if self._state == "active" and time.time() - last_stats > 8:
                 last_stats = time.time()
                 self._emit_stats()
@@ -450,6 +451,84 @@ class FakeAdapter:
         self._hol.setdefault(name, set()).discard(door)
         self._hol_log({"event": "reset", "holiday": holiday, "season": self._hol_season, "player": name, "door": door})
         self._hol_state()
+
+    # ---------- daily tasks pack (M24) ----------
+
+    FAKE_DAILY = [
+        ("wood", "easy", "Abbauen", 32, "32 Holzstämme fällen"), ("food3", "easy", "Essen", 3, "3 verschiedene Lebensmittel essen"),
+        ("torches", "easy", "Bauen", 16, "16 Fackeln aufstellen"), ("zombies", "medium", "Kämpfen", 10, "10 Zombies besiegen"),
+        ("walk", "medium", "Unterwegs", 1000, "1000 Blöcke zurücklegen"), ("shear", "medium", "Tiere", 5, "5 Schafe scheren"),
+        ("creeper", "hard", "Kämpfen", 3, "3 Creeper besiegen"), ("gold", "hard", "Abbauen", 6, "6 Gold-Erz abbauen"),
+        ("ride", "hard", "Unterwegs", 300, "300 Blöcke mit Boot oder Pferd"),
+    ]
+    FAKE_DAILY_REWARDS = {"easy": 2, "medium": 3, "hard": 5, "bonus": 5}
+
+    def _daily_log(self, payload: dict) -> None:
+        self._log("[Scripting] [mcportal-daily] " + json.dumps({"v": 1, **payload}, ensure_ascii=False))
+
+    def _daily_state(self) -> None:
+        self._daily_log({"event": "state", "date": self._daily_date, "test_date": False, "players": self._daily})
+
+    def _daily_boot(self) -> None:
+        """Like the daily tasks pack at every start: Steve is nearly through, Alex has one task done."""
+        from ..services.holidays import berlin_today
+        self._daily_date = berlin_today().isoformat()
+        self._daily = getattr(self, "_daily", {
+            "Steve": {"d": self._daily_date, "t": [{"id": "wood", "p": 32, "ok": 1}, {"id": "zombies", "p": 10, "ok": 1},
+                                                   {"id": "creeper", "p": 1, "ok": 0}], "sw": 0, "s": 3, "b": 5, "n": 17},
+            "Alex": {"d": self._daily_date, "t": [{"id": "food3", "p": 3, "ok": 1}, {"id": "walk", "p": 412, "ok": 0},
+                                                  {"id": "gold", "p": 0, "ok": 0}], "sw": 1, "s": 0, "b": 2, "n": 6},
+            "Sunny": {"d": "2026-11-01", "t": [{"id": "torches", "p": 4, "ok": 0}, {"id": "shear", "p": 0, "ok": 0},
+                                               {"id": "ride", "p": 0, "ok": 0}], "sw": 0, "s": 0, "b": 1, "n": 2},
+        })
+        self._daily_log({"started": True})
+        self._daily_log({"event": "catalog", "rewards": self.FAKE_DAILY_REWARDS, "tiers": ["easy", "medium", "hard"],
+                         "tasks": [{"id": i, "tier": t, "theme": th, "theme_text": th, "goal": g, "text": x}
+                                   for i, t, th, g, x in self.FAKE_DAILY]})
+        self._daily_state()
+        self._daily_log({"event": "done", "player": "Steve", "date": self._daily_date, "slot": 2, "id": "zombies",
+                         "amount": 3, "how": "game"})
+
+    def daily_state_live(self) -> None:
+        if getattr(self, "_daily", None) is not None:
+            self._daily_state()
+
+    def daily_reroll_live(self, name: str) -> None:
+        from .bedrock.commands import daily_reroll
+        daily_reroll(name)  # same validation as the real console command
+        rec = getattr(self, "_daily", {}).get(name)
+        if not rec:
+            return
+        pool = {tier: [i for i, t, *_ in self.FAKE_DAILY if t == tier] for tier in ("easy", "medium", "hard")}
+        for slot, tier in enumerate(("easy", "medium", "hard")):
+            s = rec["t"][slot]
+            if not s["ok"]:
+                others = [i for i in pool[tier] if i != s["id"]]
+                rec["t"][slot] = {"id": others[0], "p": 0, "ok": 0}
+        rec["sw"] = 0
+        self._daily_log({"event": "reroll", "player": name, "date": rec["d"]})
+        self._daily_log({"event": "progress", "players": {name: rec}})
+
+    def daily_complete_live(self, slot: int, name: str) -> None:
+        from .bedrock.commands import daily_complete
+        daily_complete(slot, name)  # same validation as the real console command
+        rec = getattr(self, "_daily", {}).get(name)
+        if not rec or rec["t"][slot - 1]["ok"]:
+            return
+        task = next(t for t in self.FAKE_DAILY if t[0] == rec["t"][slot - 1]["id"])
+        rec["t"][slot - 1].update(ok=1, p=task[3])
+        rec["n"] += 1
+        amount = self.FAKE_DAILY_REWARDS[task[1]]
+        self._daily_log({"event": "done", "player": name, "date": rec["d"], "slot": slot, "id": task[0],
+                         "amount": amount, "how": "admin"})
+        self._shop_book(name, amount, "daily", task[4])
+        if all(s["ok"] for s in rec["t"]):
+            rec["s"] += 1
+            rec["b"] = max(rec["b"], rec["s"])
+            self._daily_log({"event": "bonus", "player": name, "date": rec["d"], "amount": 5, "streak": rec["s"],
+                             "best": rec["b"]})
+            self._shop_book(name, 5, "daily", "alle drei Tagesaufgaben")
+        self._daily_log({"event": "progress", "players": {name: rec}})
 
     def event_every_live(self, minutes: int) -> None:
         from .bedrock.commands import event_every

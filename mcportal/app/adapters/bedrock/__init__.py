@@ -71,6 +71,15 @@ class BedrockAdapter:
     def holiday_reset_live(self, holiday: str, door: int, name: str) -> None:
         console.send(self.fifo, commands.holiday_reset(holiday, door, name))
 
+    def daily_state_live(self) -> None:
+        console.send(self.fifo, commands.daily_state())
+
+    def daily_reroll_live(self, name: str) -> None:
+        console.send(self.fifo, commands.daily_reroll(name))
+
+    def daily_complete_live(self, slot: int, name: str) -> None:
+        console.send(self.fifo, commands.daily_complete(slot, name))
+
     def event_undo_live(self, undo_id: str) -> None:
         console.send(self.fifo, commands.event_undo(undo_id))
 

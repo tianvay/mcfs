@@ -64,6 +64,8 @@
         <button class="hub-tile t-advent pack-hidden" type="button" data-tab="advent"><span class="ic" data-ic="advent"></span>
           <span id="tl-advent-badge" class="hub-badge live" hidden>heute</span>
           <b>Adventskalender</b><small id="tl-advent">Jeden Tag ein Türchen</small></button>
+        <button class="hub-tile t-daily pack-hidden" type="button" data-tab="daily"><span class="ic" data-ic="daily"></span>
+          <b>Tagesaufgaben</b><small id="tl-daily">Jeden Tag drei kleine Aufgaben</small></button>
         <button class="hub-tile t-map wide" type="button" data-tab="map"><canvas id="tl-map-canvas" class="tile-map px" hidden></canvas>
           <span class="ic" data-ic="map"></span><b>Karte</b><small id="tl-map">Die Welt von oben</small></button>
         <button class="hub-tile t-features" type="button" data-tab="features"><span class="ic" data-ic="features"></span>
@@ -185,13 +187,51 @@
       </div>
     </section>
 
+    <!-- Tagesaufgaben (M24, pack mcportal_daily): everybody's three tasks of today with progress - for everyone;
+         the admin can roll new tasks or mark one as done -->
+    <section id="tab-daily" class="tab" hidden>
+      <p id="daily-missing" class="note">Das Tagesaufgaben-Pack hat sich noch nicht gemeldet.</p>
+      <div id="daily-body" hidden>
+        <div class="card">
+          <h2>✅ Tagesaufgaben</h2>
+          <p id="daily-note" class="note small"></p>
+          <ol id="daily-list" class="daily-list"></ol>
+          <p id="daily-others" class="note small" hidden></p>
+        </div>
+        <div class="card">
+          <h2>Zuletzt geschafft</h2>
+          <ul id="daily-recent" class="taler-ledger"></ul>
+        </div>
+        <div class="card admin-only">
+          <h2>Aufgaben verwalten</h2>
+          <form id="daily-form" class="add-form" autocomplete="off">
+            <label for="daily-player">Wenn eine Aufgabe nicht klappt (z. B. ein Zähler etwas nicht erkannt hat):
+              neue Aufgaben würfeln oder eine Aufgabe als geschafft markieren.</label>
+            <div class="row">
+              <input id="daily-player" list="daily-names" maxlength="36" required placeholder="Spieler">
+              <datalist id="daily-names"></datalist>
+              <select id="daily-action" aria-label="Was tun">
+                <option value="reroll">Neu würfeln</option>
+                <option value="1">Aufgabe 1 geschafft</option>
+                <option value="2">Aufgabe 2 geschafft</option>
+                <option value="3">Aufgabe 3 geschafft</option>
+              </select>
+              <button class="btn primary" type="submit">Ausführen</button>
+            </div>
+          </form>
+          <p id="daily-test" class="note small" hidden>Das Pack läuft gerade mit einem Testdatum
+            (<code>scriptevent mcfs:daily date off</code> beendet es).</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Sterntaler: balances, shop and how to earn for everyone; ledger and giving by hand for the admin (M19) -->
     <section id="tab-taler" class="tab" hidden>
       <p id="taler-missing" class="note">Das Sterntaler-Pack hat sich noch nicht gemeldet.</p>
       <div id="taler-body" hidden>
         <div class="card">
           <h2>⭐ Sterntaler</h2>
-          <p class="note small">Sterntaler gibt es für die Events auf dem Server. Ausgegeben werden sie im Spiel:
+          <p class="note small">Sterntaler gibt es für die Events auf dem Server und für die Tagesaufgaben. Ausgegeben werden sie im Spiel:
             <code>/shop</code> in den Chat tippen.</p>
           <ol id="taler-rank" class="taler-rank"></ol>
         </div>
@@ -390,6 +430,7 @@
   <script src="/static/packs.js"></script>
   <script src="/static/sterntaler.js"></script>
   <script src="/static/holidays.js"></script>
+  <script src="/static/daily.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

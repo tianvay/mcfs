@@ -10,7 +10,7 @@ const STATUS_TEXT = {
   unknown: "Status unbekannt",
 };
 // areas behind the tiles of the overview (title of the page bar)
-const TAB_TITLES = { stats: "Statistik", taler: "Sterntaler", advent: "Adventskalender", map: "Karte", features: "Funktionen", allow: "Whitelist",
+const TAB_TITLES = { stats: "Statistik", taler: "Sterntaler", advent: "Adventskalender", daily: "Tagesaufgaben", map: "Karte", features: "Funktionen", allow: "Whitelist",
   events: "Events", world: "Welt", donate: "Spenden", server: "Server" };
 const ACTION_TEXT = { start: "Starten", stop: "Stoppen", restart: "Neustart", update: "Update" };
 const AUDIT_TEXT = {
@@ -19,7 +19,7 @@ const AUDIT_TEXT = {
   OPERATOR_GRANT: "Operator-Rechte vergeben", OPERATOR_REVOKE: "Operator-Rechte entzogen",
   UPDATE: "Server-Update", GAMEMODE_SURVIVAL: "Spielmodus auf Überleben gesetzt", MAP: "Karte gezeichnet", EVENT: "Event", WORLD_WEATHER: "Wetter", WORLD_TIME: "Tageszeit", EVENT_UNDO: "Event rückgängig",
   DONATE: "Gespendet", STERNTALER: "Sterntaler", PACK_ON: "Funktion eingeschaltet", PACK_OFF: "Funktion ausgeschaltet",
-  HOLIDAY_RESET: "Türchen zurückgesetzt",
+  HOLIDAY_RESET: "Türchen zurückgesetzt", DAILY_ADMIN: "Tagesaufgabe verwaltet",
 };
 
 let state = null;
@@ -163,6 +163,7 @@ function showTab(name) {
   if (name === "features") loadPacks();
   if (name === "taler") loadTaler();
   if (name === "advent") loadAdvent();
+  if (name === "daily") loadDaily();
 }
 
 /** from the overview into an area: a new history entry, so "back" returns */
@@ -184,6 +185,7 @@ $("#tile-login").addEventListener("click", () => login());
 function loadHomeLines() {
   talerHomeLine();
   adventHomeLine();
+  dailyHomeLine();
   mapPreview();
 }
 
@@ -248,8 +250,10 @@ function render(s) {
   packsOnState(s);
   talerOnState(s);
   adventOnState(s);
+  dailyOnState(s);
   const statsKey = `${s.stats && s.stats.updated}|${s.achievements && s.achievements.updated}`
-    + `|${s.waypoints && s.waypoints.updated}|${s.sterntaler && s.sterntaler.updated}|${talerOff(s)}`;
+    + `|${s.waypoints && s.waypoints.updated}|${s.sterntaler && s.sterntaler.updated}|${talerOff(s)}`
+    + `|${s.daily && s.daily.updated}`;
   if (statsKey !== lastStatsUpdate && lastStatsUpdate !== null && !$("#tab-stats").hidden) loadStats();
   lastStatsUpdate = statsKey;
 
@@ -511,8 +515,9 @@ function waypointDetails(own) {
     })));
 }
 
-function playerCard(p, ach, wps, taler) {
+function playerCard(p, ach, wps, taler, daily) {
   const account = taler && taler.players.find((t) => t.name === p.name);
+  const tasks = daily && daily.players.find((d) => d.name === p.name);
   const unlocked = (ach.players && ach.players[p.name]) || [];
   const own = (wps.players && wps.players[p.name]) || [];
   const fav = p.food_by.length ? `Lieblingsessen: ${label(p.food_by[0][0])}` : "";
@@ -526,6 +531,9 @@ function playerCard(p, ach, wps, taler) {
         own.length ? `${own.filter((w) => w.public).length} öffentlich` : "") : "",
       taler ? tile("⭐", taler.currency, fmtNum(account ? account.balance : 0),
         account ? `verdient ${fmtNum(account.earned)}` : "") : "",
+      daily ? tile("✅", "Tagesaufgaben", fmtNum(tasks ? tasks.total : 0),
+        tasks && tasks.streak ? `Serie ${tasks.streak} · beste ${tasks.best}` : tasks && tasks.best ? `beste Serie ${tasks.best}` : "")
+        : "",
       tile("💀", "Tode", fmtNum(p.deaths)),
       tile("⚔️", "Mobs besiegt", fmtNum(p.kills)),
       tile("💎", "Diamanten", fmtNum(p.diamonds), "Diamanterz abgebaut"),
@@ -562,11 +570,13 @@ async function loadStats() {
   let ach;
   let wps;
   let taler;
+  let daily;
   try {
-    [data, ach, wps, taler] = await Promise.all([api("GET", "/api/stats"), api("GET", "/api/achievements"),
-      api("GET", "/api/waypoints"), api("GET", "/api/sterntaler")]);
+    [data, ach, wps, taler, daily] = await Promise.all([api("GET", "/api/stats"), api("GET", "/api/achievements"),
+      api("GET", "/api/waypoints"), api("GET", "/api/sterntaler"), api("GET", "/api/daily")]);
   } catch (e) { toast(e.message, true); return; }
   if (!taler.installed || talerOff(state)) taler = null;  // no tile without the shop pack
+  if (!daily.installed || !dailyOn(state)) daily = null;  // no tile without the daily tasks pack
   const open = new Set([...document.querySelectorAll("#stats-list details[open]")].map((d) => d.dataset.key));
   const note = $("#stats-note");
   if (!data.pack_seen && !data.since) {
@@ -580,7 +590,7 @@ async function loadStats() {
     list.replaceChildren(el("p", { className: "empty", textContent: "Noch nichts gezählt." }));
     return;
   }
-  list.replaceChildren(recentAchievements(ach), ...data.players.map((p) => playerCard(p, ach, wps, taler)));
+  list.replaceChildren(recentAchievements(ach), ...data.players.map((p) => playerCard(p, ach, wps, taler, daily)));
   // keep opened sections open across live refreshes (summary text without the changing counts)
   list.querySelectorAll(".stat-player").forEach((card) => {
     const who = card.querySelector("h3 span")?.textContent || "";

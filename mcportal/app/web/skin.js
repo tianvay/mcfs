@@ -48,6 +48,8 @@ const Skin = (() => {
       { O: "#cf8a3c", B: "#6b3a1a", W: "#cfe9ff" }),
     advent: pix(["...GG...", "RRRGGRRR", "RRRGGRRR", "GGGGGGGG", "RRRGGRRR", "RRRGGRRR", "RRRGGRRR", "RRRGGRRR"],
       { R: "#c62f3a", G: "#f2c335" }),
+    daily: pix(["..KKKK..", "PPPPPPPP", "PGPKKKKP", "PPPPPPPP", "PGPKKKKP", "PPPPPPPP", "PWPKKKKP", "PPPPPPPP"],
+      { P: "#f1ead8", K: "#8a8a8a", G: "#3f9f3a", W: "#c9c2b0" }),
     lock: pix(["..KKKK..", ".K....K.", ".K....K.", "YYYYYYYY", "YYYKKYYY", "YYYKKYYY", "YYYYYYYY", "YYYYYYYY"],
       { K: "#777", Y: "#e8b42a" }),
   };
@@ -64,6 +66,7 @@ const Skin = (() => {
     donate: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/>',
     server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
     advent: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/>',
+    daily: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9h3M14 15h3"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
   };
 

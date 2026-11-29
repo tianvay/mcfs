@@ -7,6 +7,11 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
+- [ ] **Tagesaufgaben (M24)** (`docs/23-tagesaufgaben.md`): gebaut, Testserver ohne Fehler, **noch nicht
+      installiert** (Portal, dann Shop 1.2.0 ohne Neustart, dann `mcportal_daily`). Danach im Spiel: Kommen die drei
+      Aufgaben beim ersten Einloggen in den Chat? Actionbar, Titel, `/aufgaben`, einmal tauschen; Scheren, Züchten
+      und Biome zählen richtig? Sterntaler `+2/+3/+5`, Bonus `+5`. Im Portal: Kachel, Seite, Admin „Neu würfeln“.
+
 - [ ] **Adventskalender (M23)** (`docs/22-adventskalender.md`): installiert 29.11. 11:49 (Shop 1.1.0 + Feiertage 1.0.0 melden sich, keine Script-Fehler). Ab 1.12. im Spiel: Kommt beim
       ersten Einloggen am Tag der Titel und geht der Kalender auf? `/advent`, Türchen öffnen, Geschenk im Inventar,
       an Sterntaler-Tagen `+5 Feiertagsgeschenk`. Im Portal: Kachel, Köpfe auf den Türchen, Admin „zurücksetzen“.
@@ -102,8 +107,8 @@ Behavior Packs
       „Dein Grab: Nether, 120/64/-300“.
 - [ ] **Grundstücke (Bauschutz):** mit einem Stab abstecken, Fremde können dort nichts abbauen/setzen außer
       freigegeben (`beforeEvents.playerBreakBlock`/`playerPlaceBlock`); Grundstücke auf der Portal-Karte.
-- [ ] **Tagesaufgaben:** drei kleine Aufgaben pro Spieler und Tag („3 Fische fangen“, „10 Setzlinge pflanzen“),
-      Belohnung Sterntaler; Zähler aus der Statistik.
+- [x] **Tagesaufgaben (M24):** gebaut (`docs/23-tagesaufgaben.md`, 26 Aufgaben, jeder eigene). Später: Erfolge
+      dafür (Erfolge-Pack 1.5.0), Angeln/Herstellen/Handeln als Aufgaben, sobald es stabile Ereignisse gibt.
 - [ ] **Gemeinschaftsprojekt:** Admin setzt ein Sammelziel (z. B. 2000 Bruchstein), Spendenkiste,
       Fortschrittsbalken im Portal-Kopf und im Spiel, Belohnung für alle.
 - [ ] **Quiz-Dorfbewohner:** eigener NPC mit Rechenaufgaben, Englisch-Vokabeln, Hauptstädten; Schwierigkeit pro
