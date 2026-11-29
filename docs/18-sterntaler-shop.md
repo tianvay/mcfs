@@ -4,6 +4,10 @@ Stand: 2026-11-29 (Version 1.1.0: Sterntaler aus dem Adventskalender, M23; Versi
 Tagesaufgaben, M24) · Packs `mcportal_shop` (Verhalten) + `mcportal_shop_rp` (Grafik) ·
 Portal: Tab „Sterntaler“
 
+> **Abhängigkeiten:** `mcportal_shop` geht nur zusammen mit dem Grafik-Pack `mcportal_shop_rp` (fest, im Manifest).
+> Sterntaler kommen aus Events, Feiertagen (ab Shop 1.1.0) und Tagesaufgaben (ab Shop 1.2.0); diese Packs bleiben
+> einzeln schaltbar. Übersicht: [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
+
 Wer bei den Events mitmacht, verdient **Sterntaler**. Im Spiel kauft man damit vier besondere Werkzeuge. Das Portal
 zeigt für alle die Kontostände und das Angebot, der Admin sieht zusätzlich jede Buchung.
 

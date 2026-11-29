@@ -141,7 +141,8 @@ Log (`/var/lib/mcportal/sterntaler.json`). Details: [docs/18-sterntaler-shop.md]
 
 Tab „Funktionen“: Ohne Anmeldung sieht man, welche Erweiterungen laufen, bei eigenen Gegenständen mit dem Rezept
 (Werkbank-Raster mit Bildern). Der Admin sieht alle und hat einen Schalter pro Erweiterung (Statistik, Erfolge,
-Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage, Tagesaufgaben). Alles aus heißt reines Minecraft. Statistik und Erfolge allein bringen keine eigenen
+Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage, Tagesaufgaben). Alles aus heißt reines Minecraft. Welche Erweiterungen aufeinander aufbauen und welche Packs nur zusammen gehen, steht
+in [docs/16-funktionen-schalten.md](../docs/16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen). Statistik und Erfolge allein bringen keine eigenen
 Gegenstände mit. Das Portal ändert nur `world_behavior_packs.json`/`world_resource_packs.json` der Welt (vorher
 gesichert), die Pack-Ordner bleiben liegen. Wirksam wird das nach dem nächsten Neustart. Vor dem Ausschalten von
 Wegpunkten, Spawnfackel, Blaupause und Sterntalern warnt das Portal: Minecraft löscht deren Gegenstände dauerhaft. Details:

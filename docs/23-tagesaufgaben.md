@@ -4,6 +4,10 @@ Stand: 2026-11-29 · **installiert 29.11. 14:35** (Shop 1.2.0 + Tagesaufgaben 1.
 erster Spieler hat seine Aufgaben im Chat gesehen) · neues Pack `mcportal_daily`
 1.0.0 (Verhalten), dazu Sterntaler-Shop 1.1.0 → 1.2.0 · Portal: Kachel und Seite „Tagesaufgaben“
 
+> **Abhängigkeiten:** keine festen. Für die Sterntaler braucht es den Sterntaler-Shop **ab 1.2.0** (beim Installieren
+> zuerst den Shop), ohne ihn gibt es die Aufgaben ohne Sterntaler. Besiegte Event-Bosse zählen nur mit Events-Pack.
+> Übersicht: [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
+
 Jeder Spieler bekommt jeden Tag **drei kleine Aufgaben**: eine leichte, eine mittlere und eine etwas schwerere. Wer
 eine schafft, bekommt Sterntaler. Wer alle drei schafft, bekommt einen Bonus. Die Aufgaben sollen in 10 bis 20 Minuten
 normalen Spielens zu schaffen sein. Sie sind ein Grund zum Einloggen, sollen aber keinen Druck machen.

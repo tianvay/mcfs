@@ -3,6 +3,10 @@
 Stand: 2026-11-29 · installiert 29.11. 11:49 (Testserver ohne Fehler) · Pack `mcportal_holidays` 1.0.0 (Verhalten), dazu
 Sterntaler-Shop 1.1.0 · Portal: Kachel „Adventskalender“
 
+> **Abhängigkeiten:** keine festen. Für die Sterntaler in den Türchen braucht es den Sterntaler-Shop **ab 1.1.0**,
+> ohne ihn kommen nur die Gegenstände. Übersicht:
+> [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
+
 Vom 1. bis 24. Dezember öffnet jeder Spieler jeden Tag ein Türchen mit einem kleinen Geschenk, an Heiligabend gibt es
 Elytren. Im Portal sieht die Familie, wer welche Türchen schon geöffnet hat. Das Pack heißt „Feiertage“, weil später
 weitere Feiertage dazukommen (Geburtstage, Silvester, Ostern). Der Adventskalender ist das erste Modul.

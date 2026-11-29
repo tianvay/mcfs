@@ -1,6 +1,8 @@
 # Packs that go into a new world before its first start, in this order (= order in world_*_packs.json).
 # <kind> <directory under mcportal/minecraft-pack>; the version always comes from the pack's manifest.json.
 # Same order as the test world on 26.10.2026; the Sterntaler shop (M19) came on 11.11.2026, the holidays (M23) on 29.11.2026, the daily tasks (M24) later.
+# Dependencies (docs/16-funktionen-schalten.md): every behavior pack with a *_rp needs it (manifest), never list one
+# without the other; holidays need the shop >= 1.1.0, daily tasks the shop >= 1.2.0 for Sterntaler (optional).
 behavior mcportal_stats
 behavior mcportal_waypoints
 behavior mcportal_events

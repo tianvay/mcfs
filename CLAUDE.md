@@ -9,5 +9,9 @@
 - Nur für den Laptop (bleibt aus der Installation draußen): WLAN-Stromsparen (`deploy/wifi-no-powersave.sh`),
   feste IP, Portfreigaben in der Fritzbox.
 - Dateien für den Server mit LF-Zeilenenden schreiben (`.gitattributes`).
+- **Abhängigkeiten zwischen Packs dokumentieren.** Baut ein Pack auf einem anderen auf (Manifest-Abhängigkeit,
+  Nachricht per `sendScriptEvent`, Mindestversion, Wesen/Items eines anderen Packs) oder lässt es sich nicht einzeln
+  entfernen, gehört das in derselben Änderung in die Tabellen unter „Abhängigkeiten zwischen den Funktionen“ in
+  `docs/16-funktionen-schalten.md` und als Hinweis oben auf die Seite des Packs.
 - Jede Änderung an der Minecraft-Installation bekommt eine Nummer (M1, M2, …) und eine Seite unter `docs/`:
   was, warum, welche Dateien, Sicherung, Rückweg.

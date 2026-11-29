@@ -72,7 +72,8 @@ Danach ist das Portal unter `http://<IP des Servers>:8080` erreichbar, nur aus d
 Einen Probestart mit Kopie wie bei `--prepare` gibt es hier nicht. Es läuft noch kein Server, den man schützen
 müsste. Der echte Start wird genauso geprüft.
 
-**Packs:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben (Verhalten) sowie
+**Packs** (welche nur zusammen gehen und welche aufeinander aufbauen:
+[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben (Verhalten) sowie
 Wegpunkte-, Events-, Spawnfackel-, Blaupause- und Sterntaler-Grafik. Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
 auf dem echten Server.
 Neue Welten starten mit automatischen Events **alle 90 Minuten gemeinsamer Spielzeit** (Standard im Events-Pack).
