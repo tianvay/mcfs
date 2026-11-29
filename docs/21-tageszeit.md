@@ -119,3 +119,6 @@ neue Meldung, und die Uhr verschwand wie vorgesehen.
 (`app/services/stats.py`). 2.1.1 schickt die neue gleich danach in einer eigenen Zeile. Ein Pack ohne Tageszeit lässt
 keine alte Zeit mehr stehen. Test: `tests/test_stats.py` (`test_sky_for_the_header`). Die eigentliche Lösung ist
 weiterhin Schritt 3 oben (2.1.1 installieren).
+
+**Installiert 29.11. 12:03:** Portal mit der Abhilfe und Statistik 2.1.1 (`world-pack.sh` meldete „Statistik 2.1.1
+aktiv“). Gleich nach der Startzeile kam `{"v":2,"sky":{"t":5283,"m":3}}`, das Portal zeigte sie sofort.
