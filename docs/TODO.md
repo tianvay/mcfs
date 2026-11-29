@@ -7,9 +7,8 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
-- [ ] **Tagesaufgaben (M24)** (`docs/23-tagesaufgaben.md`): gebaut, Testserver ohne Fehler, **noch nicht
-      installiert** (Portal, dann Shop 1.2.0 ohne Neustart, dann `mcportal_daily`). Danach im Spiel: Kommen die drei
-      Aufgaben beim ersten Einloggen in den Chat? Actionbar, Titel, `/aufgaben`, einmal tauschen; Scheren, Züchten
+- [ ] **Tagesaufgaben (M24)** (`docs/23-tagesaufgaben.md`): installiert 29.11. 14:35 (Shop 1.2.0 +
+      Tagesaufgaben 1.0.0 ohne Script-Fehler), die Aufgaben kommen beim ersten Einloggen in den Chat. Offen im Spiel: Actionbar, Titel, `/aufgaben`, einmal tauschen; Scheren, Züchten
       und Biome zählen richtig? Sterntaler `+2/+3/+5`, Bonus `+5`. Im Portal: Kachel, Seite, Admin „Neu würfeln“.
 
 - [ ] **Adventskalender (M23)** (`docs/22-adventskalender.md`): installiert 29.11. 11:49 (Shop 1.1.0 + Feiertage 1.0.0 melden sich, keine Script-Fehler). Ab 1.12. im Spiel: Kommt beim

@@ -1,6 +1,7 @@
 # Tagesaufgaben (Änderung M24)
 
-Stand: 2026-11-29 · **gebaut und auf dem Testserver geprüft, noch nicht installiert** · neues Pack `mcportal_daily`
+Stand: 2026-11-29 · **installiert 29.11. 14:35** (Shop 1.2.0 + Tagesaufgaben 1.0.0 melden sich, keine Script-Fehler,
+erster Spieler hat seine Aufgaben im Chat gesehen) · neues Pack `mcportal_daily`
 1.0.0 (Verhalten), dazu Sterntaler-Shop 1.1.0 → 1.2.0 · Portal: Kachel und Seite „Tagesaufgaben“
 
 Jeder Spieler bekommt jeden Tag **drei kleine Aufgaben**: eine leichte, eine mittlere und eine etwas schwerere. Wer
