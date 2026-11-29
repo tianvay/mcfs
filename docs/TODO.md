@@ -7,8 +7,7 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
-- [ ] **Adventskalender (M23)** (`docs/22-adventskalender.md`): **bis 01.12. installieren.** Vorher der Testserver
-      (Gegenstands-IDs, Verzauberung, Sterntaler-Buchung, Konsole), wenn niemand spielt. Dann im Spiel: Kommt beim
+- [ ] **Adventskalender (M23)** (`docs/22-adventskalender.md`): **bis 01.12. installieren** (Testserver am 29.11. ohne Fehler). Dann im Spiel: Kommt beim
       ersten Einloggen am Tag der Titel und geht der Kalender auf? `/advent`, Türchen öffnen, Geschenk im Inventar,
       an Sterntaler-Tagen `+5 Feiertagsgeschenk`. Im Portal: Kachel, Köpfe auf den Türchen, Admin „zurücksetzen“.
       Am 24.12.: Elytren, Feuerwerk, Chatzeile für alle.

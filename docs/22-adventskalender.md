@@ -1,6 +1,6 @@
 # Adventskalender und Feiertage (Änderung M23)
 
-Stand: 2026-11-29 · gebaut, noch nicht installiert · Pack `mcportal_holidays` 1.0.0 (Verhalten), dazu
+Stand: 2026-11-29 · gebaut und auf dem Testserver geprüft, noch nicht installiert · Pack `mcportal_holidays` 1.0.0 (Verhalten), dazu
 Sterntaler-Shop 1.1.0 · Portal: Kachel „Adventskalender“
 
 Vom 1. bis 24. Dezember öffnet jeder Spieler jeden Tag ein Türchen mit einem kleinen Geschenk, an Heiligabend gibt es
@@ -125,9 +125,13 @@ tragen die Modul-ID (`mcfs_hol:<id>:<Name>`, `"holiday":"<id>"`), das Portal hä
   Befehl und laufendem Server. `tests/test_packs.py`: acht Schalter. Alle 129 Portal-Tests grün.
 - Portal lokal mit dem Fake-Server am 5.12.: Kachel, Seite, Admin-Zurücksetzen mit Protokoll, Neuladen auf
   `#advent`, Handybreite.
-- **Noch offen:** Testserver (Gegenstands-IDs dieser Bedrock-Version, Verzauberung, Sterntaler-Buchung, Konsole) –
-  am 29.11. verschoben, weil gerade gespielt wurde und der Laptop dafür zu wenig freien Speicher hatte. Danach im
-  Spiel: Begrüßung, Menü, Geschenke, Heiligabend.
+- **Testserver** (29.11., Bedrock 1.26.66.1 wie der echte Server, API 2.10.0, Wegwerf-Welt mit Shop 1.1.0 und
+  `tests/engine_selftest.js`): beide Packs laden ohne Script-Fehler, Startzeilen da. Alle Geschenke und alle elf
+  Schallplatten lassen sich anlegen, die Eisenstiefel bekommen Schutz I. Die Geschenk-Nachricht bucht im Shop
+  `+5`, Grund `holiday`. Testdatum 24.12., `reset advent 2 Steve` und `date off` liefern die erwarteten
+  `state`-/`reset`-Zeilen. Das Datum stimmt (29.11. in deutscher Zeit, Saison 2025 außerhalb der Adventszeit).
+- **Noch nicht geprüft – geht nur mit Spielern:** Begrüßung beim Einloggen, Menü, Geschenk im Inventar, Funkeln,
+  Feuerwerk an Heiligabend.
 
 ## Installieren
 
