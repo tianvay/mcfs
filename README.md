@@ -73,3 +73,11 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
   jede Änderung wird vorher gesichert.
 - Jede Änderung an der Minecraft-Installation (M1–M9) ist dokumentiert: was, warum, welche Dateien,
   Sicherung, Rückweg.
+
+## Lizenz
+
+[MIT](LICENSE): frei nutzen, ändern und weitergeben, auch für den eigenen Server.
+
+Kein offizielles Produkt von Mojang oder Microsoft. Die Bedrock-Serversoftware ist nicht im Repo enthalten; das
+Installations-Script lädt sie direkt von minecraft.net, und für sie gelten die
+[Minecraft-EULA](https://www.minecraft.net/eula) und die Nutzungsbedingungen von Mojang.
