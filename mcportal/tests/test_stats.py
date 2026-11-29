@@ -133,6 +133,15 @@ class StatsTest(unittest.TestCase):
             fn(line(430.0, {"sky": {"t": 0, "m": 1, "stop": True}}))   # only sky (somebody slept): counts nothing
         self.assertEqual(mc.extras["sky"](), {"t": 0, "m": 1, "stop": True, "at": 430.0})
         self.assertEqual(s.summary()["players"][0]["time_total"], 20)
+        # next server start with a pack without sky (e.g. rolled back to 2.0.1): the old time goes
+        for fn in mc.line_listeners:
+            fn(line(500.0, {"started": True}))
+        self.assertIsNone(mc.extras["sky"]())
+        # 2.1.1: startup line, then the sky in a line of its own
+        for l in (line(600.0, {"started": True}), line(600.1, {"sky": {"t": 6000, "m": 2}})):
+            for fn in mc.line_listeners:
+                fn(l)
+        self.assertEqual(mc.extras["sky"](), {"t": 6000, "m": 2, "stop": False, "at": 600.1})
 
 
 if __name__ == "__main__":

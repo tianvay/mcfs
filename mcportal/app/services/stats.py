@@ -121,6 +121,9 @@ class StatsService:
         d = self.data
         if payload.get("started"):
             d["pack_seen"] = ts
+            # a new server run: the time of day from the last run is history. 2.1.1 sends the new one right after
+            # the startup line; an older pack (no sky at all) must not leave an old time standing in the header.
+            d.pop("sky", None)
         sky = _sky(payload.get("sky"))
         if sky:
             d["sky"] = {**sky, "at": ts}

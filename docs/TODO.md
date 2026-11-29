@@ -12,8 +12,9 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
       an Sterntaler-Tagen `+5 Feiertagsgeschenk`. Im Portal: Kachel, Köpfe auf den Türchen, Admin „zurücksetzen“.
       Am 24.12.: Elytren, Feuerwerk, Chatzeile für alle.
 
-- [ ] **Tageszeit im Portal-Kopf (M22)** (`docs/21-tageszeit.md`): Portal installieren und
-      `world-pack.sh mcportal_stats apply`, dann spielen: Stimmt die Uhrzeit oben rechts mit dem Himmel im Spiel
+- [ ] **Tageszeit im Portal-Kopf (M22)** (`docs/21-tageszeit.md`): **Statistik 2.1.1 fehlt noch in der Welt**
+      (2.1.0 wurde am 28.11. 23:27 automatisch auf 2.0.1 zurückgestellt, Nachtrag in der Doku). Portal installieren
+      und `world-pack.sh mcportal_stats apply`, dann spielen: Stimmt die Uhrzeit oben rechts mit dem Himmel im Spiel
       überein? Schlafen: springt die Sonne sofort auf Morgen? Mondphase nachts mit dem Spiel vergleichen.
 
 - [ ] **Events im Portal-Kopf (M21)** (`docs/20-events-im-kopf.md`): auf dem Laptop installieren, im Admin-Tab ein

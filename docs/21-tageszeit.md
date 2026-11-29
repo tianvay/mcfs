@@ -106,3 +106,16 @@ sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats rollback
 
 Das Portal darf bleiben: Meldet das Pack 90 Sekunden lang nichts, obwohl jemand spielt, nimmt es wieder die Uhr des
 Geräts, wie vor M22.
+
+## Nachtrag 29.11.: Uhrzeit von gestern
+
+Am 28.11. um 23:20 lief kurz 2.1.0. Dessen Startzeile hatte die Tageszeit mit drin, deshalb fand `world-pack.sh` die
+erwartete Startzeile nicht und stellte um 23:27 automatisch auf 2.0.1 zurück (genau dafür kam 2.1.1). 2.1.1 wurde danach
+nicht mehr installiert. Das Portal behielt die eine Meldung von 23:20 („22:58 in Minecraft“) und zeigte sie, solange
+niemand online war (ohne Spieler steht die Zeit im Portal still). Sobald jemand spielte, kam 90 Sekunden lang keine
+neue Meldung, und die Uhr verschwand wie vorgesehen.
+
+**Abhilfe im Portal:** Startet das Statistik-Pack (Startzeile), vergisst das Portal die alte Tageszeit
+(`app/services/stats.py`). 2.1.1 schickt die neue gleich danach in einer eigenen Zeile. Ein Pack ohne Tageszeit lässt
+keine alte Zeit mehr stehen. Test: `tests/test_stats.py` (`test_sky_for_the_header`). Die eigentliche Lösung ist
+weiterhin Schritt 3 oben (2.1.1 installieren).
