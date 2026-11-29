@@ -1,6 +1,6 @@
 # Adventskalender und Feiertage (Änderung M23)
 
-Stand: 2026-11-29 · gebaut und auf dem Testserver geprüft, noch nicht installiert · Pack `mcportal_holidays` 1.0.0 (Verhalten), dazu
+Stand: 2026-11-29 · installiert 29.11. 11:49 (Testserver ohne Fehler) · Pack `mcportal_holidays` 1.0.0 (Verhalten), dazu
 Sterntaler-Shop 1.1.0 · Portal: Kachel „Adventskalender“
 
 Vom 1. bis 24. Dezember öffnet jeder Spieler jeden Tag ein Türchen mit einem kleinen Geschenk, an Heiligabend gibt es

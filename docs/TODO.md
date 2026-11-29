@@ -7,7 +7,7 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
-- [ ] **Adventskalender (M23)** (`docs/22-adventskalender.md`): **bis 01.12. installieren** (Testserver am 29.11. ohne Fehler). Dann im Spiel: Kommt beim
+- [ ] **Adventskalender (M23)** (`docs/22-adventskalender.md`): installiert 29.11. 11:49 (Shop 1.1.0 + Feiertage 1.0.0 melden sich, keine Script-Fehler). Ab 1.12. im Spiel: Kommt beim
       ersten Einloggen am Tag der Titel und geht der Kalender auf? `/advent`, Türchen öffnen, Geschenk im Inventar,
       an Sterntaler-Tagen `+5 Feiertagsgeschenk`. Im Portal: Kachel, Köpfe auf den Türchen, Admin „zurücksetzen“.
       Am 24.12.: Elytren, Feuerwerk, Chatzeile für alle.
