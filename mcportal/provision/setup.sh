@@ -154,8 +154,10 @@ prepare_program() {
   chmod 750 "$MC_DIR"
 }
 
+PROPS_CHANGED=0   # set by prepare_properties; a running server only reads the file at its next start
 prepare_properties() {
   pstep 4 "server.properties"
+  local before; before="$(sha256sum < "$MC_DIR/server.properties")"
   python3 -I "$HERE/properties.py" merge "$MC_DIR/server.properties" "$HERE/server.properties.overrides" "$CONF" \
     || fail "server.properties konnte nicht angepasst werden"
   local key value
@@ -163,6 +165,7 @@ prepare_properties() {
     [[ -z "$key" || "$key" == \#* ]] && continue
     info "$(grep -m1 "^$key=" "$MC_DIR/server.properties")"
   done < <(python3 -I "$HERE/properties.py" render "$HERE/server.properties.overrides" "$CONF")
+  [[ "$(sha256sum < "$MC_DIR/server.properties")" == "$before" ]] || PROPS_CHANGED=1
   chown "$MC_USER:$MC_USER" "$MC_DIR/server.properties"
 }
 
@@ -326,6 +329,7 @@ do_switch() {
   [[ "$n" == 0 ]] || fail "$n Spieler online – bitte warten, bis niemand spielt"
   info "Testinstallation: $old_dir (Benutzer $old_user), niemand online"
 
+  STEP_TOTAL=11   # preparation counts as steps 1-6 of 11 here
   prepare_all   # still without downtime; probe with the final settings
 
   step "7/11 Wiederherstellungspunkt"
@@ -493,6 +497,7 @@ ask() {
     case "$key" in
       LEVEL_SEED) warn "Seed: Zahl (z. B. -1234567890) oder ein Wort aus Buchstaben, Ziffern und _ (bis 30 Zeichen)" ;;
       MAX_PLAYERS) warn "Spielerzahl: eine Zahl von 1 bis 99" ;;
+      SERVER_NAME) warn "Erlaubt: Buchstaben, Ziffern, Leerzeichen, _ ' - ! . (bis 40 Zeichen)" ;;
       *) warn "Erlaubt: Buchstaben, Ziffern, Leerzeichen, _ ' - (bis 40 Zeichen)" ;;
     esac
   done
@@ -608,6 +613,9 @@ install_start() {
   step "11/12 Start (die Welt entsteht jetzt)"
   if systemctl is-active -q "$UNIT"; then
     info "läuft schon – kein Neustart (Packs ändern: deploy/world-pack.sh)"
+    if (( PROPS_CHANGED )); then
+      warn "server.properties wurde geändert – wirksam erst nach einem Neustart (wenn niemand spielt): sudo systemctl restart $UNIT"
+    fi
   elif ! systemctl start "$UNIT" || ! wait_minecraft; then
     journalctl -u "$UNIT" -n 30 -o cat --no-pager | sed 's/^/    /'
     fail "Start fehlgeschlagen (Log oben)"

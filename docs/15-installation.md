@@ -184,7 +184,7 @@ Felder, die Update-Prüfung läuft direkt über das Release-Modul des Portals.
 Nachgetragen (30.11.): `server.properties.overrides` setzte `allow-list` nicht, Mojangs Vorgabe ist `false`. Ein
 frisch installierter Server ließ damit jeden herein, die Whitelist im Portal hatte keine Wirkung. Jetzt steht
 `allow-list=true` in den Overrides, und `verify.sh` meldet einen Fehler, wenn der Wert fehlt. Der Familienserver
-war nicht betroffen (dort seit jeher `true`). Auf einem schon installierten Server holt ein erneutes
+war nicht betroffen (dort steht `allow-list=true`, geprüft am 30.11.). Auf einem schon installierten Server holt ein erneutes
 `sudo bash ~/mcfs/mcportal/provision/setup.sh --install` den Wert nach (wirksam beim nächsten Neustart).
 
 ## Änderung M16

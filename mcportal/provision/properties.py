@@ -17,7 +17,8 @@ from pathlib import Path
 RULES = {
     "SERVER_NAME": r"[\w ÄÖÜäöüß'!.-]{1,40}",
     "WORLD_NAME": r"[\w ÄÖÜäöüß'-]{1,40}",
-    "LEVEL_SEED": r"-?[\w]{0,30}",
+    # empty = random seed; a lone "-" is no seed
+    "LEVEL_SEED": r"(?:-?\w{1,30})?",
     "GAMEMODE": r"survival|creative|adventure",
     "DIFFICULTY": r"peaceful|easy|normal|hard",
     "MAX_PLAYERS": r"[1-9]\d?",

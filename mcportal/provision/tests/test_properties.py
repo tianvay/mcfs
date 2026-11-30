@@ -17,6 +17,7 @@ server-name=Dedicated Server
 # Allowed values: "survival", "creative", or "adventure"
 gamemode=survival
 allow-cheats=false
+allow-list=false
 level-name=Bedrock level
 level-seed=
 content-log-console-output-enabled=false
@@ -55,7 +56,7 @@ class ConfTest(unittest.TestCase):
                           ("MAX_PLAYERS", "1"), ("MAX_PLAYERS", "20"), ("MAX_PLAYERS", "99")]:
             P.check(key, good)
         for key, bad in [("SERVER_NAME", ""), ("SERVER_NAME", "a;b"), ("WORLD_NAME", "../x"), ("WORLD_NAME", " FAF"),
-                         ("LEVEL_SEED", "zwei Worte"), ("LEVEL_SEED", "1" * 31), ("NOPE", "x"),
+                         ("LEVEL_SEED", "zwei Worte"), ("LEVEL_SEED", "1" * 31), ("LEVEL_SEED", "-"), ("NOPE", "x"),
                          ("MAX_PLAYERS", "0"), ("MAX_PLAYERS", "100"), ("MAX_PLAYERS", "zehn"), ("MAX_PLAYERS", "")]:
             with self.assertRaises(P.ConfError, msg=f"{key}={bad!r}"):
                 P.check(key, bad)
@@ -71,6 +72,8 @@ class MergeTest(unittest.TestCase):
         self.assertIn("texturepack-required=true\n", out)
         self.assertIn('# Allowed values: "survival"', out, "Mojang's comments stay")
         self.assertEqual(out.count("allow-cheats="), 1, "replaced, not duplicated")
+        self.assertIn("allow-list=true\n", out, "whitelist on - Mojang's default is false")
+        self.assertEqual(out.count("allow-list="), 1, "replaced, not duplicated")
         self.assertLess(out.index("server-name="), out.index("gamemode="), "order stays")
         self.assertIn("# added by provision/setup.sh\ndifficulty=normal\nmax-players=10", out,
                       "keys Mojang's file doesn't have are appended")

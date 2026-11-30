@@ -15,7 +15,7 @@ Sterntalern und Shop, Tagesaufgaben, Adventskalender im Dezember. Das Portal ist
 |---|---|
 | [`mcportal/`](mcportal/) | Webportal (Python/FastAPI), Installations- und Änderungs-Scripts, Tests – [README](mcportal/README.md) |
 | [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben (+ Grafik-Packs) |
-| [`docs/`](docs/) | Analyse, Architektur, Änderungen M1–M9, To-dos |
+| [`docs/`](docs/) | Analyse, Architektur, Änderungen M1–M24, Installation, To-dos |
 | [`analyse/inspect.sh`](analyse/inspect.sh) | Read-only Bestandsaufnahme eines Servers |
 | [`.claude/skills/bedrock-behavior-pack/`](.claude/skills/bedrock-behavior-pack/) | Skill für Claude Code: Behavior Packs für diesen Server bauen, testen, installieren und ans Portal anbinden |
 
@@ -74,7 +74,7 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 - Privilegierte Aktionen nur über polkit für genau benannte systemd-Units.
 - Welt, `allowlist.json`, `permissions.json`, `server.properties` werden nie blind überschrieben;
   jede Änderung wird vorher gesichert.
-- Jede Änderung an der Minecraft-Installation (M1–M9) ist dokumentiert: was, warum, welche Dateien,
+- Jede Änderung an der Minecraft-Installation (M1–M24) ist dokumentiert: was, warum, welche Dateien,
   Sicherung, Rückweg.
 
 ## Lizenz
