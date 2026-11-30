@@ -3,7 +3,8 @@
 #
 #   sudo bash ~/mcportal-src/deploy/install.sh
 #
-# Does NOT restart Minecraft and does NOT touch Laravel/XAMPP.
+# Does NOT restart Minecraft and does NOT touch other web servers. If something answers on port 80 (on the
+# family laptop: XAMPP/Laravel), its answer is compared before and after; on a fresh server nothing is shown.
 # The console change (M2) is a separate script: deploy/m2-console.sh
 # Re-running is safe (idempotent); code and service file are updated.
 set -euo pipefail
@@ -38,7 +39,7 @@ if ss -Hltn "sport = :$PORT" | grep -q . && ! systemctl is-active -q mcportal; t
 fi
 LARAVEL_BEFORE="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
 info "Minecraft:  $MC_DIR (User $MC_USER, $(systemctl is-active "$UNIT"))"
-info "Laravel:    HTTP $LARAVEL_BEFORE auf Port 80 (Vergleichswert)"
+[[ "$LARAVEL_BEFORE" == 000 ]] || info "Webserver:  HTTP $LARAVEL_BEFORE auf Port 80 (wird am Ende verglichen)"
 info "Portal:     Port $PORT, LAN $LAN_CIDR"
 
 # ---------------------------------------------------------------- 2. Backup
@@ -49,7 +50,7 @@ cp -a "$MC_DIR/allowlist.json" "$MC_DIR/permissions.json" "$MC_DIR/server.proper
 cp -a "/etc/systemd/system/$UNIT" "$BK/"
 stat -c '%U:%G %a %n' "$MC_DIR/allowlist.json" > "$BK/allowlist-owner-before.txt"
 getfacl -p "$MC_DIR/allowlist.json" "$MC_DIR/permissions.json" "$(dirname "$MC_DIR")" "$MC_DIR" /home/"$MC_USER" > "$BK/acl-before.txt" 2>/dev/null || true
-info "Welt-Kopie (Server läuft – Sicherheitskopie, die konsistente Sicherung folgt bei M2) ..."
+info "Welt-Kopie (Server läuft, daher nur eine Sicherheitskopie) ..."
 # exit code 1 = "file changed as we read it" (server is writing) - acceptable here
 tar -czf "$BK/world.tar.gz" -C "$MC_DIR" worlds || [[ $? -eq 1 ]]
 info "$(du -sh "$BK" | cut -f1) gesichert"
@@ -59,7 +60,7 @@ find "$DATA/backups" -maxdepth 1 -type d -name '*_pre_portal_install' | sort | h
 done
 
 # ---------------------------------------------------------------- S1
-step "3/9 S1: python3-venv"
+step "3/9 python3-venv"
 if dpkg -s python3-venv >/dev/null 2>&1; then
   info "bereits installiert"
 else
@@ -70,7 +71,7 @@ else
 fi
 
 # ---------------------------------------------------------------- S2
-step "4/9 S2: Benutzer mcportal"
+step "4/9 Benutzer mcportal"
 if id mcportal >/dev/null 2>&1; then
   info "existiert bereits"
 else
@@ -80,12 +81,12 @@ fi
 chown mcportal:mcportal "$DATA" "$DATA/backups"
 
 # ---------------------------------------------------------------- S3
-step "5/9 S3: polkit-Regel (nur start/stop/restart von $UNIT)"
+step "5/9 polkit-Regel (nur start/stop/restart von $UNIT)"
 install -m 644 -o root -g root "$SRC/deploy/50-mcportal.rules" /etc/polkit-1/rules.d/50-mcportal.rules
 info "/etc/polkit-1/rules.d/50-mcportal.rules"
 
 # ---------------------------------------------------------------- M1
-step "6/9 M1: Besitzer allowlist.json"
+step "6/9 Besitzer allowlist.json"
 OWNER="$(stat -c %U "$MC_DIR/allowlist.json")"
 if [[ "$OWNER" != "$MC_USER" ]]; then
   chown "$MC_USER:$MC_USER" "$MC_DIR/allowlist.json"
@@ -95,7 +96,7 @@ else
 fi
 
 # ---------------------------------------------------------------- M3
-step "7/9 M3: Zugriffsrechte (ACL) für mcportal"
+step "7/9 Zugriffsrechte (ACL) für mcportal"
 ACL_LOG="$DATA/acl-added.txt"
 touch "$ACL_LOG"
 d="$MC_DIR"
@@ -149,7 +150,7 @@ runuser -u mcportal -- test -w "$MC_DIR/permissions.json" || fail "mcportal kann
   || fail "mcportal kann nicht alles unter $MC_DIR lesen (Karte, Update-Sicherung)"
 
 # ---------------------------------------------------------------- S4
-step "8/9 S4: Portal installieren ($APP) und Dienst starten"
+step "8/9 Portal installieren ($APP) und Dienst starten"
 install -d -m 755 -o root -g root "$APP"
 rm -rf "$APP/app.new"
 cp -r "$SRC/app" "$APP/app.new"
@@ -203,7 +204,7 @@ systemctl enable mcportal.service >/dev/null 2>&1
 systemctl restart mcportal.service
 
 # ---------------------------------------------------------------- S5
-step "9/9 S5: Firewall"
+step "9/9 Firewall"
 if ufw status 2>/dev/null | grep -q '^Status: active'; then
   ufw allow from "$LAN_CIDR" to any port "$PORT" proto tcp comment 'mcportal' >/dev/null
   info "ufw: Port $PORT/tcp aus $LAN_CIDR erlaubt"
@@ -222,8 +223,10 @@ done
 # only the fields everyone may see (whitelist, console ... need the admin login since 30.10.)
 info "Portal: $(curl -s "http://127.0.0.1:$PORT/api/status" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["status"], "| Version", d["version"], "| Spieler", len(d["players"]))')"
 LARAVEL_AFTER="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
-info "Laravel: HTTP $LARAVEL_AFTER (vorher $LARAVEL_BEFORE)"
-[[ "$LARAVEL_AFTER" == "$LARAVEL_BEFORE" ]] || printf '    \033[1;33mWARNUNG: Laravel-Antwort hat sich geändert!\033[0m\n'
+if [[ "$LARAVEL_BEFORE" != 000 ]]; then
+  info "Webserver: HTTP $LARAVEL_AFTER auf Port 80 (vorher $LARAVEL_BEFORE)"
+  [[ "$LARAVEL_AFTER" == "$LARAVEL_BEFORE" ]] || printf '    \033[1;33mWARNUNG: Antwort auf Port 80 hat sich geändert!\033[0m\n'
+fi
 info "Minecraft: $(systemctl is-active "$UNIT") (unverändert, kein Neustart)"
 
 IP="$(hostname -I | awk '{print $1}')"

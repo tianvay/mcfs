@@ -187,6 +187,15 @@ frisch installierter Server ließ damit jeden herein, die Whitelist im Portal ha
 war nicht betroffen (dort steht `allow-list=true`, geprüft am 30.11.). Auf einem schon installierten Server holt ein erneutes
 `sudo bash ~/mcfs/mcportal/provision/setup.sh --install` den Wert nach (wirksam beim nächsten Neustart).
 
+Nachgetragen (30.11.), VM-Durchlauf fürs Erklärvideo: frische Hyper-V-VM mit Ubuntu 24.04.5 (2 Kerne, 4 GB RAM),
+der Einzeiler aus der README interaktiv mit allen Vorschlägen. Bis zum Prompt hat es 55 s gedauert. Die Abnahme
+meldet „Alles in Ordnung.“, `allow-list=true` ist gesetzt, und das Portal ist vom PC aus erreichbar. Dabei fielen
+in der Ausgabe von `deploy/install.sh` Begriffe vom Familienserver auf: „Laravel: HTTP 000 auf Port 80“, „folgt
+bei M2“ und die Kürzel S1–S5/M1/M3 in den Schrittnamen. Jetzt vergleicht `install.sh` die Antwort auf Port 80 nur
+noch, wenn dort vorher etwas antwortet (auf dem Laptop XAMPP mit der Rezepte-Seite, HTTP 302). Auf einem frischen
+Server erscheint die Zeile nicht mehr. Die Schrittnamen heißen ohne Kürzel, und die Kürzel bleiben nur in den
+Kommentaren. Am Verhalten ändert sich nichts, ein erneuter Lauf in der VM endete mit Exit 0.
+
 ## Änderung M16
 
 1. **Was:** `provision/setup.sh` bekommt den Modus `--install [--seed] [--name]`. `provision/packs.list` enthält
