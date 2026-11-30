@@ -4,6 +4,8 @@
 # --- from the test phase (fixed) ---
 # operators may switch game mode etc. (wish 26.10.; must survive updates - the update keeps server.properties)
 allow-cheats=true
+# only players on the whitelist (allowlist.json, edited in the portal) may join - Mojang's default is false
+allow-list=true
 # the behavior packs report to the portal through the content log
 content-log-console-output-enabled=true
 content-log-level=warning

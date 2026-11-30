@@ -36,6 +36,9 @@ Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender,
 Hochfahren von selbst. Im Portal lassen sich die Erweiterungen einzeln abschalten (Tab „Funktionen“), bis hin
 zu reinem Vanilla-Minecraft mit Statistik und Erfolgen.
 
+Die Whitelist ist von Anfang an eingeschaltet (`allow-list=true`): Mitspielen kann nur, wer im Portal unter
+„Whitelist“ eingetragen ist.
+
 Details und Optionen: [Installation auf einem frischen Server](docs/15-installation.md).
 
 ## Dokumentation

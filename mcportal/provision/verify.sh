@@ -46,6 +46,8 @@ if [[ -n "$CONF_ARG" ]]; then
   [[ "$U_USER" == "$MC_USER" ]] && ok "läuft als $MC_USER" || bad "läuft als $U_USER statt $MC_USER"
 fi
 [[ "$U_USER" != root && -n "$U_USER" ]] && ok "Minecraft läuft nicht als root" || bad "Minecraft läuft als root"
+grep -qx 'allow-list=true' "$U_DIR/server.properties" && ok "Whitelist eingeschaltet (allow-list=true)" \
+  || bad "Whitelist aus: allow-list=true fehlt in server.properties – jeder kann beitreten"
 PORT="$(sed -n 's/^server-port=//p' "$U_DIR/server.properties")"
 if ss -Htuln "sport = :$PORT" | grep -q .; then ok "Spieler-Port $PORT offen"; else bad "Spieler-Port $PORT nicht offen"; fi
 # external access: the UDP lines must carry the router's current public IPv4 (written by mc-public-ip at the start).

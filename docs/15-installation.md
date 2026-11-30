@@ -107,7 +107,7 @@ das `provision/packs.list` schon enthält (Version aus `manifest.json`). Kein ei
 kein Systempaket.
 
 **`server.properties`:** Mojangs Datei plus `provision/server.properties.overrides`, darunter `allow-cheats=true`,
-`content-log-console-output-enabled=true`, `content-log-level=warning` und `texturepack-required=true`. Dazu kommen
+`allow-list=true` (nur Spieler auf der Whitelist kommen rein, `verify.sh` prüft das), `content-log-console-output-enabled=true`, `content-log-level=warning` und `texturepack-required=true`. Dazu kommen
 Name, Welt, Seed, Spielmodus und Ports aus `server.conf`.
 
 **Zugang von außen:** `mc-public-ip` fragt vor jedem Start den Router (UPnP) nach der öffentlichen IPv4. Beim
@@ -120,7 +120,8 @@ selbst. Die Konsole (`minecraft-bedrock.socket`) startet mit Minecraft.
 
 ## Was nicht mitkommt
 
-- **Whitelist und Operatoren:** Die neue Welt startet leer. Spieler trägt man im Portal ein.
+- **Whitelist und Operatoren:** Die neue Welt startet leer. Die Whitelist ist eingeschaltet, also kommt anfangs
+  niemand rein, bis man die Spieler im Portal einträgt.
 - **Die Welt dieses Servers:** Ein Umzug wäre ein eigener Schritt.
 - **Laravel/XAMPP:** gehört nicht zum Minecraft-Server.
 - **Was nur für den Laptop gilt:**
@@ -179,6 +180,12 @@ Nebenbei behoben: Seit der Admin-Anmeldung (30.10.) zeigt `/api/status` ohne Anm
 Konsolen-Felder mehr. Die Schlussprüfung von `install.sh` brach deshalb mit einem Traceback ab (nur die Anzeige).
 `verify.sh` meldete das Portal und die Update-Prüfung als Fehler. Beide nutzen jetzt nur noch die öffentlichen
 Felder, die Update-Prüfung läuft direkt über das Release-Modul des Portals.
+
+Nachgetragen (30.11.): `server.properties.overrides` setzte `allow-list` nicht, Mojangs Vorgabe ist `false`. Ein
+frisch installierter Server ließ damit jeden herein, die Whitelist im Portal hatte keine Wirkung. Jetzt steht
+`allow-list=true` in den Overrides, und `verify.sh` meldet einen Fehler, wenn der Wert fehlt. Der Familienserver
+war nicht betroffen (dort seit jeher `true`). Auf einem schon installierten Server holt ein erneutes
+`sudo bash ~/mcfs/mcportal/provision/setup.sh --install` den Wert nach (wirksam beim nächsten Neustart).
 
 ## Änderung M16
 
