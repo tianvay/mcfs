@@ -1,6 +1,6 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 2.3.1 (Verhalten) + `mcportal_skybound_rp` 2.3.1 (Grafik) ·
+Stand: 2026-12-01 · Packs `mcportal_skybound` 2.4.0 (Verhalten) + `mcportal_skybound_rp` 2.4.0 (Grafik) ·
 im Spiel: Himmelstor, `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
@@ -48,7 +48,9 @@ Fundstücks, erst grau, nach dem Einsetzen leuchtend und mit eigenem Strahl.
 | **Löschen** | Fehlt ein Stein des Rahmens, erlischt das Tor nach höchstens zwei Sekunden. |
 
 Ein echter Durchblick in die andere Welt geht in Bedrock nicht, deshalb ist es ein gemaltes Bild aus sechs
-Kacheln. Von hinten ist es gespiegelt: Dort tauschen die beiden Kachelspalten die Seite, also
+Kacheln. **Es bewegt sich:** 64 Einzelbilder in einer Schleife von knapp 13 Sekunden (`flipbook_textures.json`,
+alle Kacheln im gleichen Takt). Sterne funkeln, die Wasserfälle fließen, das Wolkenmeer wogt, die Lichter des
+Wals glimmen, und der Wal zieht einmal durchs Bild. Von hinten ist es gespiegelt: Dort tauschen die beiden Kachelspalten die Seite, also
 spiegelt das Modell jede Kachel auf der Rückseite, damit das Ganze wieder ein Bild ergibt. Die beiden Rezepte zeigt das Portal im Tab „Funktionen“.
 
 ## Was es kann

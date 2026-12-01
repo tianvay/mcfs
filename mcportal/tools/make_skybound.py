@@ -186,12 +186,18 @@ def px_at(img, x, y, c, a=255):
     img.putpixel((x, y), (clamp(c[0]), clamp(c[1]), clamp(c[2]), clamp(a)))
 
 
-def portal_picture():
+PORTAL_FRAMES = 64   # a loop of 64 pictures, 4 ticks each: 12.8 seconds
+
+
+def portal_picture(frame=0, frames=1):
     """What the sky gate shows: the sky realm at dusk - stars, the whale, islands with waterfalls, the cloud sea.
 
-    64 x 96 pixels for an opening of 2 x 3 blocks, cut into six tiles of 32 x 32.
+    64 x 96 pixels for an opening of 2 x 3 blocks, cut into six tiles of 32 x 32. `frame` of `frames` moves it:
+    stars twinkle, the waterfalls run, the cloud sea heaves, the whale's lights glow and the whale drifts once
+    through the picture. Everything comes back to its start after `frames`, so the loop has no jump.
     """
     rnd = random.Random(77)
+    phase = frame / frames  # 0 .. 1 through the loop
     W, H = 64, 96
     img = Image.new("RGBA", (W, H))
     stops = [(0, (36, 28, 86)), (30, (110, 70, 150)), (52, (228, 130, 130)), (64, (255, 196, 112)), (96, (255, 214, 150))]
@@ -203,9 +209,14 @@ def portal_picture():
         for x in range(W):
             img.putpixel((x, y), (clamp(row[0]), clamp(row[1]), clamp(row[2]), 255))
     put = lambda x, y, c: img.putpixel((int(x), int(y)), (clamp(c[0]), clamp(c[1]), clamp(c[2]), 255)) if 0 <= x < W and 0 <= y < H else None
-    for _ in range(40):                                   # stars
+    for _ in range(40):                                   # stars, each twinkling in its own rhythm
         x, y = rnd.randrange(W), rnd.randrange(34)
-        put(x, y, (255, 250, 230) if rnd.random() < 0.3 else (200, 190, 240))
+        bright = rnd.random() < 0.3
+        period, offset = rnd.choice((16, 32, 64)), rnd.randrange(64)
+        if ((frame + offset) % period) < period * 0.7:
+            put(x, y, (255, 250, 230) if bright else (200, 190, 240))
+        elif bright:
+            put(x, y, (150, 140, 200))
     for x in range(W):                                    # the sun, half sunk
         for y in range(H):
             if math.hypot(x - 42, y - 63) <= 7:
@@ -229,27 +240,30 @@ def portal_picture():
                         put(cx + tx + ax, cy - th + ay, (232, 132, 52) if (tx + cx) % 2 else (236, 160, 205))
         if fall is not None:
             for y in range(cy + 1, H):
-                put(cx + fall, y, (130, 190, 250) if y % 3 else (220, 240, 255))
+                put(cx + fall, y, (130, 190, 250) if (y - frame) % 4 else (225, 242, 255))
 
     island(14, 58, 11, fall=8)
     island(50, 47, 8, fall=-5)
     island(33, 78, 9)
     for x in range(W):                                    # the cloud sea
-        top = 80 + int(3 * math.sin(x * 0.35) + 2 * math.sin(x * 0.9 + 1))
+        top = 80 + int(round(3 * math.sin(x * 0.35 + 2 * math.pi * phase) + 2 * math.sin(x * 0.9 + 1 - 4 * math.pi * phase)))
         for y in range(top, H):
             t = (y - top) / max(1, H - top)
             put(x, y, (255 - 18 * t, 232 - 26 * t, 226 - 4 * t))
-    for x in range(W):                                    # the whale, drifting above it all
+    # the whale, drifting above it all: once through the picture from right to left, then in again from the right
+    whale_x = ((24 - phase * 104 + 20) % 104) - 20
+    for x in range(W):
         for y in range(H):
-            dx, dy = x - 24, y - 24
+            dx, dy = x - whale_x, y - 24
             body = (dx / 15.0) ** 2 + (dy / 5.0) ** 2 <= 1
             tail = 13 <= dx <= 22 and abs(dy + (dx - 13) * 0.5) <= max(0.6, (dx - 13) * 0.45)
             fin = -6 <= dx <= -1 and 3 <= dy <= 3 + (dx + 6) * 0.9
             if body or tail or fin:
                 put(x, y, (86, 108, 160) if body and dy > 1 else (38, 48, 92))
-    for i in range(7):                                    # its lights
-        put(13 + i * 3, 25 + (i % 2), (120, 240, 240))
-    put(13, 22, (255, 255, 255))                          # eye
+    for i in range(7):                                    # its lights, glowing one after the other
+        glow = 0.55 + 0.45 * math.sin(2 * math.pi * (phase * 4 + i / 7))
+        put(round(whale_x) - 11 + i * 3, 25 + (i % 2), (120 * glow, 240 * glow + 10, 240 * glow + 15))
+    put(round(whale_x) - 11, 22, (255, 255, 255))         # eye
     return img
 
 
@@ -425,13 +439,21 @@ def main():
                        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0},
                        "minecraft:destructible_by_explosion": {"explosion_resistance": 30},
                        "minecraft:map_color": "#c4baa0", "minecraft:light_emission": 3}}})
-    picture = portal_picture()
-    global PORTAL_PICTURE
-    PORTAL_PICTURE = picture
+    frames = [portal_picture(f, PORTAL_FRAMES) for f in range(PORTAL_FRAMES)]
+    picture = frames[0]
+    global PORTAL_PICTURE, PORTAL_FILM
+    PORTAL_PICTURE, PORTAL_FILM = picture, frames
+    flipbooks = json.load(open(RP / "textures/flipbook_textures.json", encoding="utf-8"))
     for tile in range(6):
+        # every tile is a strip of all frames, one below the other; the game plays them in step
         row, col = divmod(tile, 2)
-        picture.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32)).save(RP / f"textures/blocks/mcfs_portal_{tile}.png")
+        strip = Image.new("RGBA", (32, 32 * PORTAL_FRAMES))
+        for f, pic in enumerate(frames):
+            strip.paste(pic.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32)), (0, f * 32))
+        strip.save(RP / f"textures/blocks/mcfs_portal_{tile}.png")
         atlas[f"mcfs_portal_{tile}"] = {"textures": f"textures/blocks/mcfs_portal_{tile}"}
+        flipbooks.append({"flipbook_texture": f"textures/blocks/mcfs_portal_{tile}", "atlas_tile": f"mcfs_portal_{tile}", "ticks_per_frame": 4})
+    write_json(RP / "textures/flipbook_textures.json", flipbooks)
     pictures.append(picture.resize((16, 24), Image.BILINEAR).crop((0, 4, 16, 20)))
     de.append("tile.mcfs:portal_sheet.name=Himmelstor")
     en.append("tile.mcfs:portal_sheet.name=Sky Gate")
@@ -519,6 +541,7 @@ def main():
 
 
 PORTAL_PICTURE = None
+PORTAL_FILM = []
 
 if __name__ == "__main__":
     import sys
@@ -526,4 +549,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         sheet.save(sys.argv[1])
         PORTAL_PICTURE.resize((320, 480), Image.NEAREST).save(sys.argv[1].replace(".png", "-tor.png"))
+        # six moments of the loop next to each other, to look at the movement
+        film = Image.new("RGBA", (6 * 200, 288), (30, 30, 46, 255))
+        for i in range(6):
+            film.paste(PORTAL_FILM[i * len(PORTAL_FILM) // 6].resize((192, 288), Image.NEAREST), (i * 200 + 4, 0))
+        film.save(sys.argv[1].replace(".png", "-film.png"))
     print(f"{n_blocks} Bloecke, {n_items} Gegenstaende geschrieben")
