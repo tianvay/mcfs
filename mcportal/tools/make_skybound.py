@@ -448,11 +448,14 @@ def main():
                          for tile in range(1, 6)]
         + [{"condition": "q.block_state('mcfs:axis') == 'z'", "components": {"minecraft:transformation": {"rotation": [0, 90, 0]}}}]}})
     whole, thin = {"uv": [0, 0], "uv_size": [32, 32]}, {"uv": [0, 0], "uv_size": [1, 32]}
+    # Seen from behind the two columns of tiles change sides. Each tile is mirrored there, so the six together
+    # are the whole picture again, mirrored - instead of a whale with its tail in front of its head.
+    mirrored = {"uv": [32, 0], "uv_size": [-32, 32]}
     write_json(RP / "models/blocks/mcfs_portal_sheet.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": "geometry.mcfs_portal_sheet", "texture_width": 32, "texture_height": 32,
                         "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
         "bones": [{"name": "sheet", "pivot": [0, 0, 0], "cubes": [{"origin": [-8, 0, -1], "size": [16, 16, 2], "uv": {
-            "north": whole, "south": whole, "east": thin, "west": thin, "up": thin, "down": thin}}]}]}]})
+            "north": mirrored, "south": whole, "east": thin, "west": thin, "up": thin, "down": thin}}]}]}]})
 
     # the six keepsakes and the sky heart
     things = [(item_id, de_name, en_name, shape, colours, False) for _, shape, colours, _, item_id, de_name, en_name in REALMS]
