@@ -179,7 +179,7 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
                          "no versions, states or switches for everyone")
         self.assertEqual(pub["mcportal_spawntorch"]["recipes"][0]["result"]["name"], "Spawnfackel")
         self.assertTrue(self.svc.icon_path("mcfs.spawn_torch").is_file())
-        for item in ("bergbrecher", "holzfaeller", "magnet", "erntesichel"):   # pictures of the Sterntaler shop
+        for item in ("bergbrecher", "holzfaeller", "magnet", "erntesichel", "taucherhelm"):   # pictures of the Sterntaler shop
             self.assertTrue(self.svc.icon_path(f"mcfs.{item}").is_file(), item)
         for bad in ("mcfs.blueprint", "mcfs.nope", "../x", "mcfs:waypoint"):
             with self.assertRaises(PortalError, msg=bad):

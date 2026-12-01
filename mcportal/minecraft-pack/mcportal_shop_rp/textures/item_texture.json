@@ -13,6 +13,9 @@
     },
     "mcfs_erntesichel": {
       "textures": "textures/items/mcfs_erntesichel"
+    },
+    "mcfs_taucherhelm": {
+      "textures": "textures/items/mcfs_taucherhelm"
     }
   }
 }

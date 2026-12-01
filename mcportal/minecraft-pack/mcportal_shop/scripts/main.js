@@ -10,6 +10,8 @@
 //      Holzfäller-Axt  fells the whole tree (logs with leaves only; sneaking: one block)
 //      Magnet-Amulett  pulls items lying around within 8 blocks while in the hotbar or off hand (sneaking: pause)
 //      Ernte-Sichel    use on a field: ripe crops in 3 x 3 are harvested and planted again
+//      Taucherhelm     (1.3.0, M26) worn: narrow field of view (/camera fov_set); head under water: Conduit Power
+//                      and an own fog with a clear view (fog mcfs:taucher of the graphics pack). No wear, no armor.
 //  * Console / portal: /scriptevent mcfs:shop grant <+/-n> <name> | seed <n> <name> | balances
 //  * Log lines for the portal: [mcportal-shop] {"v":1,"event":"booking","player":..,"delta":..,"reason":..,
 //    "detail":..,"balance":..,"earned":..}; at startup the catalog and all balances.
@@ -21,7 +23,7 @@ import {
 } from "@minecraft/server";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import {
-  book, canAfford, CURRENCY, isCrop, isCubeBlock, isLog, ITEMS, MAGNET_RADIUS, MAGNET_WAIT_TICKS, parseControl,
+  book, canAfford, CURRENCY, DIVE_EFFECT_TICKS, DIVE_FOG, DIVE_FOV, DIVE_FOV_EASE, diveState, isCrop, isWaterAtHead, isCubeBlock, isLog, ITEMS, MAGNET_RADIUS, MAGNET_WAIT_TICKS, parseControl,
   dailyReward, holidayReward, PROP_PREFIX, readAccount, REASON_TEXT, REWARDS, rewardsFor, wear,
 } from "./core.js";
 import { breakBlock, breakCube, fellTree, harvest } from "./work.js";
@@ -31,6 +33,8 @@ const PICKAXE = "mcfs:bergbrecher";
 const AXE = "mcfs:holzfaeller";
 const MAGNET = "mcfs:magnet";
 const SICKLE = "mcfs:erntesichel";
+const HELMET = "mcfs:taucherhelm";
+const DIVE_FOG_ID = "mcfs_taucher"; // our entry on the player's fog stack
 const FORM_RETRIES = 15; // a form can't open while the chat (where /shop was typed) is still open
 const MAGNET_TICKS = 10;
 
@@ -336,6 +340,72 @@ system.runInterval(() => {
   }
   if (seen.size > 400) for (const [id, t] of seen) if (now - t > 20 * 300) seen.delete(id);
 }, MAGNET_TICKS);
+
+// ---------- Taucherhelm ----------
+
+/** player name -> what is switched on for them right now ({fov, fog}) */
+const diving = new Map();
+let fovBroken = false;
+
+function wearsHelmet(player) {
+  try { return equipment(player)?.getEquipment(EquipmentSlot.Head)?.typeId === HELMET; } catch { return false; }
+}
+
+function headInWater(player) {
+  try {
+    const b = player.dimension.getBlock(player.getHeadLocation());
+    return !!b && isWaterAtHead(b.typeId, b.isWaterlogged);
+  } catch { return false; } // unloaded
+}
+
+function command(player, cmd) {
+  try { player.runCommand(cmd); return true; } catch (e) { return String(e); }
+}
+
+function setFov(player, on) {
+  const r = command(player, on ? `camera @s fov_set ${DIVE_FOV} ${DIVE_FOV_EASE} in_out_sine`
+    : `camera @s fov_clear ${DIVE_FOV_EASE} in_out_sine`);
+  if (r !== true && !fovBroken) {
+    fovBroken = true; // once per run: the helmet still works, only the narrow view is missing
+    report("error", { error: `camera fov: ${r}` });
+  }
+}
+
+function setFog(player, on) {
+  if (on) {
+    const r = command(player, `fog @s push ${DIVE_FOG} ${DIVE_FOG_ID}`);
+    if (r !== true) report("error", { error: `fog: ${r}` });
+  } else {
+    command(player, `fog @s remove ${DIVE_FOG_ID}`); // had none: fine
+  }
+}
+
+/** bring the player's view and fog in line with what the helmet should do now */
+function dive(player) {
+  const want = diveState(wearsHelmet(player), headInWater(player));
+  const had = diving.get(player.name) ?? { fov: false, fog: false };
+  if (want.fov !== had.fov) setFov(player, want.fov);
+  if (want.fog !== had.fog) setFog(player, want.fog);
+  if (want.effect) {
+    try {
+      player.addEffect("conduit_power", DIVE_EFFECT_TICKS, { amplifier: 0, showParticles: false });
+    } catch { /* dead or left */ }
+  }
+  if (want.fov || want.fog) diving.set(player.name, { fov: want.fov, fog: want.fog });
+  else diving.delete(player.name);
+}
+
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) if (player.isValid) dive(player);
+}, 20);
+
+// after joining, dying or a restart nothing of ours may hang around: clear it, the next second sets it again
+world.afterEvents.playerSpawn.subscribe(({ player }) => {
+  diving.delete(player.name);
+  command(player, `camera @s fov_clear`);
+  command(player, `fog @s remove ${DIVE_FOG_ID}`);
+});
+world.afterEvents.playerLeave.subscribe(({ playerName }) => diving.delete(playerName));
 
 // ---------- start ----------
 

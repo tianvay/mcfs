@@ -82,7 +82,8 @@ dafür keinen eigenen Schritt.
 Der **Sterntaler-Shop** (M19, [Sterntaler und Shop](18-sterntaler-shop.md)) kommt über `packs.list` mit: Konten
 und `/shop` sind vom ersten Start an da, das Portal zeigt den Tab „Sterntaler“. Er braucht keine Spielregel, keinen
 `server.properties`-Wert und kein Systempaket. Eine neue Welt hat keine Event-Geschichte, also auch kein
-Startguthaben.
+Startguthaben. Der **Taucherhelm** (M26, [Taucherhelm](25-taucherhelm.md)) steckt in denselben zwei Packs (Shop
+1.3.0, Grafik 1.1.0), braucht also keinen eigenen Schritt.
 
 **Feiertage mit Adventskalender (M23, [Adventskalender und Feiertage](22-adventskalender.md)):** das Pack
 `mcportal_holidays` kommt über `packs.list` mit (Sterntaler-Shop ab 1.1.0 bucht die Sterntaler aus den Türchen).

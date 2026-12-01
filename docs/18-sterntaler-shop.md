@@ -1,14 +1,14 @@
 # Sterntaler und Shop (Änderung M19)
 
 Stand: 2026-11-29 (Version 1.1.0: Sterntaler aus dem Adventskalender, M23; Version 1.2.0: Sterntaler aus den
-Tagesaufgaben, M24) · Packs `mcportal_shop` (Verhalten) + `mcportal_shop_rp` (Grafik) ·
+Tagesaufgaben, M24; Version 1.3.0: Taucherhelm, M26, [Taucherhelm](25-taucherhelm.md)) · Packs `mcportal_shop` (Verhalten) + `mcportal_shop_rp` (Grafik) ·
 Portal: Tab „Sterntaler“
 
 > **Abhängigkeiten:** `mcportal_shop` geht nur zusammen mit dem Grafik-Pack `mcportal_shop_rp` (fest, im Manifest).
 > Sterntaler kommen aus Events, Feiertagen (ab Shop 1.1.0) und Tagesaufgaben (ab Shop 1.2.0); diese Packs bleiben
 > einzeln schaltbar. Übersicht: [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
 
-Wer bei den Events mitmacht, verdient **Sterntaler**. Im Spiel kauft man damit vier besondere Werkzeuge. Das Portal
+Wer bei den Events mitmacht, verdient **Sterntaler**. Im Spiel kauft man damit vier besondere Werkzeuge und den Taucherhelm. Das Portal
 zeigt für alle die Kontostände und das Angebot, der Admin sieht zusätzlich jede Buchung.
 
 ## Verdienen
@@ -36,7 +36,7 @@ es einmalig 5 Sterntaler. Das Portal schickt das von selbst, sobald das Pack zum
 
 `/shop` in den Chat tippen. Das Menü zeigt den Kontostand und das Angebot; ein Klick auf einen Gegenstand zeigt
 Beschreibung und Preis, „Kaufen“ bucht ab und legt ihn ins Inventar (ist es voll, liegt er vor den Füßen).
-Kein Preis liegt über 4 Event-Teilnahmen.
+Kein Preis liegt über 5 Event-Teilnahmen (bis Shop 1.2.0: 4).
 
 | Gegenstand | Preis | Was er kann |
 |---|---|---|
@@ -44,8 +44,9 @@ Kein Preis liegt über 4 Event-Teilnahmen.
 | **Holzfäller-Axt** | 15 | Fällt den ganzen Baum (bis 96 Stämme) mit einem Schlag. Nur echte Bäume: Stämme ohne Laub daneben (Blockhütte, Zaunpfosten) bleiben stehen. Was unter dem Schlag liegt, bleibt auch. **Schleichen: nur ein Block.** Hält 2000 Stämme. |
 | **Magnet-Amulett** | 20 | Zieht herumliegende Gegenstände aus 8 Blöcken an, solange es in der Schnellleiste oder Zweithand liegt. Was man wegwirft, bleibt 2 Sekunden liegen. **Schleichen: Pause.** Nutzt sich nicht ab. |
 | **Ernte-Sichel** | 15 | Rechtsklick auf ein Feld: reife Feldfrüchte in 3 × 3 (Weizen, Karotten, Kartoffeln, Rote Bete, Netherwarzen) werden geerntet und sofort neu gepflanzt. Unreifes bleibt. Hält 1000 Ernten. |
+| **Taucherhelm** | 25 | Kupferhelm mit Bullauge, für alle sichtbar. Mit dem Kopf unter Wasser: Meereskraft (kein Ertrinken, hell, normales Abbautempo) und klare Sicht. Dafür kein Rüstungsschutz und ein enges Sichtfeld, solange er auf dem Kopf sitzt. Nutzt sich nicht ab. Seit Shop 1.3.0, [Taucherhelm](25-taucherhelm.md). |
 
-Die Werkzeuge kann man nicht herstellen, nur kaufen. Sie lassen sich nicht verzaubern oder reparieren; ist eines
+Die Werkzeuge und den Helm kann man nicht herstellen, nur kaufen. Sie lassen sich nicht verzaubern oder reparieren; ist eines
 abgenutzt, kauft man ein neues.
 
 ## Im Portal
@@ -76,7 +77,7 @@ nicht für Operatoren.
     `setblock … destroy`, also mit den Drops des Spiels.
   - `scripts/main.js` – Konten (Dynamic Property `mcfs_shop:<Name>` in der Welt, übersteht Neustarts), `/shop`
     mit Menü (`@minecraft/server-ui`), Abnutzung, Magnet.
-  - `items/*.json` – die vier Gegenstände; Bilder im Grafik-Pack (`mcportal_shop_rp/tools/make_icon.py`).
+  - `items/*.json` – die fünf Gegenstände; Bilder im Grafik-Pack (`mcportal_shop_rp/tools/make_icon.py`).
 - **Verbindung zu den Events:** Das Events-Pack meldet schon bisher jedem Pack, was passiert
   (`system.sendScriptEvent("mcfs:event_news", …)`, davon leben die Event-Erfolge). Das Shop-Pack hört dieselben
   Nachrichten. Am Events-Pack ändert sich nichts. Ohne Events-Pack gibt es keine neuen Sterntaler, einkaufen

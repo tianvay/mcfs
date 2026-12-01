@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  book, canAfford, cubeOffsets, emptyAccount, fieldOffsets, isCubeBlock, isLeaves, isLog, isRipe, ITEMS, parseControl,
+  book, canAfford, cubeOffsets, diveState, emptyAccount, isWaterAtHead, fieldOffsets, isCubeBlock, isLeaves, isLog, isRipe, ITEMS, parseControl,
   dailyReward, holidayReward, readAccount, REWARDS, rewardsFor, treeLogs, wear,
 } from "../scripts/core.js";
 
-test("taking part in an event is worth 5, and nothing costs more than four of them", () => {
+test("taking part in an event is worth 5, and nothing costs more than five of them", () => {
   assert.equal(REWARDS.participation, 5);
   for (const item of ITEMS) {
-    assert.ok(item.price >= 1 && item.price <= 4 * REWARDS.participation, item.name);
+    assert.ok(item.price >= 1 && item.price <= 5 * REWARDS.participation, item.name);
     assert.match(item.id, /^mcfs:[a-z]+$/);
   }
 });
@@ -158,4 +158,16 @@ test("daily tasks become bookings (shop 1.2.0), nothing else does", () => {
     assert.equal(dailyReward(n), null, JSON.stringify(n));
   }
   assert.deepEqual(book({ b: 2, e: 4 }, 5, "daily").account, { b: 7, e: 9 });
+});
+
+test("Taucherhelm: narrow view when worn, the rest only with the head under water", () => {
+  assert.equal(ITEMS.find((i) => i.id === "mcfs:taucherhelm")?.price, 25);
+  assert.deepEqual(diveState(false, true), { fov: false, fog: false, effect: false });
+  assert.deepEqual(diveState(true, false), { fov: true, fog: false, effect: false });
+  assert.deepEqual(diveState(true, true), { fov: true, fog: true, effect: true });
+  for (const id of ["minecraft:water", "minecraft:flowing_water", "minecraft:seagrass", "minecraft:kelp"]) {
+    assert.ok(isWaterAtHead(id, false), id);
+  }
+  assert.ok(isWaterAtHead("minecraft:oak_stairs", true), "waterlogged counts");
+  for (const id of ["minecraft:air", "minecraft:stone", "minecraft:lava", undefined]) assert.ok(!isWaterAtHead(id, false));
 });

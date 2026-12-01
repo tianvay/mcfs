@@ -363,6 +363,9 @@ class FakeAdapter:
          "desc": "Zieht herumliegende Gegenstände aus 8 Blöcken an, solange es in der Schnellleiste oder Zweithand liegt."},
         {"id": "mcfs:erntesichel", "name": "Ernte-Sichel", "price": 15,
          "desc": "Erntet reife Feldfrüchte in 3 × 3 und pflanzt gleich neu."},
+        {"id": "mcfs:taucherhelm", "name": "Taucherhelm", "price": 25,
+         "desc": "Kupferhelm mit Bullauge. Mit dem Kopf unter Wasser: Meereskraft und klare Sicht. Dafür kein "
+                 "Rüstungsschutz und ein enges Sichtfeld. Hält für immer."},
     ]
 
     def _shop_log(self, payload: dict) -> None:

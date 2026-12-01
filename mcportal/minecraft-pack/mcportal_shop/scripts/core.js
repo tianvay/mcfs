@@ -15,6 +15,9 @@ export const ITEMS = [
       + "Schleichen: Pause." },
   { id: "mcfs:erntesichel", name: "Ernte-Sichel", price: 15,
     desc: "Erntet reife Feldfrüchte in 3 × 3 und pflanzt gleich neu." },
+  { id: "mcfs:taucherhelm", name: "Taucherhelm", price: 25,
+    desc: "Kupferhelm mit Bullauge. Mit dem Kopf unter Wasser: Meereskraft (kein Ertrinken, hell, normales "
+      + "Abbautempo) und klare Sicht. Dafür kein Rüstungsschutz und ein enges Sichtfeld. Hält für immer." },
 ];
 
 /** Sterntaler per occasion; "participation" = took part in an event (rule of the events pack) */
@@ -251,3 +254,22 @@ export function wear(damage, max, uses) {
 
 export const MAGNET_RADIUS = 8;
 export const MAGNET_WAIT_TICKS = 40; // an item lies this long before it is pulled (what you throw away stays a moment)
+
+// ---------- Taucherhelm (shop 1.3.0, M26) ----------
+
+export const DIVE_FOV = 50;          // field of view while the helmet is worn (the game's default is 70)
+export const DIVE_FOV_EASE = 0.6;    // seconds to narrow / widen it
+export const DIVE_FOG = "mcfs:taucher"; // own fog of the graphics pack: clear view far under water
+export const DIVE_EFFECT_TICKS = 70; // Conduit Power is renewed every second, so it ends ~3 s after surfacing
+
+/** blocks that count as water around the head (besides any waterlogged block) */
+const WATER_BLOCKS = new Set([
+  "minecraft:water", "minecraft:flowing_water", "minecraft:bubble_column", "minecraft:seagrass", "minecraft:kelp",
+]);
+
+export const isWaterAtHead = (typeId, waterlogged) => !!waterlogged || WATER_BLOCKS.has(typeId);
+
+/** what the helmet does now: narrow view whenever it is worn, the rest only with the head under water */
+export function diveState(wearing, headInWater) {
+  return { fov: !!wearing, fog: !!wearing && !!headInWater, effect: !!wearing && !!headInWater };
+}

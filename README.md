@@ -15,7 +15,7 @@ Sterntalern und Shop, Tagesaufgaben, Adventskalender im Dezember. Das Portal ist
 |---|---|
 | [`mcportal/`](mcportal/) | Webportal (Python/FastAPI), Installations- und Änderungs-Scripts, Tests – [README](mcportal/README.md) |
 | [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben (+ Grafik-Packs) |
-| [`docs/`](docs/) | Analyse, Architektur, Änderungen M1–M25, Installation, To-dos |
+| [`docs/`](docs/) | Analyse, Architektur, Änderungen M1–M26, Installation, To-dos |
 | [`analyse/inspect.sh`](analyse/inspect.sh) | Read-only Bestandsaufnahme eines Servers |
 | [`.claude/skills/bedrock-behavior-pack/`](.claude/skills/bedrock-behavior-pack/) | Skill für Claude Code: Behavior Packs für diesen Server bauen, testen, installieren und ans Portal anbinden |
 
@@ -64,13 +64,14 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 15. [Installation auf einem frischen Server](docs/15-installation.md) – ein Befehl, eigener Seed, M16
 16. [Funktionen ein- und ausschalten](docs/16-funktionen-schalten.md) – Packs im Portal, auch reines Vanilla, M17
 17. [Wie oft kommen Events?](docs/17-event-haeufigkeit.md) – Schieberegler 1–4 Stunden gemeinsamer Spielzeit, M18
-18. [Sterntaler und Shop](docs/18-sterntaler-shop.md) – bei Events verdienen, mit `/shop` Werkzeuge kaufen, M19
+18. [Sterntaler und Shop](docs/18-sterntaler-shop.md) – bei Events verdienen, mit `/shop` Werkzeuge und den Taucherhelm kaufen, M19
 19. [Portal-Design mit Skins](docs/19-portal-skins.md) – Kacheln, laufende Spielerfiguren, Skins Wiese und Mocha, M20
 20. [Laufende Events im Portal-Kopf](docs/20-events-im-kopf.md) – Zombies, Bosse, Meteorit … für alle sichtbar, M21
 21. [Tageszeit aus Minecraft im Portal-Kopf](docs/21-tageszeit.md) – Sonne, Mond mit Phase, Uhrzeit im Spiel, M22
 22. [Adventskalender und Feiertage](docs/22-adventskalender.md) – jeden Tag ein Türchen mit `/advent`, Kachel im Portal, M23
 23. [Tagesaufgaben](docs/23-tagesaufgaben.md) – jeden Tag drei eigene Aufgaben mit Sterntalern, `/aufgaben`, Kachel im Portal, M24
 24. [Neue Stände von Portal und Packs erkennen](docs/24-portal-und-packs-pruefen.md) – Karte im Tab „Server“ mit Neuerungen und den Befehlen zum Aktualisieren, M25
+25. [Taucherhelm](docs/25-taucherhelm.md) – Kupferhelm aus dem Shop: unter Wasser Meereskraft und klare Sicht, dafür enges Sichtfeld und keine Rüstung, M26
 25. [To-dos](docs/TODO.md)
 
 ## Grundsätze
@@ -79,7 +80,7 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 - Privilegierte Aktionen nur über polkit für genau benannte systemd-Units.
 - Welt, `allowlist.json`, `permissions.json`, `server.properties` werden nie blind überschrieben;
   jede Änderung wird vorher gesichert.
-- Jede Änderung an der Minecraft-Installation (M1–M25) ist dokumentiert: was, warum, welche Dateien,
+- Jede Änderung an der Minecraft-Installation (M1–M26) ist dokumentiert: was, warum, welche Dateien,
   Sicherung, Rückweg.
 
 ## Lizenz

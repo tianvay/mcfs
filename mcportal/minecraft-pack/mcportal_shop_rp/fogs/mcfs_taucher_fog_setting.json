@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "mcfs:taucher"
+    },
+    "distance": {
+      "water": {
+        "fog_start": 8.0,
+        "fog_end": 60.0,
+        "fog_color": "#2f6f80",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

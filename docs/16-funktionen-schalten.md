@@ -23,7 +23,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Events | `mcportal_events` + Grafik | Bosse, Hexen | laufende Events enden, Bosse verschwinden; Events-Tab gesperrt |
 | Spawnfackel | `mcportal_spawntorch` + Grafik | Spawnfackel-Item | **Items werden gelöscht** |
 | Blaupause | `mcportal_blueprint` + Grafik | Blaupause-Items | **Items werden gelöscht** |
-| Sterntaler | `mcportal_shop` + Grafik | vier Werkzeuge | **Werkzeuge werden gelöscht**, keine neuen Sterntaler, kein `/shop`; Kontostände bleiben in der Welt |
+| Sterntaler | `mcportal_shop` + Grafik | vier Werkzeuge, Taucherhelm | **Werkzeuge und Taucherhelme werden gelöscht**, keine neuen Sterntaler, kein `/shop`; Kontostände bleiben in der Welt |
 | Feiertage | `mcportal_holidays` | – | kein Adventskalender; geöffnete Türchen bleiben in der Welt |
 | Tagesaufgaben | `mcportal_daily` | – | keine Aufgaben; Serien und Stände bleiben in der Welt |
 
@@ -65,7 +65,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_events` | `mcportal_events_rp` | Aussehen der Bosse und Hexen |
 | `mcportal_spawntorch` | `mcportal_spawntorch_rp` | Bild der Spawnfackel |
 | `mcportal_blueprint` | `mcportal_blueprint_rp` | Bilder der Blaupausen |
-| `mcportal_shop` | `mcportal_shop_rp` | Bilder der vier Werkzeuge |
+| `mcportal_shop` | `mcportal_shop_rp` | Bilder der Gegenstände; Modell und Nebel des Taucherhelms (Shop 1.3.0 braucht Grafik 1.1.0) |
 
 - Das **Portal** schaltet sie deshalb immer als eine Funktion. Ein Grafik-Pack allein hat keinen Schalter.
 - **Von Hand** (`world-pack.sh … rollback`): erst das Verhaltenspack zurückrollen, dann das Grafik-Pack. Ein
