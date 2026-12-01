@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.40",
+  "mcfs:sky_stone": {
+    "sound": "stone"
+  },
+  "mcfs:sky_stone_dark": {
+    "sound": "deepslate"
+  },
+  "mcfs:sky_stone_pale": {
+    "sound": "calcite"
+  },
+  "mcfs:sky_stone_mossy": {
+    "sound": "stone"
+  },
+  "mcfs:sky_crystal": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:cloud": {
+    "sound": "powder_snow"
+  }
+}

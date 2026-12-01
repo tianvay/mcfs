@@ -1,0 +1,26 @@
+{
+  "resource_pack_name": "mcfs_skybound",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "mcfs_sky_stone": {
+      "textures": "textures/blocks/mcfs_sky_stone"
+    },
+    "mcfs_sky_stone_dark": {
+      "textures": "textures/blocks/mcfs_sky_stone_dark"
+    },
+    "mcfs_sky_stone_pale": {
+      "textures": "textures/blocks/mcfs_sky_stone_pale"
+    },
+    "mcfs_sky_stone_mossy": {
+      "textures": "textures/blocks/mcfs_sky_stone_mossy"
+    },
+    "mcfs_sky_crystal": {
+      "textures": "textures/blocks/mcfs_sky_crystal"
+    },
+    "mcfs_cloud": {
+      "textures": "textures/blocks/mcfs_cloud"
+    }
+  }
+}

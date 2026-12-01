@@ -1,6 +1,6 @@
 # Funktionen ein- und ausschalten (Änderung M17)
 
-Stand: 2026-11-29 (Abhängigkeiten zwischen den Funktionen ergänzt) · Portal: Tab „Funktionen“ · `app/services/packs.py`
+Stand: 2026-12-01 (Himmelswelt ergänzt) · Portal: Tab „Funktionen“ · `app/services/packs.py`
 
 Jede Erweiterung des Servers lässt sich im Portal einzeln abschalten. Wer alles abschaltet, spielt reines
 Minecraft (Vanilla). Statistik und Erfolge können dabei an bleiben, sie bringen keine eigenen Gegenstände mit.
@@ -26,6 +26,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Sterntaler | `mcportal_shop` + Grafik | vier Werkzeuge, Taucherhelm | **Werkzeuge und Taucherhelme werden gelöscht**, keine neuen Sterntaler, kein `/shop`; Kontostände bleiben in der Welt |
 | Feiertage | `mcportal_holidays` | – | kein Adventskalender; geöffnete Türchen bleiben in der Welt |
 | Tagesaufgaben | `mcportal_daily` | – | keine Aufgaben; Serien und Stände bleiben in der Welt |
+| Himmelswelt | `mcportal_skybound` + Grafik | sechs Blöcke, Dimension `mcfs:skybound` | **Blöcke der Inseln werden gelöscht**, sobald ihre Chunks laden; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -66,6 +67,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_spawntorch` | `mcportal_spawntorch_rp` | Bild der Spawnfackel |
 | `mcportal_blueprint` | `mcportal_blueprint_rp` | Bilder der Blaupausen |
 | `mcportal_shop` | `mcportal_shop_rp` | Bilder der Gegenstände; Modell und Nebel des Taucherhelms (Shop 1.3.0 braucht Grafik 1.1.0) |
+| `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke der Himmelswelt |
 
 - Das **Portal** schaltet sie deshalb immer als eine Funktion. Ein Grafik-Pack allein hat keinen Schalter.
 - **Von Hand** (`world-pack.sh … rollback`): erst das Verhaltenspack zurückrollen, dann das Grafik-Pack. Ein

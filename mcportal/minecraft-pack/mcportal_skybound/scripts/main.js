@@ -1,30 +1,148 @@
-// MCFS Skybound - Himmelsdimension (Stufe 0: Machbarkeitsprobe)
+// MCFS Skybound - Himmelsdimension mit schwebenden Inseln über einem Wolkenmeer
 //
 // Reports to the server log:
 //   [mcportal-skybound] {"v":1,...}
 // console.warn on purpose: the server runs with content-log-level=warning.
 // Uses only the stable @minecraft/server API - no experiments in the world.
+//
+// The dimension mcfs:skybound comes from dimensions/skybound.json and is empty ("void"); Bedrock cannot generate
+// terrain there. gen.js computes the islands and the cloud sea, this script places them once, region by region.
 import {
-  system, world, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player,
+  system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player,
 } from "@minecraft/server";
+import { BLOCKS, CLOUD_Y, REGION, genRegion, makeWorld, regions, spawnPoint } from "./gen.js";
 
 const TAG = "[mcportal-skybound]";
 const DIM = "mcfs:skybound";
-const START = { x: 0, y: 100, z: 0 };        // top of the start platform
-const FALL_Y = 20;                           // below this the player is put back
-const PROBES = [48, 96, 160, 256];           // distances of the placeholder cubes (blocks east of the platform)
+const SEED = 1;                    // the islands were looked at with this seed (tools/skybound_preview.mjs)
+const GEN_VERSION = 1;             // raise when gen.js changes what an existing world would get
+const FALL_Y = CLOUD_Y - 16;       // below the clouds the player is put back
+const READY_AFTER = 9;             // regions around the start island that must stand before anyone may travel
 
 const log = (obj) => console.warn(`${TAG} ${JSON.stringify({ v: 1, ...obj })}`);
 const errText = (e) => String(e?.message ?? e).slice(0, 200);
+const sky = () => world.getDimension(DIM);
+const land = makeWorld(SEED);
+const REGIONS = regions();
 
-// ---- dimension ------------------------------------------------------------------------------------------------------
+// ---- building the world ----------------------------------------------------------------------------------------------
+
+let built = 0;          // regions that stand (world property sky:built)
+let building = false;
+
+function permutations() {
+  return BLOCKS.map((id) => id.endsWith("_leaves") ? BlockPermutation.resolve(id, { persistent_bit: true }) : BlockPermutation.resolve(id));
+}
+
+const BATCH = 1500;                // boxes per tick; a tick stays well under 50 ms with this on the family laptop
+
+/** Places boxes, a batch per tick. Returns the boxes that could not be placed (chunk not loaded). */
+async function place(dim, ops, perms) {
+  const failed = [];
+  for (let i = 0; i < ops.length; i++) {
+    const [x0, y0, z0, x1, y1, z1, b] = ops[i];
+    try {
+      dim.fillBlocks(new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), perms[b]);
+    } catch { failed.push(ops[i]); }
+    if (i % BATCH === BATCH - 1) await system.waitTicks(1);
+  }
+  return failed;
+}
+
+/** True when all 16 chunks of a region answer. */
+function regionLoaded(dim, rx, rz) {
+  for (let cx = 0; cx < REGION; cx += 16) for (let cz = 0; cz < REGION; cz += 16) {
+    try { if (!dim.getBlock({ x: rx * REGION + cx + 8, y: 0, z: rz * REGION + cz + 8 })) return false; } catch { return false; }
+  }
+  return true;
+}
+
+async function build() {
+  if (building) return;
+  building = true;
+  try {
+    const state = JSON.parse(world.getDynamicProperty("sky:built") ?? "null");
+    built = state?.v === GEN_VERSION ? state.done : 0;
+    if (built >= REGIONS.length) return;
+    const dim = sky(), perms = permutations(), areas = world.tickingAreaManager;
+    const t0 = Date.now();
+    let attempt = 0, slow = 0;
+    log({ build: "start", from: built, of: REGIONS.length });
+    while (built < REGIONS.length) {
+      const [rx, rz] = REGIONS[built];
+      const from = { x: rx * REGION, y: 0, z: rz * REGION }, to = { x: rx * REGION + REGION - 1, y: 0, z: rz * REGION + REGION - 1 };
+      // The promise of createTickingArea sometimes never settles, although the chunks arrive - so ask the chunks.
+      const id = `skybound_b${attempt++}`;
+      areas.createTickingArea(id, { dimension: dim, from, to }).catch((e) => log({ build: "area", error: errText(e) }));
+      let waited = 0;
+      while (!regionLoaded(dim, rx, rz) && waited < 400) { await system.waitTicks(5); waited += 5; }
+      if (waited >= 100) slow++;
+      let todo = genRegion(land, rx, rz);
+      for (let round = 0; round < 5 && todo.length; round++) {
+        if (round) await system.waitTicks(40);
+        todo = await place(dim, todo, perms);
+      }
+      try { areas.removeTickingArea(id); } catch { /* was never created */ }
+      if (todo.length) { log({ build: "retry", region: built, left: todo.length }); await system.waitTicks(100); continue; }
+      built++;
+      world.setDynamicProperty("sky:built", JSON.stringify({ v: GEN_VERSION, done: built }));
+      if (built === READY_AFTER || built % 15 === 0) log({ build: "progress", done: built, of: REGIONS.length, s: Math.round((Date.now() - t0) / 1000), slow });
+    }
+    log({ build: "done", regions: built, s: Math.round((Date.now() - t0) / 1000), slow });
+  } catch (e) {
+    log({ build: "error", error: errText(e), done: built });
+  } finally {
+    building = false;
+  }
+}
+
+// ---- travel ---------------------------------------------------------------------------------------------------------
+
+async function travelIn(player) {
+  if (built < Math.min(READY_AFTER, REGIONS.length)) {
+    build();
+    return player.sendMessage(`§7Die Himmelswelt entsteht gerade (${Math.floor(built * 100 / REGIONS.length)} %). Versuch es gleich noch einmal.`);
+  }
+  if (player.dimension.id !== DIM) {
+    const l = player.location;
+    player.setDynamicProperty("sky:return", JSON.stringify({ d: player.dimension.id, x: l.x, y: l.y, z: l.z }));
+  }
+  try {
+    await world.tickingAreaManager.createTickingArea("skybound_start", { dimension: sky(), from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
+  } catch { /* stands since the first journey */ }
+  player.teleport(spawnPoint(land), { dimension: sky() });
+  player.sendMessage("§bWillkommen in der Himmelswelt. §7Zurück: §f/skybound heim");
+  if (built < REGIONS.length) player.sendMessage(`§7Am Rand wird noch gebaut (${Math.floor(built * 100 / REGIONS.length)} %).`);
+  log({ travel: "in", player: player.name });
+}
+
+function travelHome(player) {
+  let back = null;
+  try { back = JSON.parse(player.getDynamicProperty("sky:return") ?? "null"); } catch { /* use spawn */ }
+  if (back) {
+    player.teleport({ x: back.x, y: back.y, z: back.z }, { dimension: world.getDimension(back.d) });
+  } else {
+    const s = world.getDefaultSpawnLocation();
+    player.teleport({ x: s.x + 0.5, y: s.y > 300 ? 100 : s.y, z: s.z + 0.5 }, { dimension: world.getDimension("overworld") });
+  }
+  player.sendMessage("§aZurück in der Oberwelt.");
+  log({ travel: "home", player: player.name, saved: !!back });
+}
+
+async function handle(player, what) {
+  if (what === "" || what === "hin") return travelIn(player);
+  if (what === "heim" || what === "home") return travelHome(player);
+  if (what === "info") {
+    const l = player.location;
+    return player.sendMessage(`§7Dimension §f${player.dimension.id}§7, X §f${Math.floor(l.x)}§7 Y §f${Math.floor(l.y)}§7 Z §f${Math.floor(l.z)}§7, Tageszeit §f${world.getTimeOfDay()}§7, gebaut §f${built}/${REGIONS.length}`);
+  }
+  player.sendMessage("§7/skybound §f(hin) §7| §fheim §7| §finfo");
+}
 
 system.beforeEvents.startup.subscribe((ev) => {
-  // The dimension itself comes from dimensions/skybound.json (works on 1.26.66 without experiments).
-
   ev.customCommandRegistry.registerCommand({
     name: "mcfs:skybound",
-    description: "Himmelsdimension: /skybound | heim | probe | drache | info",
+    description: "Himmelswelt: /skybound | heim | info",
     permissionLevel: CommandPermissionLevel.Any,
     optionalParameters: [{ name: "befehl", type: CustomCommandParamType.String }],
   }, (origin, what) => {
@@ -38,139 +156,58 @@ system.beforeEvents.startup.subscribe((ev) => {
   });
 });
 
-const sky = () => world.getDimension(DIM);
-
-async function loadArea(id, from, to) {
-  const dimension = sky();
-  const mgr = world.tickingAreaManager;
-  if (mgr?.createTickingArea) {
-    try { await mgr.createTickingArea(id, { dimension, from, to }); return "api"; } catch (e) {
-      if (/exist|already/i.test(errText(e))) return "api-exists";
-      log({ tickingArea: errText(e), id });
-    }
-  }
-  dimension.runCommand(`tickingarea add ${from.x} ${from.y} ${from.z} ${to.x} ${to.y} ${to.z} ${id} true`);
-  await system.waitTicks(40);
-  return "command";
-}
-
-async function ensureStart() {
-  const how = await loadArea("skybound_start", { x: -32, y: 0, z: -32 }, { x: 32, y: 0, z: 32 });
-  const dim = sky();
-  if (dim.getBlock({ x: 0, y: START.y - 1, z: 0 })?.typeId !== "minecraft:glowstone") {
-    dim.fillBlocks(new BlockVolume({ x: -4, y: START.y - 1, z: -4 }, { x: 4, y: START.y - 1, z: 4 }), "minecraft:stone_bricks");
-    dim.fillBlocks(new BlockVolume({ x: 0, y: START.y - 1, z: 0 }, { x: 0, y: START.y - 1, z: 0 }), "minecraft:glowstone");
-  }
-  return how;
-}
-
-// ---- travel ---------------------------------------------------------------------------------------------------------
-
-async function travelIn(player) {
-  if (player.dimension.id !== DIM) {
-    const l = player.location;
-    player.setDynamicProperty("sky:return", JSON.stringify({ d: player.dimension.id, x: l.x, y: l.y, z: l.z }));
-  }
-  await ensureStart();
-  player.teleport({ x: START.x + 0.5, y: START.y, z: START.z + 0.5 }, { dimension: sky() });
-  player.sendMessage("§bWillkommen in der Himmelsdimension. §7Zurück: §f/skybound heim");
-  log({ travel: "in", player: player.name });
-}
-
-function travelHome(player) {
-  let back = null;
-  try { back = JSON.parse(player.getDynamicProperty("sky:return") ?? "null"); } catch { /* use spawn */ }
-  if (back) {
-    player.teleport({ x: back.x, y: back.y, z: back.z }, { dimension: world.getDimension(back.d) });
-  } else {
-    const s = world.getDefaultSpawnLocation();
-    const over = world.getDimension("overworld");
-    player.teleport({ x: s.x + 0.5, y: s.y > 300 ? 100 : s.y, z: s.z + 0.5 }, { dimension: over });
-  }
-  player.sendMessage("§aZurück in der Oberwelt.");
-  log({ travel: "home", player: player.name, saved: !!back });
-}
-
-// ---- placeholder cubes for the whale's viewing distance --------------------------------------------------------------
-
-async function spawnProbes(type) {
-  await ensureStart();
-  await loadArea("skybound_probe", { x: 33, y: 0, z: -16 }, { x: 288, y: 0, z: 56 });
-  const dim = sky();
-  for (const e of dim.getEntities({ type })) e.remove();
-  let n = 0;
-  PROBES.forEach((dist, i) => {
-    // the dragon row stands 40 blocks further south, so both rows can be told apart
-    const e = dim.spawnEntity(type, { x: dist + 0.5, y: START.y + 10 + i * 12, z: type.endsWith("dragon") ? 40.5 : 0.5 });
-    e.setProperty("mcfs:idx", i);
-    n++;
-  });
-  return n;
-}
-
-async function handle(player, what) {
-  if (what === "" || what === "hin") return travelIn(player);
-  if (what === "heim" || what === "home") return travelHome(player);
-  if (what === "probe" || what === "drache") {
-    const n = await spawnProbes(what === "drache" ? "mcfs:sky_probe_dragon" : "mcfs:sky_probe");
-    player.sendMessage(`§b${n} Würfel gesetzt, Richtung Osten (+X): §crot 48§7, §egelb 96§7, §agrün 160§7, §9blau 256§7 Blöcke.`);
-    return log({ probes: n, kind: what, player: player.name });
-  }
-  if (what === "info") {
-    const l = player.location;
-    return player.sendMessage(`§7Dimension §f${player.dimension.id}§7, Y §f${Math.floor(l.y)}§7, Tageszeit §f${world.getTimeOfDay()}`);
-  }
-  player.sendMessage("§7/skybound §f(hin) §7| §fheim §7| §fprobe §7| §fdrache §7| §finfo");
-}
-
 // ---- never lose a player to the void ---------------------------------------------------------------------------------
 
 system.runInterval(() => {
   for (const p of world.getPlayers()) {
     if (p.dimension.id !== DIM || p.location.y >= FALL_Y) continue;
     try {
-      p.teleport({ x: START.x + 0.5, y: START.y, z: START.z + 0.5 }, { dimension: sky() });
+      p.teleport(spawnPoint(land), { dimension: sky() });
       p.addEffect("slow_falling", 60, { showParticles: false });
-      p.sendMessage("§7Die Wolken haben dich aufgefangen.");
+      p.sendMessage("§7Die Wolken haben dich verschluckt und auf der Startinsel wieder ausgespuckt.");
       log({ caught: p.name });
     } catch (e) { log({ error: errText(e), where: "fall" }); }
   }
 }, 10);
 
-// ---- what the engine does on its own (logged for the probe) ----------------------------------------------------------
-
-world.afterEvents.playerSpawn?.subscribe((ev) => {
-  if (!ev.initialSpawn) log({ respawn: ev.player.name, dim: ev.player.dimension.id, y: Math.floor(ev.player.location.y) });
-});
-world.afterEvents.entityDie?.subscribe((ev) => {
-  if (ev.deadEntity instanceof Player) log({ died: ev.deadEntity.name, dim: ev.deadEntity.dimension.id, cause: ev.damageSource?.cause });
-});
-world.afterEvents.playerDimensionChange?.subscribe((ev) => {
-  log({ change: ev.player.name, from: ev.fromDimension.id, to: ev.toDimension.id });
-});
-
 // ---- self test without players: scriptevent mcfs:skybound selftest ----------------------------------------------------
 
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   if (ev.id !== "mcfs:skybound" || ev.message !== "selftest") return;
-  const r = { selftest: true };
+  const r = { selftest: true, built, of: REGIONS.length, building };
   try {
-    const dim = sky();
-    r.dim = dim.id;
-    r.height = dim.heightRange;
-    r.area = await ensureStart();
-    r.block = dim.getBlock({ x: 0, y: START.y - 1, z: 0 })?.typeId;
-    r.edge = dim.getBlock({ x: 4, y: START.y - 1, z: 4 })?.typeId;
-    r.below = dim.getBlock({ x: 0, y: 0, z: 0 })?.typeId;
-    r.probes = await spawnProbes("mcfs:sky_probe");
-    r.dragons = await spawnProbes("mcfs:sky_probe_dragon");
-    r.entities = dim.getEntities({ families: ["mcfs_sky"] }).length;
-    r.far = dim.getEntities({ type: "mcfs:sky_probe" }).map((e) => Math.round(e.location.x));
-    r.dragonsAt = dim.getEntities({ type: "mcfs:sky_probe_dragon" }).map((e) => [Math.round(e.location.x), Math.round(e.location.y), Math.round(e.location.z)]);
-    r.time = world.getTimeOfDay();
-    r.areas = world.tickingAreaManager ? "manager" : "none";
+    const dim = sky(), s = spawnPoint(land);
+    await world.tickingAreaManager.createTickingArea("skybound_test", { dimension: dim, from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
+    r.ground = dim.getBlock({ x: 0, y: s.y - 1, z: 0 })?.typeId;
+    r.above = dim.getBlock({ x: 0, y: s.y, z: 0 })?.typeId;
+    r.cloud = [CLOUD_Y + 8, CLOUD_Y, CLOUD_Y - 8].map((y) => dim.getBlock({ x: 0, y, z: 0 })?.typeId);
+    world.tickingAreaManager.removeTickingArea("skybound_test");
   } catch (e) { r.error = errText(e); }
   log(r);
 });
 
-system.run(() => log({ started: true }));
+// ---- for the admin at the console ------------------------------------------------------------------------------------
+//   scriptevent mcfs:skybound rebuild                     place all regions again (after a change of gen.js)
+//   scriptevent mcfs:skybound clear x0 y0 z0 x1 y1 z1     fill a box with air (one region at most)
+system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
+  if (ev.id !== "mcfs:skybound") return;
+  const [what, ...n] = ev.message.split(" ");
+  try {
+    if (what === "rebuild") {
+      if (building) return log({ rebuild: "busy" });
+      world.setDynamicProperty("sky:built", JSON.stringify({ v: GEN_VERSION, done: 0 }));
+      return build();
+    }
+    if (what === "clear" && n.length === 6 && n.every((v) => Number.isInteger(Number(v)))) {
+      const [x0, y0, z0, x1, y1, z1] = n.map(Number);
+      const dim = sky(), areas = world.tickingAreaManager;
+      areas.createTickingArea("skybound_clear", { dimension: dim, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } }).catch(() => {});
+      await system.waitTicks(100);
+      dim.fillBlocks(new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), "minecraft:air");
+      try { areas.removeTickingArea("skybound_clear"); } catch { /* fine */ }
+      log({ cleared: n.map(Number) });
+    }
+  } catch (e) { log({ error: errText(e), where: what }); }
+});
+
+system.run(() => { console.warn(`${TAG} {"v":1,"started":true}`); build(); });

@@ -14,9 +14,6 @@
       },
       "minecraft:default_biome": {
         "biome": "minecraft:plains"
-      },
-      "minecraft:clouds": {
-        "height": 48
       }
     }
   }

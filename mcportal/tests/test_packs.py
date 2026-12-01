@@ -89,9 +89,9 @@ class GroupTest(unittest.TestCase):
             files, _ = make_world(Path(d))
             features = {f["id"]: f for f in group_features(files.installed_packs())}
         self.assertEqual(set(features), {"mcportal_achievements", "mcportal_blueprint", "mcportal_daily", "mcportal_events",
-                                         "mcportal_holidays", "mcportal_shop", "mcportal_spawntorch",
+                                         "mcportal_holidays", "mcportal_shop", "mcportal_skybound", "mcportal_spawntorch",
                                          "mcportal_stats", "mcportal_waypoints"},
-                         "nine switches - every resource pack belongs to its behavior pack")
+                         "ten switches - every resource pack belongs to its behavior pack")
         self.assertEqual(features["mcportal_daily"]["name"], "Tagesaufgaben")
         self.assertFalse(features["mcportal_daily"]["items"], "no own items: switching off deletes nothing")
         self.assertEqual([p["folder"] for p in features["mcportal_shop"]["packs"]], ["mcportal_shop", "mcportal_shop_rp"])
@@ -232,7 +232,7 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ids.count(self.packs["mcportal_stats"]["uuid"]), 1)
 
     async def test_vanilla_with_statistics_and_achievements(self):
-        for f in ("mcportal_waypoints", "mcportal_events", "mcportal_spawntorch", "mcportal_blueprint", "mcportal_shop",
+        for f in ("mcportal_waypoints", "mcportal_events", "mcportal_spawntorch", "mcportal_blueprint", "mcportal_shop", "mcportal_skybound",
                   "mcportal_holidays", "mcportal_daily"):
             await self.svc.set_enabled(f, False, "admin")
         self.restart()

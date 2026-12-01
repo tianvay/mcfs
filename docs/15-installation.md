@@ -73,8 +73,8 @@ Einen Probestart mit Kopie wie bei `--prepare` gibt es hier nicht. Es läuft noc
 müsste. Der echte Start wird genauso geprüft.
 
 **Packs** (welche nur zusammen gehen und welche aufeinander aufbauen:
-[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben (Verhalten) sowie
-Wegpunkte-, Events-, Spawnfackel-, Blaupause- und Sterntaler-Grafik. Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
+[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Himmelswelt (Verhalten) sowie
+Wegpunkte-, Events-, Spawnfackel-, Blaupause-, Sterntaler- und Himmelswelt-Grafik. Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
 auf dem echten Server.
 Neue Welten starten mit automatischen Events **alle 90 Minuten gemeinsamer Spielzeit** (Standard im Events-Pack).
 Ändern lässt sich das danach im Portal, Tab „Events“ (Schieberegler 1–4 Stunden, M18). Die Installation braucht
@@ -90,6 +90,11 @@ Startguthaben. Der **Taucherhelm** (M26, [Taucherhelm](25-taucherhelm.md)) steck
 Vom 1. Dezember bis 6. Januar erscheint im Portal die Kachel „Adventskalender“. Das Datum rechnet das Pack selbst in
 deutscher Zeit, die Zeitzone des Servers spielt keine Rolle. Keine Spielregel, kein `server.properties`-Wert, kein
 Systempaket, kein Grafik-Pack.
+
+**Himmelswelt (M27, [Himmelswelt](26-himmelswelt.md)):** die Packs `mcportal_skybound` und `mcportal_skybound_rp`
+kommen über `packs.list` mit. Der erste Start baut die eigene Dimension im Hintergrund auf (auf 2 Kernen etwa vier
+Minuten), danach geht `/skybound`. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
+Experimente-Schalter.
 
 **Tagesaufgaben (M24, [Tagesaufgaben](23-tagesaufgaben.md)):** das Pack `mcportal_daily` kommt über `packs.list`
 mit (Sterntaler-Shop ab 1.2.0 bucht die Sterntaler dafür). Die Kachel „Tagesaufgaben“ erscheint, sobald sich das Pack
