@@ -7,8 +7,8 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
-- [ ] **Taucherhelm (M26)** (`docs/25-taucherhelm.md`): Shop 1.3.0 + Grafik 1.1.0 installieren, dann im Spiel
-      kaufen (25), per Rechtsklick aufsetzen. Lokal geprüft (01.12.): Sichtfeld, Meereskraft, klare Sicht,
+- [ ] **Taucherhelm (M26)** (`docs/25-taucherhelm.md`): installiert 01.12. 13:39 (Shop 1.3.0 + Grafik 1.1.0,
+      Angebot mit Helm im Log, keine Script-Fehler). Im Spiel kaufen (25), per Rechtsklick aufsetzen. Lokal geprüft (01.12.): Sichtfeld, Meereskraft, klare Sicht,
       Modell. Offen: Rechtsklick, Dedicated Server (kein `camera fov`-Fehler im Log), zweiter Spieler sieht den Helm.
 - [ ] **Portal und Packs prüfen (M25)** (`docs/24-portal-und-packs-pruefen.md`): Code liegt seit 01.12. in
       `~/mcportal-src` (mit `.mcfs-commit`). Auf dem Laptop `sudo bash ~/mcportal-src/deploy/install.sh`, dann im
