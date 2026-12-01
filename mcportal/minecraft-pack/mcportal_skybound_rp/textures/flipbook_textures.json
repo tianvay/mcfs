@@ -37,31 +37,37 @@
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_0",
     "atlas_tile": "mcfs_portal_0",
-    "ticks_per_frame": 4
+    "ticks_per_frame": 5,
+    "blend_frames": false
   },
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_1",
     "atlas_tile": "mcfs_portal_1",
-    "ticks_per_frame": 4
+    "ticks_per_frame": 5,
+    "blend_frames": false
   },
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_2",
     "atlas_tile": "mcfs_portal_2",
-    "ticks_per_frame": 4
+    "ticks_per_frame": 4,
+    "blend_frames": false
   },
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_3",
     "atlas_tile": "mcfs_portal_3",
-    "ticks_per_frame": 4
+    "ticks_per_frame": 4,
+    "blend_frames": false
   },
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_4",
     "atlas_tile": "mcfs_portal_4",
-    "ticks_per_frame": 4
+    "ticks_per_frame": 4,
+    "blend_frames": false
   },
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_5",
     "atlas_tile": "mcfs_portal_5",
-    "ticks_per_frame": 4
+    "ticks_per_frame": 4,
+    "blend_frames": false
   }
 ]

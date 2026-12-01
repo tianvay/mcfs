@@ -186,15 +186,18 @@ def px_at(img, x, y, c, a=255):
     img.putpixel((x, y), (clamp(c[0]), clamp(c[1]), clamp(c[2]), clamp(a)))
 
 
-PORTAL_FRAMES = 64   # a loop of 64 pictures, 4 ticks each: 12.8 seconds
+PORTAL_FRAMES = 64    # lower four tiles: a loop of 64 pictures, 4 ticks each (12.8 s) - water and clouds
+WHALE_FRAMES = 120    # upper two tiles: 120 pictures, 5 ticks each (30 s) - the whale passes once per loop
+WHALE_SHARE = 0.4     # ... and takes this part of the loop to cross, the rest of the time the sky is empty
 
 
-def portal_picture(frame=0, frames=1):
+def portal_picture(frame=0, frames=1, whale=0.07):
     """What the sky gate shows: the sky realm at dusk - stars, the whale, islands with waterfalls, the cloud sea.
 
     64 x 96 pixels for an opening of 2 x 3 blocks, cut into six tiles of 32 x 32. `frame` of `frames` moves it:
-    stars twinkle, the waterfalls run, the cloud sea heaves, the whale's lights glow and the whale drifts once
-    through the picture. Everything comes back to its start after `frames`, so the loop has no jump.
+    stars twinkle, the waterfalls run, the cloud sea heaves. Everything comes back to its start after `frames`,
+    so the loop has no jump. `whale` (0 .. 1, or None for no whale) is where the whale is in its own, longer loop.
+    The whale stays inside the upper two tiles, so those can loop in another rhythm than the lower four.
     """
     rnd = random.Random(77)
     phase = frame / frames  # 0 .. 1 through the loop
@@ -212,7 +215,8 @@ def portal_picture(frame=0, frames=1):
     for _ in range(40):                                   # stars, each twinkling in its own rhythm
         x, y = rnd.randrange(W), rnd.randrange(34)
         bright = rnd.random() < 0.3
-        period, offset = rnd.choice((16, 32, 64)), rnd.randrange(64)
+        period = rnd.choice((20, 40, 60) if frames == WHALE_FRAMES else (16, 32, 64))  # must divide the loop
+        offset = rnd.randrange(64)
         if ((frame + offset) % period) < period * 0.7:
             put(x, y, (255, 250, 230) if bright else (200, 190, 240))
         elif bright:
@@ -237,7 +241,7 @@ def portal_picture(frame=0, frames=1):
             for ax in range(-2, 3):
                 for ay in range(-2, 1):
                     if abs(ax) + abs(ay) < 3:
-                        put(cx + tx + ax, cy - th + ay, (232, 132, 52) if (tx + cx) % 2 else (236, 160, 205))
+                        put(cx + tx + ax, cy - th + ay, (232, 132, 52) if (tx + cx) % 2 else (232, 120, 180))
         if fall is not None:
             for y in range(cy + 1, H):
                 put(cx + fall, y, (130, 190, 250) if (y - frame) % 4 else (225, 242, 255))
@@ -250,21 +254,25 @@ def portal_picture(frame=0, frames=1):
         for y in range(top, H):
             t = (y - top) / max(1, H - top)
             put(x, y, (255 - 18 * t, 232 - 26 * t, 226 - 4 * t))
-    # the whale, drifting above it all: once through the picture from right to left, then in again from the right
-    whale_x = ((24 - phase * 104 + 20) % 104) - 20
-    for x in range(W):
-        for y in range(H):
-            dx, dy = x - whale_x, y - 24
-            body = (dx / 15.0) ** 2 + (dy / 5.0) ** 2 <= 1
-            tail = 13 <= dx <= 22 and abs(dy + (dx - 13) * 0.5) <= max(0.6, (dx - 13) * 0.45)
-            fin = -6 <= dx <= -1 and 3 <= dy <= 3 + (dx + 6) * 0.9
-            if body or tail or fin:
-                put(x, y, (86, 108, 160) if body and dy > 1 else (38, 48, 92))
-    for i in range(7):                                    # its lights, glowing one after the other
-        glow = 0.55 + 0.45 * math.sin(2 * math.pi * (phase * 4 + i / 7))
-        put(round(whale_x) - 11 + i * 3, 25 + (i % 2), (120 * glow, 240 * glow + 10, 240 * glow + 15))
-    put(round(whale_x) - 11, 22, (255, 255, 255))         # eye
-    return img
+    # the whale, drifting above it all: in from the right, out to the left, then the sky stays empty for a while
+    if whale is not None and whale < WHALE_SHARE:
+        whale_x = 84 - (whale / WHALE_SHARE) * 104
+        for x in range(W):
+            for y in range(32):
+                dx, dy = x - whale_x, y - 20
+                body = (dx / 15.0) ** 2 + (dy / 5.0) ** 2 <= 1
+                tail = 13 <= dx <= 22 and abs(dy + (dx - 13) * 0.5) <= max(0.6, (dx - 13) * 0.45)
+                fin = -6 <= dx <= -1 and 3 <= dy <= 3 + (dx + 6) * 0.9
+                if body or tail or fin:
+                    put(x, y, (86, 108, 160) if body and dy > 1 else (38, 48, 92))
+        for i in range(7):                                # its lights, glowing one after the other
+            glow = 0.55 + 0.45 * math.sin(2 * math.pi * (whale * 12 + i / 7))
+            put(round(whale_x) - 11 + i * 3, 21 + (i % 2), (120 * glow, 240 * glow + 10, 240 * glow + 15))
+        put(round(whale_x) - 11, 18, (255, 255, 255))     # eye
+    # The lit gate glows, and the game shows glowing blocks brighter than their picture: pale pink and the clouds
+    # came out white. So the picture is kept a little darker than it should look.
+    r, g, b_, alpha = img.split()
+    return Image.merge("RGBA", (*(ch.point(lambda v: int(v * 0.86)) for ch in (r, g, b_)), alpha))
 
 
 def frame_stone(seed):
@@ -439,20 +447,24 @@ def main():
                        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0},
                        "minecraft:destructible_by_explosion": {"explosion_resistance": 30},
                        "minecraft:map_color": "#c4baa0", "minecraft:light_emission": 3}}})
-    frames = [portal_picture(f, PORTAL_FRAMES) for f in range(PORTAL_FRAMES)]
-    picture = frames[0]
+    lower = [portal_picture(f, PORTAL_FRAMES, whale=None) for f in range(PORTAL_FRAMES)]
+    upper = [portal_picture(f, WHALE_FRAMES, whale=f / WHALE_FRAMES) for f in range(WHALE_FRAMES)]
+    picture = upper[int(WHALE_FRAMES * WHALE_SHARE * 0.55)]
     global PORTAL_PICTURE, PORTAL_FILM
-    PORTAL_PICTURE, PORTAL_FILM = picture, frames
+    PORTAL_PICTURE, PORTAL_FILM = picture, upper
     flipbooks = json.load(open(RP / "textures/flipbook_textures.json", encoding="utf-8"))
     for tile in range(6):
         # every tile is a strip of all frames, one below the other; the game plays them in step
         row, col = divmod(tile, 2)
-        strip = Image.new("RGBA", (32, 32 * PORTAL_FRAMES))
+        frames = upper if row == 0 else lower
+        strip = Image.new("RGBA", (32, 32 * len(frames)))
         for f, pic in enumerate(frames):
             strip.paste(pic.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32)), (0, f * 32))
         strip.save(RP / f"textures/blocks/mcfs_portal_{tile}.png")
         atlas[f"mcfs_portal_{tile}"] = {"textures": f"textures/blocks/mcfs_portal_{tile}"}
-        flipbooks.append({"flipbook_texture": f"textures/blocks/mcfs_portal_{tile}", "atlas_tile": f"mcfs_portal_{tile}", "ticks_per_frame": 4})
+        flipbooks.append({"flipbook_texture": f"textures/blocks/mcfs_portal_{tile}", "atlas_tile": f"mcfs_portal_{tile}", "ticks_per_frame": 5 if row == 0 else 4,
+                          # no cross-fade between frames: it smears the whale and tears it at the seam of two tiles
+                          "blend_frames": False})
     write_json(RP / "textures/flipbook_textures.json", flipbooks)
     pictures.append(picture.resize((16, 24), Image.BILINEAR).crop((0, 4, 16, 20)))
     de.append("tile.mcfs:portal_sheet.name=Himmelstor")
@@ -463,7 +475,7 @@ def main():
                         "states": {"mcfs:tile": [0, 1, 2, 3, 4, 5], "mcfs:axis": ["x", "z"]}},
         "components": {"minecraft:geometry": "geometry.mcfs_portal_sheet", "minecraft:material_instances": sheet_material(0),
                        "minecraft:collision_box": False, "minecraft:selection_box": False,
-                       "minecraft:light_emission": 12, "minecraft:light_dampening": 0,
+                       "minecraft:light_emission": 7, "minecraft:light_dampening": 0,
                        "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False,
                        "minecraft:map_color": "#e88282"},
         "permutations": [{"condition": f"q.block_state('mcfs:tile') == {tile}", "components": {"minecraft:material_instances": sheet_material(tile)}}
