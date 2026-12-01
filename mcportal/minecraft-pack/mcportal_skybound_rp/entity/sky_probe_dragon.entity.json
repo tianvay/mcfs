@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:sky_probe_dragon",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_sky_probe"
+      },
+      "geometry": {
+        "default": "geometry.mcfs_sky_probe"
+      },
+      "render_controllers": [
+        "controller.render.mcfs_sky_probe"
+      ]
+    }
+  }
+}

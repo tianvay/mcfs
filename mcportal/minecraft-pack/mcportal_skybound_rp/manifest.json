@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "MCFS Skybound (Grafik)",
+    "description": "Modelle, Texturen und Stimmung der Himmelsdimension.",
+    "uuid": "9ff433e4-49e5-4865-873d-d66d2287a185",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "d14fd1e7-780b-49c1-9eca-40be0f31476e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
