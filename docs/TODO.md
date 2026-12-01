@@ -7,6 +7,10 @@ Stand: 2026-11-03 (mit dem Server abgeglichen: Log, sudo-Verlauf, Prüfsummen vo
 
 ### Im Spiel ansehen
 
+- [ ] **Portal und Packs prüfen (M25)** (`docs/24-portal-und-packs-pruefen.md`): Code liegt seit 01.12. in
+      `~/mcportal-src` (mit `.mcfs-commit`). Auf dem Laptop `sudo bash ~/mcportal-src/deploy/install.sh`, dann im
+      Portal Tab „Server“ → „Portal und Packs“: Stand, „Jetzt prüfen“, keine Befehle (Kopie). Noch offen: `install.sh`
+      auf einem Server mit git-Checkout (git als root im Ordner des Admins, Befehle in der Karte).
 - [ ] **Tagesaufgaben (M24)** (`docs/23-tagesaufgaben.md`): installiert 29.11. 14:35 (Shop 1.2.0 +
       Tagesaufgaben 1.0.0 ohne Script-Fehler), die Aufgaben kommen beim ersten Einloggen in den Chat. Offen im Spiel: Actionbar, Titel, `/aufgaben`, einmal tauschen; Scheren, Züchten
       und Biome zählen richtig? Sterntaler `+2/+3/+5`, Bonus `+5`. Im Portal: Kachel, Seite, Admin „Neu würfeln“.

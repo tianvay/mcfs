@@ -591,6 +591,7 @@ install_portal() {
   step "9/12 Portal, Startprüfung, öffentliche IP"
   local lan; lan="$(lan_cidr)"
   [[ -n "$lan" ]] && export LAN_CIDR="$lan"
+  export MCFS_VIA=setup   # M25: the portal then shows "setup.sh --install" as the command to update
   portal_install || fail "deploy/install.sh fehlgeschlagen"
 }
 

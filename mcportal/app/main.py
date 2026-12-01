@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -25,12 +26,15 @@ from .services.events import EventsService
 from .services.holidays import HolidaysService
 from .services.minecraft import MinecraftService, PortalError
 from .services.packs import PacksService
+from .services.selfupdate import SelfUpdateService
 from .services.stats import StatsService
 from .services.sterntaler import SterntalerService
 from .services.update import UpdateService
 from .services.waypoints import WaypointsService
 
 WEB_DIR = Path(__file__).parent / "web"
+# written by deploy/install.sh next to the code: which commit is installed (M25)
+INSTALLED_FILE = Path(__file__).resolve().parent.parent / "installed.json"
 SESSION_COOKIE = "mcportal_session"
 EVENTS_PACK = "mcportal_events"
 SHOP_PACK = "mcportal_shop"
@@ -146,6 +150,7 @@ def create_app(cfg: Config) -> FastAPI:
     holidays = HolidaysService(adapter, mc, audit, cfg.data_dir)
     daily = DailyService(adapter, mc, audit, cfg.data_dir)
     packs = PacksService(adapter, mc, audit, cfg.data_dir, cfg.backup_dir)
+    selfupdate = SelfUpdateService(adapter, mc, Path(os.environ.get("MCPORTAL_INSTALLED") or INSTALLED_FILE))
     world_map.after_render.append(game_events.sync_register)  # builds found on the map -> build register
     sessions = Sessions(cfg.data_dir / "sessions.json", cfg.password_hash)
     lockout = Lockout()
@@ -162,11 +167,13 @@ def create_app(cfg: Config) -> FastAPI:
         await holidays.startup()
         await daily.startup()
         await update.startup()
+        await selfupdate.startup()
         await world_map.startup()
         await donate.startup()
         yield
         await world_map.shutdown()
         await update.shutdown()
+        await selfupdate.shutdown()
         await mc.shutdown()
 
     app = FastAPI(title="Minecraft Family Portal", lifespan=lifespan, docs_url=None, redoc_url=None)
@@ -293,6 +300,12 @@ def create_app(cfg: Config) -> FastAPI:
     async def update_start(user: str = Depends(require_admin)):
         update.begin(user)
         return {"accepted": True}
+
+    # ---------- newer state of mcfs itself: portal + packs (M25, only looks) ----------
+
+    @app.post("/api/mcfs/check")
+    async def mcfs_check(_: str = Depends(require_admin)):
+        return await selfupdate.check()
 
     # ---------- statistics ----------
 

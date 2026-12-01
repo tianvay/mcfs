@@ -64,10 +64,10 @@ Danach ist das Portal unter `http://<IP des Servers>:8080` erreichbar, nur aus d
 | 2 | `/etc/mcportal/server.conf` aus der Vorlage, Servername, Weltname, Seed und Höchstzahl Spieler abfragen und eintragen | neu |
 | 3–7 | Prüfungen, Benutzer `minecraft`, neuester Bedrock-Server nach `/opt/minecraft/bedrock`, `server.properties`, alle Packs aus `provision/packs.list` in die Welt (vor dem ersten Start) | wie `--prepare` |
 | 8 | `minecraft-bedrock.service` (Sandbox), Konsole (`.socket`, `10-portal.conf`), Router für die öffentliche IP (`31-router.conf`) | wie `--switch` |
-| 9 | `deploy/install.sh`: Portal, Startprüfung, öffentliche IP, Update-Knopf, polkit, Firewall fürs Portal, Schreibrecht auf die Pack-Listen (Funktionen ein/aus, M17) | unverändert |
+| 9 | `deploy/install.sh`: Portal, Startprüfung, öffentliche IP, Update-Knopf, polkit, Firewall fürs Portal, Schreibrecht auf die Pack-Listen (Funktionen ein/aus, M17), installierten Stand festhalten (`/opt/mcportal/installed.json`, M25) | unverändert |
 | 10 | Firewall (nur wenn `ufw` aktiv ist): 19132, 19133 und 19140–19149/udp; kein Ruhezustand (`no-suspend.sh`) | neu / unverändert |
 | 11 | Erster Start, die Welt entsteht. Danach Seed anzeigen, Spielregeln aus `gamerules.list` setzen | wie `--switch` |
-| 12 | Rechte prüfen, dann `verify.sh`: Dienste, Port, jedes Pack mit Version und Startzeile, keine Script-Fehler, Portal, Update-Prüfung | unverändert |
+| 12 | Rechte prüfen, dann `verify.sh`: Dienste, Port, jedes Pack mit Version und Startzeile, keine Script-Fehler, Portal, Update-Prüfung, installierter Stand bekannt | unverändert |
 
 Einen Probestart mit Kopie wie bei `--prepare` gibt es hier nicht. Es läuft noch kein Server, den man schützen
 müsste. Der echte Start wird genauso geprüft.
@@ -106,6 +106,12 @@ keinen eigenen Schritt, kein Systempaket und keine Schriftdateien. Den Skin wäh
 das `provision/packs.list` schon enthält (Version aus `manifest.json`). Kein eigener Schritt, keine Spielregel,
 kein Systempaket.
 
+**Neue Stände erkennen (M25, [Portal und Packs prüfen](24-portal-und-packs-pruefen.md)):** `deploy/install.sh` hält
+fest, welcher Commit installiert ist (`/opt/mcportal/installed.json`), und `setup.sh --install` gibt den
+Installationsweg mit. Das Portal vergleicht damit im Tab „Server“ den eigenen Stand und die Packs mit GitHub und zeigt
+die Befehle zum Aktualisieren. Kein Systempaket (`git` bringt die Installationszeile mit), keine Unit, kein
+Rechte-Schritt. `deploy/stamp-copy.sh` gehört nur zum Familienserver, der seinen Stand als Kopie bekommt.
+
 **`server.properties`:** Mojangs Datei plus `provision/server.properties.overrides`, darunter `allow-cheats=true`,
 `allow-list=true` (nur Spieler auf der Whitelist kommen rein, `verify.sh` prüft das), `content-log-console-output-enabled=true`, `content-log-level=warning` und `texturepack-required=true`. Dazu kommen
 Name, Welt, Seed, Spielmodus und Ports aus `server.conf`.
@@ -127,6 +133,8 @@ selbst. Die Konsole (`minecraft-bedrock.socket`) startet mit Minecraft.
 - **Was nur für den Laptop gilt:**
   - WLAN-Stromsparen aus (`deploy/wifi-no-powersave.sh`): gegen Aussetzer des Realtek-WLAN-Chips im Laptop.
     Bei Bedarf von Hand: `sudo bash ~/mcfs/mcportal/deploy/wifi-no-powersave.sh apply`
+  - `deploy/stamp-copy.sh`: hält den Commit für einen Server fest, der den Code als Kopie statt über git bekommt
+    ([Portal und Packs prüfen](24-portal-und-packs-pruefen.md#der-familienserver)).
   - Feste IP: stellt man im Router ein (Fritzbox: „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“).
   - Portfreigaben im Router: von Hand, siehe [Zugang von außen](12-zugang-von-aussen.md). Ohne Freigaben spielt
     man nur im Heimnetz. `mc-public-ip` läuft trotzdem mit und blockiert nichts.
@@ -151,6 +159,9 @@ Eine Welt, die es schon gibt, bleibt samt Packs unverändert. Dann fragt das Scr
 ein `--seed` ändert nichts mehr, ein anderer `--world` bricht ab (sonst entstünde eine zweite Welt). Läuft der Server,
 wird er nicht neu gestartet. Steht die Unit auf einem anderen Ordner (alte Installation), bricht `--install` ab. Für
 diesen Fall gibt es `--prepare`/`--switch` ([Reproduzierbarer Aufbau](04-reproduzierbarer-aufbau.md)).
+
+**Aktualisieren:** Ob es einen neueren Stand gibt, zeigt das Portal im Tab „Server“ unter „Portal und Packs“,
+mit den fertigen Befehlen für diesen Server ([Portal und Packs prüfen](24-portal-und-packs-pruefen.md)).
 
 Packs ändern oder neue Pack-Versionen einspielen geht danach wie gewohnt, nur mit dem Pfad `~/mcfs/mcportal`:
 

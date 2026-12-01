@@ -163,6 +163,30 @@ install -d -m 755 "$APP/bin"
 install -m 755 "$SRC/deploy/mcportal-update-helper" "$APP/bin/mcportal-update-helper"
 install -m 755 "$SRC/deploy/mc-start-check" "$APP/bin/mc-start-check"
 install -m 755 "$SRC/deploy/mc-public-ip" "$APP/bin/mc-public-ip"
+# M25: note which state of mcfs this is, so the portal can tell when GitHub has a newer one. From git when this is a
+# checkout; a plain copy (family server: scp from the development PC) brings the commit along in .mcfs-commit.
+STAMP_DIRTY=0 STAMP_SOURCE=copy STAMP_REPO="" STAMP_COMMIT=""
+sgit() { git -c safe.directory='*' -C "$SRC" "$@" 2>/dev/null; }   # root reads a checkout that belongs to the admin
+if STAMP_COMMIT="$(sgit rev-parse --verify -q HEAD)"; then
+  STAMP_SOURCE=git
+  [[ -z "$(sgit status --porcelain || true)" ]] || STAMP_DIRTY=1
+  STAMP_REPO="$(sgit remote get-url origin | sed -nE 's#^(https://github[.]com/|git@github[.]com:)([^/]+/[^/]+)$#\2#p' | sed 's/[.]git$//')" || true
+elif [[ -f "$SRC/.mcfs-commit" ]]; then
+  STAMP_COMMIT="$(tr -d '[:space:]' < "$SRC/.mcfs-commit")"
+  [[ "$STAMP_COMMIT" == *-dirty ]] && { STAMP_DIRTY=1; STAMP_COMMIT="${STAMP_COMMIT%-dirty}"; }
+fi
+python3 - "$STAMP_COMMIT" "$STAMP_DIRTY" "$STAMP_SOURCE" "$STAMP_REPO" "$SRC" "${MCFS_VIA:-install}" > "$APP/installed.json" <<'PY'
+import json, sys, time
+commit, dirty, source, repo, src, via = sys.argv[1:7]
+print(json.dumps({"commit": commit, "dirty": dirty == "1", "source": source, "repo": repo, "src": src, "via": via,
+                  "installed_at": int(time.time())}, indent=2))
+PY
+chmod 644 "$APP/installed.json"
+if [[ "$STAMP_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+  info "Stand: ${STAMP_COMMIT:0:7} ($STAMP_SOURCE$( ((STAMP_DIRTY)) && echo ', mit eigenen Änderungen')) -> $APP/installed.json"
+else
+  info "Stand unbekannt (kein git-Checkout, keine .mcfs-commit) – das Portal vergleicht dann nur die Packs"
+fi
 chown -R root:root "$APP"
 chmod -R go-w "$APP"
 

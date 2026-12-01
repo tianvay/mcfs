@@ -244,6 +244,7 @@ function render(s) {
   $("#srv-console-note").hidden = s.console_available || !running;
 
   renderUpdate(s);
+  renderMcfs(s);
   mapOnState(s);
   eventsOnState(s);
   donateOnState(s);
@@ -267,7 +268,8 @@ function tickUptime() {
   $("#f-uptime").textContent = state.started_at ? fmtDuration(now() - state.started_at) : "–";
   const u = state.update;
   const updating = u && u.job && u.job.state === "running";
-  $("#tl-server-badge").hidden = !(u && (u.available || updating));
+  const m = state.mcfs;
+  $("#tl-server-badge").hidden = !((u && (u.available || updating)) || (m && m.available));
   $("#tl-server-badge").textContent = updating ? "Update läuft" : "Update da";
   $("#tl-server").textContent = state.busy ? `${ACTION_TEXT[state.busy] || state.busy} läuft …`
     : state.status === "online" && state.started_at ? `Läuft seit ${fmtDuration(now() - state.started_at)}`
@@ -364,6 +366,86 @@ $("#up-start").addEventListener("click", async () => {
     await api("POST", "/api/update/start");
     toast("Update gestartet …");
   } catch (e) { toast(e.message, true); }
+});
+
+// ---------- newer state of mcfs itself: portal + packs (M25) ----------
+
+function mcfsSummary(m) {
+  const parts = [];
+  const n = m.commits.count;
+  if (m.commits.state === "behind") parts.push(`${n} ${n === 1 ? "Neuerung" : "Neuerungen"}`);
+  if (m.packs.length) parts.push(`${m.packs.length} ${m.packs.length === 1 ? "Pack" : "Packs"}`);
+  return parts.join(", ");
+}
+
+function renderMcfs(s) {
+  const m = s.mcfs;
+  if (!m) return;
+  $("#home-mcfs").hidden = !m.available;
+  $("#home-mcfs-text").textContent = `⬆ Portal und Packs: ${mcfsSummary(m)} verfügbar`;
+
+  const c = m.commits;
+  $("#mcfs-current").textContent = m.commit
+    ? m.commit + (m.dirty ? " (mit eigenen Änderungen)" : "") + (m.installed_at ? ` · ${fmtDate(m.installed_at)}` : "")
+    : "unbekannt";
+  $("#mcfs-latest").textContent = c.state === "behind" ? c.latest || "neuer" : c.state === "current" ? "gleicher Stand" : "–";
+
+  let note = "";
+  if (m.check_error) note = m.check_error;
+  else if (m.checked_at) {
+    if (m.available) note = `${mcfsSummary(m)} verfügbar. `;
+    else if (c.state === "current") note = "Portal und Packs sind aktuell. ";
+    else note = "Die Packs sind aktuell. ";
+    if (c.state === "unknown") note += "Welcher Stand des Portals installiert ist, ist nicht bekannt – nach der nächsten Installation steht er hier. ";
+    if (c.state === "unpublished") note += "Der installierte Stand ist auf GitHub (noch) nicht veröffentlicht, ein Vergleich ist nicht möglich. ";
+    note += `Zuletzt geprüft: ${fmtDate(m.checked_at)}`;
+  }
+  $("#mcfs-note").textContent = note;
+
+  $("#mcfs-news").hidden = !c.list.length;
+  const rest = c.count - c.list.length;
+  $("#mcfs-commits").replaceChildren(
+    ...c.list.map((x) => el("li", {}, el("span", { textContent: x.title }), el("small", { textContent: x.date.split("-").reverse().join(".") }))),
+    ...(rest > 0 ? [el("li", { className: "more", textContent: `… und ${rest} weitere` })] : []));
+
+  $("#mcfs-packs-box").hidden = !m.packs.length;
+  $("#mcfs-packs").replaceChildren(...m.packs.map((p) => el("li", {},
+    el("span", { textContent: p.name + (p.kind === "resource" ? " (Grafik)" : "") }),
+    el("small", { textContent: p.installed ? `${p.installed} → ${p.latest}` : `neu · ${p.latest}` }))));
+
+  const copy = m.source === "copy" && m.available;
+  $("#mcfs-cmd-box").hidden = !m.commands.length;
+  $("#mcfs-cmd").textContent = m.commands.join(String.fromCharCode(10));
+  $("#mcfs-copy").hidden = !m.commands.length;
+  if (copy) $("#mcfs-note").textContent += " · Dieser Server bekommt seinen Stand als Kopie vom Entwicklungsrechner, nicht über git – aktualisiert wird er von dort.";
+}
+
+$("#mcfs-check").addEventListener("click", async () => {
+  const b = $("#mcfs-check");
+  b.disabled = true;
+  try {
+    const m = await api("POST", "/api/mcfs/check");
+    toast(m.check_error ? m.check_error : m.available ? `${mcfsSummary(m)} verfügbar` : "Alles aktuell.", !!m.check_error);
+  } catch (e) { toast(e.message, true); }
+  b.disabled = false;
+});
+
+$("#mcfs-copy").addEventListener("click", async () => {
+  const pre = $("#mcfs-cmd");
+  let ok = false;
+  // the portal runs over plain http in the home network: no navigator.clipboard there, so mark + copy the old way
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(pre.textContent); ok = true; }
+  } catch (e) { /* not allowed here */ }
+  if (!ok) {
+    const sel = getSelection();
+    sel.removeAllRanges();
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    sel.addRange(range);
+    try { ok = document.execCommand("copy"); } catch (e) { /* stays marked */ }
+  }
+  toast(ok ? "Befehle kopiert." : "Die Befehle sind markiert – jetzt von Hand kopieren.");
 });
 
 // ---------- statistics ----------

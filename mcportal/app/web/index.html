@@ -49,6 +49,10 @@
         <span id="home-update-text"></span>
         <button class="btn primary small" data-goto="server">Ansehen</button>
       </div>
+      <div id="home-mcfs" class="card update-hint admin-only" hidden>
+        <span id="home-mcfs-text"></span>
+        <button class="btn primary small" data-goto="server">Ansehen</button>
+      </div>
       <dl class="facts strip">
         <div><dt>Version</dt><dd id="f-version">–</dd></div>
         <div><dt>Laufzeit</dt><dd id="f-uptime">–</dd></div>
@@ -398,6 +402,31 @@
           <ol id="up-steps" class="steps"></ol>
         </div>
         <p id="up-backup" class="note small"></p>
+      </div>
+      <div class="card">
+        <h2>Portal und Packs</h2>
+        <dl class="facts plain">
+          <div><dt>Installiert</dt><dd id="mcfs-current">–</dd></div>
+          <div><dt>Auf GitHub</dt><dd id="mcfs-latest">–</dd></div>
+        </dl>
+        <p id="mcfs-note" class="note small"></p>
+        <div id="mcfs-news" hidden>
+          <h3 class="events-sub">Was ist neu</h3>
+          <ul id="mcfs-commits" class="mcfs-list"></ul>
+        </div>
+        <div id="mcfs-packs-box" hidden>
+          <h3 class="events-sub">Packs</h3>
+          <ul id="mcfs-packs" class="mcfs-list"></ul>
+        </div>
+        <div id="mcfs-cmd-box" hidden>
+          <h3 class="events-sub">So aktualisieren</h3>
+          <p class="note small">Auf dem Server im Terminal ausführen, wenn niemand spielt:</p>
+          <pre id="mcfs-cmd" class="cmd"></pre>
+        </div>
+        <div class="stack">
+          <button id="mcfs-copy" class="btn primary" hidden>📋 Befehle kopieren</button>
+          <button id="mcfs-check" class="btn">🔍 Jetzt prüfen</button>
+        </div>
       </div>
       <div class="card">
         <h2>Protokoll</h2>

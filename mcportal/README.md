@@ -78,6 +78,13 @@ Bei jedem Vergeben/Entziehen bekommt der Spieler eine kurze Chat-Nachricht: „D
 Tab „Server“ → „Server-Update“. Ablauf, Schutz von Welt/Whitelist/Operatoren, Rollback und
 Speicherbedarf: [`../docs/02-update-per-knopfdruck.md`](../docs/02-update-per-knopfdruck.md)
 
+
+## Portal und Packs aktuell halten
+
+Tab „Server“ → „Portal und Packs“: vergleicht den installierten Stand und die Packs der Welt mit GitHub, zeigt
+die Neuerungen und die Befehle zum Aktualisieren. Installiert wird dabei nichts:
+[`../docs/24-portal-und-packs-pruefen.md`](../docs/24-portal-und-packs-pruefen.md)
+
 ## Spenden
 
 Tab „Spenden“ (nur Admin): Spieler wählen (nur wer online ist, oder „Alle online“), Item wählen

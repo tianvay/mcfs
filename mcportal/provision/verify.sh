@@ -141,6 +141,10 @@ print(m.latest().version)
 PY
 )"; then ok "Update-Prüfung geht (läuft ${CURRENT:-?}, neueste $LATEST)"
 else bad "Update-Prüfung fehlgeschlagen: $(tail -n 1 <<<"$LATEST")"; fi
+# M25: the state deploy/install.sh noted, which the portal compares with GitHub (tab "Server", "Portal und Packs")
+if STAND="$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d["commit"])==40; print(d["commit"][:7], "("+d["source"]+")")' /opt/mcportal/installed.json 2>/dev/null)"
+then ok "Installierter Stand bekannt: $STAND"
+else note "Installierter Stand unbekannt (/opt/mcportal/installed.json) – das Portal vergleicht nur die Packs mit GitHub"; fi
 LARAVEL="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
 if [[ -z "$LARAVEL_EXPECT" ]]; then
   # only the family laptop has Laravel/XAMPP on port 80; on a fresh server nothing answers there
