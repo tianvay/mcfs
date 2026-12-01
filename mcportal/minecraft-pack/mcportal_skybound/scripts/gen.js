@@ -21,9 +21,10 @@ export const BLOCKS = [
   "minecraft:short_grass",   // 13
   "minecraft:allium",        // 14
   "minecraft:azure_bluet",   // 15
+  "minecraft:air",           // 16
 ];
 const GRASS = 0, DIRT = 1, STONE = 2, DARK = 3, PALE = 4, MOSSY = 5, CRYSTAL = 6, CLOUD = 7,
-  OAK_LOG = 8, OAK_LEAVES = 9, CHERRY_LOG = 10, CHERRY_LEAVES = 11, WATER = 12, SHORT_GRASS = 13, ALLIUM = 14, BLUET = 15;
+  OAK_LOG = 8, OAK_LEAVES = 9, CHERRY_LOG = 10, CHERRY_LEAVES = 11, WATER = 12, SHORT_GRASS = 13, ALLIUM = 14, BLUET = 15, AIR = 16;
 
 export const REGION = 64;          // columns per region side (4 x 4 chunks)
 export const WORLD_RADIUS = 320;   // islands and clouds end here; fog hides the edge
@@ -194,6 +195,7 @@ function islandFeatures(world, isl) {
   // waterfalls: a source in the rim and a column of water outside of it, down into the clouds or onto an island
   // below. A lone source would only start to flow once a player comes near, and nobody would see it from afar.
   if (isl.r >= 17) {
+    const holes = [], water = [];
     const falls = isl.r >= 28 ? 3 : hash(isl.x, isl.z, isl.seed + 51) < 0.7 ? 1 : 2;
     for (let i = 0; i < falls; i++) {
       const ang = hash(i, isl.r, isl.seed + 52) * Math.PI * 2;
@@ -209,17 +211,25 @@ function islandFeatures(world, isl) {
           last = [x, col.top, z];
         }
         if (!last || !out) continue;
-        put(last[0], last[1], last[2], WATER);
         const cloud = cloudRun(world, out[0], out[1]);
-        let end = cloud ? cloud[0] : CLOUD_Y - 8;
+        let end = cloud ? cloud[0] : CLOUD_Y - 8, onIsland = false;
         for (const o of world.islands) {
           if (o === isl) continue;
           const col = islandColumn(o, out[0], out[1]);
-          if (col && col.top < last[1]) end = Math.max(end, col.top + 1);
+          if (col && col.top < last[1] && col.top + 1 > end) { end = col.top + 1; onIsland = true; }
         }
-        list.push([out[0], end, out[1], WATER, last[1]]);
+        // the fall drops through a hole in the clouds - on top of them the water would spread into blue puddles
+        if (!onIsland) {
+          for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+            if (Math.hypot(dx, dz) > 3.3) continue;
+            const c = cloudRun(world, out[0] + dx, out[1] + dz);
+            if (c && !world.islands.some((o) => islandColumn(o, out[0] + dx, out[1] + dz)?.bottom <= c[1])) holes.push([out[0] + dx, c[0], out[1] + dz, AIR, c[1]]);
+          }
+        }
+        water.push([last[0], last[1], last[2], WATER], [out[0], end, out[1], WATER, last[1]]);
       }
     }
+    list.push(...holes, ...water); // holes first: a neighbouring fall must not be cut by a hole
   }
   return list;
 }

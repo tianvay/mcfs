@@ -27,6 +27,7 @@ for (const [rx, rz] of regions()) {
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) {
       const i = ((x + WORLD_RADIUS) * H + (y - Y0)) * N + (z + WORLD_RADIUS);
       if (y < Y0 || y >= Y0 + H) throw new Error(`y ${y} out of range`);
+      if (BLOCKS[b] === "minecraft:air") { vox[i] = 0; continue; }
       if (!vox[i]) blocks++;
       vox[i] = b + 1;
       count[b]++;
