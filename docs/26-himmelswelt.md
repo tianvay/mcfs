@@ -1,6 +1,6 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 1.3.0 (Verhalten) + `mcportal_skybound_rp` 1.2.0 (Grafik) ·
+Stand: 2026-12-01 · Packs `mcportal_skybound` 1.4.0 (Verhalten) + `mcportal_skybound_rp` 1.2.0 (Grafik) ·
 im Spiel: `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
@@ -55,6 +55,11 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
   vier Minuten. Reisen geht, sobald die neun Regionen um die Startinsel stehen.
 - `mcportal_skybound/blocks/`: sechs eigene Blöcke – Himmelsstein, dunkler, heller und bemooster Himmelsstein,
   Himmelskristall (leuchtet, Licht 10) und Wolke (ohne Kollision, man fällt hindurch).
+- **Bäume:** Jede Insel hat eine Sorte – Eichen, Kirschen oder Herbstbäume aus Pappelstamm mit rotem, orangem und
+  gelbem Pappellaub (die Bäume des Ahornwalds; Bedrock nennt die Blöcke `poplar`). Kennt ein älterer Server sie
+  nicht, setzt das Script Eiche und Kirsche ein und nennt die fehlenden Blöcke in der Zeile `build: done`.
+- **Neuer Generator-Stand (`GEN_VERSION`):** Das Script leert jede Region, bevor es sie neu baut. Das entfernt auch,
+  was Spieler dort gebaut haben. Nach dem Einbau auf dem Familienserver bleibt `GEN_VERSION` deshalb unverändert.
 - **Wasserfälle** setzt der Generator zwei bis drei Blöcke breit als feste Wassersäulen vom Inselrand bis in die Wolken oder auf eine Insel
   darunter, durch ein Loch in der Wolkendecke (auf den Wolken liefe das Wasser zu Pfützen aus). Eine einzelne Quelle fließt erst los, wenn ein Spieler in der Nähe ist, und wäre von weitem unsichtbar.
 - `mcportal_skybound_rp/`: die Texturen (16 × 16), Blocknamen deutsch und englisch, Klänge der Blöcke.

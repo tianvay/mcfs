@@ -13,7 +13,8 @@ const COLORS = {
   "mcfs:sky_crystal": [190, 120, 255], "mcfs:cloud": [240, 236, 245], "minecraft:oak_log": [102, 81, 50],
   "minecraft:oak_leaves": [58, 130, 48], "minecraft:cherry_log": [70, 40, 50], "minecraft:cherry_leaves": [236, 160, 205],
   "minecraft:water": [70, 130, 230], "minecraft:short_grass": [120, 185, 75], "minecraft:allium": [180, 110, 230],
-  "minecraft:azure_bluet": [230, 235, 240],
+  "minecraft:azure_bluet": [230, 235, 240], "minecraft:air": [0, 0, 0], "minecraft:poplar_log": [92, 70, 52],
+  "minecraft:red_poplar_leaves": [196, 62, 44], "minecraft:orange_poplar_leaves": [228, 132, 40], "minecraft:yellow_poplar_leaves": [236, 196, 60],
 };
 const N = WORLD_RADIUS * 2, Y0 = 20, H = 200;
 const vox = new Uint8Array(N * H * N); // 0 = air, else block index + 1

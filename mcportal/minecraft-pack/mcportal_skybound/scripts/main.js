@@ -10,12 +10,12 @@
 import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player,
 } from "@minecraft/server";
-import { BLOCKS, CLOUD_Y, REGION, genRegion, makeWorld, regions, spawnPoint } from "./gen.js";
+import { BLOCKS, CLOUD_Y, FALLBACK, REGION, genRegion, makeWorld, regions, spawnPoint } from "./gen.js";
 
 const TAG = "[mcportal-skybound]";
 const DIM = "mcfs:skybound";
 const SEED = 1;                    // the islands were looked at with this seed (tools/skybound_preview.mjs)
-const GEN_VERSION = 4;             // raise when gen.js changes what an existing world would get
+const GEN_VERSION = 5;             // raise when gen.js changes what an existing world would get
 const FALL_Y = CLOUD_Y - 16;       // below the clouds the player is put back
 const READY_AFTER = 9;             // regions around the start island that must stand before anyone may travel
 
@@ -30,8 +30,29 @@ const REGIONS = regions();
 let built = 0;          // regions that stand (world property sky:built)
 let building = false;
 
+const unknown = [];     // blocks this server does not know (older Bedrock) - a similar one stands in
+
 function permutations() {
-  return BLOCKS.map((id) => id.endsWith("_leaves") ? BlockPermutation.resolve(id, { persistent_bit: true }) : BlockPermutation.resolve(id));
+  const resolve = (id) => {
+    if (id.endsWith("_leaves")) { try { return BlockPermutation.resolve(id, { persistent_bit: true }); } catch { /* without the state */ } }
+    return BlockPermutation.resolve(id);
+  };
+  return BLOCKS.map((id, i) => {
+    try { return resolve(id); } catch {
+      unknown.push(id);
+      return resolve(BLOCKS[FALLBACK[i]]);
+    }
+  });
+}
+
+/** Empties a region before it is built again, so nothing of an older generator version is left over. */
+async function wipe(dim, rx, rz) {
+  for (let y = CLOUD_Y - 24; y < 232; y += 8) {
+    try {
+      dim.fillBlocks(new BlockVolume({ x: rx * REGION, y, z: rz * REGION }, { x: rx * REGION + REGION - 1, y: y + 7, z: rz * REGION + REGION - 1 }), "minecraft:air");
+    } catch { /* chunk not there: the placing after it notices and repeats the region */ }
+    if (y % 32 === 0) await system.waitTicks(1);
+  }
 }
 
 const BATCH = 1500;                // boxes per tick; a tick stays well under 50 ms with this on the family laptop
@@ -63,6 +84,9 @@ async function build() {
   try {
     const state = JSON.parse(world.getDynamicProperty("sky:built") ?? "null");
     built = state?.v === GEN_VERSION ? state.done : 0;
+    // An older generator version built this world: empty every region first. This also removes what players
+    // built there - so GEN_VERSION only changes while the pack is in development.
+    const clean = !!state && (state.v !== GEN_VERSION || state.clean === true);
     if (built >= REGIONS.length) return;
     const dim = sky(), perms = permutations(), areas = world.tickingAreaManager;
     const t0 = Date.now();
@@ -77,6 +101,7 @@ async function build() {
       let waited = 0;
       while (!regionLoaded(dim, rx, rz) && waited < 400) { await system.waitTicks(5); waited += 5; }
       if (waited >= 100) slow++;
+      if (clean) await wipe(dim, rx, rz);
       let todo = genRegion(land, rx, rz);
       for (let round = 0; round < 5 && todo.length; round++) {
         if (round) await system.waitTicks(40);
@@ -85,10 +110,10 @@ async function build() {
       try { areas.removeTickingArea(id); } catch { /* was never created */ }
       if (todo.length) { log({ build: "retry", region: built, left: todo.length }); await system.waitTicks(100); continue; }
       built++;
-      world.setDynamicProperty("sky:built", JSON.stringify({ v: GEN_VERSION, done: built }));
+      world.setDynamicProperty("sky:built", JSON.stringify({ v: GEN_VERSION, done: built, clean: clean && built < REGIONS.length }));
       if (built === READY_AFTER || built % 15 === 0) log({ build: "progress", done: built, of: REGIONS.length, s: Math.round((Date.now() - t0) / 1000), slow });
     }
-    log({ build: "done", regions: built, s: Math.round((Date.now() - t0) / 1000), slow });
+    log({ build: "done", regions: built, s: Math.round((Date.now() - t0) / 1000), slow, clean, unknown: [...new Set(unknown)] });
   } catch (e) {
     log({ build: "error", error: errText(e), done: built });
   } finally {
@@ -217,7 +242,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   try {
     if (what === "rebuild") {
       if (building) return log({ rebuild: "busy" });
-      world.setDynamicProperty("sky:built", JSON.stringify({ v: GEN_VERSION, done: 0 }));
+      world.setDynamicProperty("sky:built", JSON.stringify({ v: GEN_VERSION, done: 0, clean: true }));
       return build();
     }
     if (what === "clear" && n.length === 6 && n.every((v) => Number.isInteger(Number(v)))) {

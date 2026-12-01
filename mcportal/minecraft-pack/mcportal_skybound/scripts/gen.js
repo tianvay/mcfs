@@ -22,9 +22,16 @@ export const BLOCKS = [
   "minecraft:allium",        // 14
   "minecraft:azure_bluet",   // 15
   "minecraft:air",           // 16
+  "minecraft:poplar_log",           // 17  autumn trees (new with the maple forest)
+  "minecraft:red_poplar_leaves",    // 18
+  "minecraft:orange_poplar_leaves", // 19
+  "minecraft:yellow_poplar_leaves", // 20
 ];
+/** What the script places instead when the server does not know a block (older Bedrock). */
+export const FALLBACK = { 17: 8, 18: 11, 19: 9, 20: 9 };
 const GRASS = 0, DIRT = 1, STONE = 2, DARK = 3, PALE = 4, MOSSY = 5, CRYSTAL = 6, CLOUD = 7,
-  OAK_LOG = 8, OAK_LEAVES = 9, CHERRY_LOG = 10, CHERRY_LEAVES = 11, WATER = 12, SHORT_GRASS = 13, ALLIUM = 14, BLUET = 15, AIR = 16;
+  OAK_LOG = 8, OAK_LEAVES = 9, CHERRY_LOG = 10, CHERRY_LEAVES = 11, WATER = 12, SHORT_GRASS = 13, ALLIUM = 14, BLUET = 15, AIR = 16,
+  POPLAR_LOG = 17, RED_LEAVES = 18, ORANGE_LEAVES = 19, YELLOW_LEAVES = 20;
 
 export const REGION = 64;          // columns per region side (4 x 4 chunks)
 export const WORLD_RADIUS = 320;   // islands and clouds end here; fog hides the edge
@@ -61,7 +68,7 @@ function rng(seed) {
 
 export function makeWorld(seed = 1) {
   const rand = rng(seed);
-  const islands = [{ x: START.x, z: START.z, y: START.y, r: 36, hill: 3, deep: 1.15, seed: seed + 11, cherry: false, start: true }];
+  const islands = [{ x: START.x, z: START.z, y: START.y, r: 36, hill: 3, deep: 1.15, seed: seed + 11, trees: "oak", start: true }];
   const sizes = [34, 31, 29, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 16];
   for (let i = 0; i < 26; i++) sizes.push(7 + Math.floor(rand() * 7));
   for (let i = 0; i < 46; i++) sizes.push(2 + Math.floor(rand() * 3));
@@ -84,7 +91,9 @@ export function makeWorld(seed = 1) {
         hill: r >= 28 ? 7 + rand() * 5 : r >= 16 ? 3 + rand() * 5 : r >= 6 ? 1 + rand() * 2 : 0,
         deep: 0.95 + rand() * 0.6,
         seed: seed + 100 + islands.length * 17,
-        cherry: rand() < 0.35,
+        // the big islands take turns, so every kind of grove can be seen from the start island
+        trees: ((t) => r >= 16 ? ["autumn", "cherry", "oak"][islands.filter((o) => o.r >= 16).length % 3]
+          : t < 0.3 ? "cherry" : t < 0.65 ? "autumn" : "oak")(rand()),
       });
       break;
     }
@@ -160,12 +169,15 @@ function islandFeatures(world, isl) {
       const col = islandColumn(isl, x, z);
       if (!col || col.t > 0.7 || (isl.start && Math.hypot(x - isl.x, z - isl.z) < 9)) continue;
       const big = isl.r >= 20 && hash(gx, gz, isl.seed + 34) < 0.25;
-      const height = (big ? 7 : 4) + Math.floor(hash(gx, gz, isl.seed + 35) * 3);
+      const autumn = isl.trees === "autumn";
+      // autumn trees are taller, and every tree has its own colour
+      const height = (big ? 7 : autumn ? 6 : 4) + Math.floor(hash(gx, gz, isl.seed + 35) * 3);
       const rad = big ? 4 : 2 + (hash(gx, gz, isl.seed + 36) < 0.4 ? 1 : 0);
-      const [log, leaf] = isl.cherry ? [CHERRY_LOG, CHERRY_LEAVES] : [OAK_LOG, OAK_LEAVES];
+      const colour = [RED_LEAVES, ORANGE_LEAVES, YELLOW_LEAVES, ORANGE_LEAVES][Math.floor(hash(gx, gz, isl.seed + 38) * 4)];
+      const [log, leaf] = autumn ? [POPLAR_LOG, colour] : isl.trees === "cherry" ? [CHERRY_LOG, CHERRY_LEAVES] : [OAK_LOG, OAK_LEAVES];
       for (let y = 1; y <= height; y++) put(x, col.top + y, z, log);
       const cy = col.top + height;
-      for (let dx = -rad; dx <= rad; dx++) for (let dy = -2; dy <= rad - 1; dy++) for (let dz = -rad; dz <= rad; dz++) {
+      for (let dx = -rad; dx <= rad; dx++) for (let dy = autumn ? -3 : -2; dy <= rad - 1; dy++) for (let dz = -rad; dz <= rad; dz++) {
         const d = Math.hypot(dx, dy * 1.4, dz);
         if (d > rad + 0.3 || (d > rad - 0.8 && hash(x + dx * 7, z + dz * 13 + dy, isl.seed + 37) < 0.45)) continue;
         if (dx === 0 && dz === 0 && dy <= 0) continue;
