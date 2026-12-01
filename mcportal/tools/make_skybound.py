@@ -156,16 +156,34 @@ def source(seed, shape, colours):
     return img
 
 
+BEAM_FRAMES = 8
+
+
 def beam(colours):
-    """A beam of light: bright core, softer and more see-through towards the sides; the block model is a slim column."""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for x in range(5, 11):
-        side = abs(x - 7.5)
+    """A beam of light like a beacon's, as a strip of frames that the game plays one after the other.
+
+    Left (10 px wide): the soft, see-through glow around the beam. Right (6 px): the bright core. Lighter bands
+    wander upwards through both, so the beam seems to stream into the sky.
+    """
+    img = Image.new("RGBA", (16, 16 * BEAM_FRAMES), (0, 0, 0, 0))
+    for frame in range(BEAM_FRAMES):
         for y in range(16):
-            c = colours[2] if side < 1 else colours[1]
-            flicker = 12 if (y + x) % 5 == 0 else 0
-            px(img, x, y, [v + flicker for v in c], 235 if side < 1 else 190 if side < 2 else 120)
+            # two bands per block, moving up two pixels per frame
+            wave = ((y + frame * 2) % 8) / 8.0
+            lift = 1.0 - abs(wave - 0.5) * 2          # 0 .. 1 .. 0
+            for x in range(10):                       # glow
+                side = abs(x - 4.5) / 4.5
+                c = [colours[1][i] + (colours[2][i] - colours[1][i]) * lift * 0.5 for i in range(3)]
+                px_at(img, x, frame * 16 + y, c, int((70 + 50 * lift) * (1 - side * 0.75)))
+            for x in range(10, 16):                   # core
+                side = abs(x - 12.5) / 2.5
+                c = [colours[1][i] + (255 - colours[1][i]) * (0.55 + 0.45 * lift) * (1 - side * 0.5) for i in range(3)]
+                px_at(img, x, frame * 16 + y, c, 255)
     return img
+
+
+def px_at(img, x, y, c, a=255):
+    img.putpixel((x, y), (clamp(c[0]), clamp(c[1]), clamp(c[2]), clamp(a)))
 
 
 def item(shape, colours, rainbow=False):
@@ -274,7 +292,7 @@ def main():
         tex = f"mcfs_beam_{realm}"
         img = beam(colours)
         img.save(RP / f"textures/blocks/{tex}.png")
-        pictures.append(img)
+        pictures.append(img.crop((0, 0, 16, 16)))
         atlas[tex] = {"textures": f"textures/blocks/{tex}"}
         de.append(f"tile.mcfs:beam_{realm}.name=Lichtstrahl")
         en.append(f"tile.mcfs:beam_{realm}.name=Beam of Light")
@@ -287,13 +305,18 @@ def main():
                 "minecraft:light_emission": 15, "minecraft:light_dampening": 0,
                 "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False,
                 "minecraft:map_color": "#%02x%02x%02x" % colours[1]}}})
-    side = {"uv": [5, 0], "uv_size": [6, 16]}
+    # two columns inside each other, like a beacon's beam: the bright core (6 px) in a see-through glow (10 px)
+    glow, core = {"uv": [0, 0], "uv_size": [10, 16]}, {"uv": [10, 0], "uv_size": [6, 16]}
+    none = {"uv": [0, 0], "uv_size": [0, 0]}  # no caps: stacked blocks must not show a seam
     write_json(RP / "models/blocks/mcfs_beam.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": "geometry.mcfs_beam", "texture_width": 16, "texture_height": 16,
                         "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
-        "bones": [{"name": "beam", "pivot": [0, 0, 0], "cubes": [{"origin": [-3, 0, -3], "size": [6, 16, 6], "uv": {
-            "north": side, "south": side, "east": side, "west": side,
-            "up": {"uv": [5, 5], "uv_size": [6, 6]}, "down": {"uv": [5, 5], "uv_size": [6, 6]}}}]}]}]})
+        "bones": [{"name": "beam", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [-3, 0, -3], "size": [6, 16, 6], "uv": {"north": core, "south": core, "east": core, "west": core, "up": none, "down": none}},
+            {"origin": [-5, 0, -5], "size": [10, 16, 10], "uv": {"north": glow, "south": glow, "east": glow, "west": glow, "up": none, "down": none}}]}]}]})
+    write_json(RP / "textures/flipbook_textures.json", [
+        {"flipbook_texture": f"textures/blocks/mcfs_beam_{realm}", "atlas_tile": f"mcfs_beam_{realm}", "ticks_per_frame": 2}
+        for realm, _ in beams])
 
     # the six keepsakes and the sky heart
     things = [(item_id, de_name, en_name, shape, colours, False) for _, shape, colours, _, item_id, de_name, en_name in REALMS]

@@ -1,0 +1,37 @@
+[
+  {
+    "flipbook_texture": "textures/blocks/mcfs_beam_kristall",
+    "atlas_tile": "mcfs_beam_kristall",
+    "ticks_per_frame": 2
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_beam_sturm",
+    "atlas_tile": "mcfs_beam_sturm",
+    "ticks_per_frame": 2
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_beam_wolken",
+    "atlas_tile": "mcfs_beam_wolken",
+    "ticks_per_frame": 2
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_beam_kirsch",
+    "atlas_tile": "mcfs_beam_kirsch",
+    "ticks_per_frame": 2
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_beam_herbst",
+    "atlas_tile": "mcfs_beam_herbst",
+    "ticks_per_frame": 2
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_beam_ruinen",
+    "atlas_tile": "mcfs_beam_ruinen",
+    "ticks_per_frame": 2
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_beam_herz",
+    "atlas_tile": "mcfs_beam_herz",
+    "ticks_per_frame": 2
+  }
+]

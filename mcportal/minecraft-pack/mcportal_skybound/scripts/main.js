@@ -235,6 +235,30 @@ function showPillars() {
   return true;
 }
 
+/**
+ * Puts back key blocks that are missing: the keepsake blocks at the landmarks, the sockets and the altar.
+ * In survival they cannot be broken, but creative mode, explosions of other packs or commands can remove them.
+ * Looks only at places that are loaded, so it costs next to nothing.
+ */
+function heal() {
+  if (building || built < REGIONS.length) return;
+  const dim = sky(), w = getLand(), mask = lit();
+  let healed = 0;
+  const want = (at, id) => {
+    const block = dim.getBlock(at);
+    if (block && block.typeId !== id) { dim.setBlockType(at, id); healed++; return true; }
+    return false;
+  };
+  for (let realm = 1; realm <= 6; realm++) {
+    const id = REALMS[realm].id, on = mask & (1 << realm);
+    want(w.sources[realm], `mcfs:source_${id}`);
+    if (want(w.pillars[realm], on ? `mcfs:lit_${id}` : `mcfs:socket_${id}`) && on) beam(dim, w.pillars[realm], id);
+  }
+  if (want(w.altar, mask === ALL_LIT ? "mcfs:source_herz" : "mcfs:socket_herz") && mask === ALL_LIT) beam(dim, w.altar, "herz");
+  if (healed) log({ healed });
+}
+system.runInterval(() => { try { heal(); } catch (e) { log({ error: errText(e), where: "heal" }); } }, 200);
+
 async function restorePillars() {
   if (!lit()) return;
   try {

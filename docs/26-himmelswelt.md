@@ -1,6 +1,6 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 2.1.0 (Verhalten) + `mcportal_skybound_rp` 2.1.0 (Grafik) ·
+Stand: 2026-12-01 · Packs `mcportal_skybound` 2.2.0 (Verhalten) + `mcportal_skybound_rp` 2.2.0 (Grafik) ·
 im Spiel: `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
@@ -97,8 +97,9 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
 - `mcportal_skybound/blocks/`: 36 eigene Blöcke – Himmelsstein in vier Sorten, Himmelskristall (Licht 10), Wolke
   (ohne Kollision), feste Wolke, Sturmschiefer, Runenstein-Block (Licht 6), sechs Fundstück-Blöcke, je sechs
   schlafende und leuchtende Säulensockel, der Altar schlafend und erwacht, sieben Lichtstrahlen.
-- **Lichtstrahlen sind Blöcke**, keine Leuchtfeuer: eine schmale, leuchtende Säule ohne Kollision
-  (`mcportal_skybound_rp/models/blocks/mcfs_beam.geo.json`), übereinander gestapelt. Blöcke sieht man so weit wie
+- **Lichtstrahlen sind Blöcke**, keine Leuchtfeuer, sehen aber so aus: ein heller Kern (6 Pixel) in einem
+  durchscheinenden Schein (10 Pixel), ohne Kollision (`mcportal_skybound_rp/models/blocks/mcfs_beam.geo.json`),
+  übereinander gestapelt. Helle Bänder wandern nach oben (`textures/flipbook_textures.json`, acht Bilder). Blöcke sieht man so weit wie
   die Inseln; ein echtes Leuchtfeuer bräuchte einen Sockel aus Erzblöcken, und sein Strahl wird wie ein Wesen
   nur aus der Nähe gezeichnet.
 - `mcportal_skybound/items/`: die sechs Fundstücke und das Himmelsherz.
@@ -146,6 +147,10 @@ hält deshalb die letzten vier Bereiche geladen. Ohne das dauerte der Aufbau sec
 
 **Neuer Generator-Stand (`GEN_VERSION`).** Das Script leert jede Region, bevor es sie neu baut. Das entfernt auch,
 was Spieler dort gebaut haben. Nach dem Einbau auf dem Familienserver bleibt `GEN_VERSION` deshalb unverändert.
+
+**Schlüsselblöcke heilen von selbst.** Fundstück-Blöcke, Sockel und Altar lassen sich im Überlebensmodus nicht
+abbauen, im Kreativmodus schon. Alle zehn Sekunden setzt `heal()` in `main.js` fehlende wieder ein, soweit ihr
+Ort geladen ist, und meldet `healed` im Log.
 
 **Ladebereiche mit vorhandenem Namen.** `createTickingArea` wirft sofort einen Fehler, wenn es den Namen schon
 gibt, statt ein abgelehntes Versprechen zu liefern. Alle Aufrufe gehen deshalb über `loadArea` in `main.js`.
