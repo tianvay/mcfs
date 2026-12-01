@@ -93,7 +93,8 @@ Systempaket, kein Grafik-Pack.
 
 **Himmelswelt (M27, [Himmelswelt](26-himmelswelt.md)):** die Packs `mcportal_skybound` und `mcportal_skybound_rp`
 kommen über `packs.list` mit. Der erste Start baut die eigene Dimension im Hintergrund auf (auf 2 Kernen etwa zwölf
-Minuten, betretbar nach zehn Sekunden), danach geht `/skybound`. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
+Minuten, betretbar nach zehn Sekunden). Hinein führt ein Himmelstor, das die Spieler in der Oberwelt bauen;
+Operatoren können `/skybound` nutzen. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
 Experimente-Schalter.
 
 **Tagesaufgaben (M24, [Tagesaufgaben](23-tagesaufgaben.md)):** das Pack `mcportal_daily` kommt über `packs.list`

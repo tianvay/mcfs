@@ -11,7 +11,7 @@ import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus,
   ItemStack, Player,
 } from "@minecraft/server";
-import { BEAM_TOP, BLOCKS, CLOUD_Y, FALLBACK, REALMS, REGION, genRegionJob, makeWorld, realmAt, regions, spawnPoint } from "./gen.js";
+import { BEAM_TOP, BLOCKS, CLOUD_Y, FALLBACK, REALMS, REGION, genRegionJob, islandColumn, makeWorld, realmAt, regions, spawnPoint } from "./gen.js";
 
 const TAG = "[mcportal-skybound]";
 const DIM = "mcfs:skybound";
@@ -170,7 +170,8 @@ async function travelIn(player) {
   loadArea("skybound_start", { dimension: sky(), from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
   for (let waited = 0; waited < 60 && !sky().getBlock({ x: 0, y: 0, z: 0 }); waited += 4) await system.waitTicks(4);
   player.teleport(spawnPoint(getLand()), { dimension: sky() });
-  player.sendMessage("§bWillkommen in der Himmelswelt. §7Sechs Säulen zeigen zu sechs Reichen. Hole aus jedem Reich sein Fundstück und setze es in seine Säule. §f/skybound info §7zeigt den Stand.");
+  player.playSound("portal.travel", { volume: 0.4 });
+  player.sendMessage("§bWillkommen in der Himmelswelt. §7Sechs Säulen zeigen zu sechs Reichen. Hole aus jedem Reich sein Fundstück und setze es in seine Säule. §f/skybound info §7zeigt den Stand. §7Das Tor im Osten der Insel führt zurück.");
   if (built < REGIONS.length) player.sendMessage(`§7In der Ferne wird noch gebaut (${Math.floor(built * 100 / REGIONS.length)} %).`);
   log({ travel: "in", player: player.name });
 }
@@ -184,7 +185,8 @@ function travelHome(player) {
     const s = world.getDefaultSpawnLocation();
     player.teleport({ x: s.x + 0.5, y: s.y > 300 ? 100 : s.y, z: s.z + 0.5 }, { dimension: world.getDimension("overworld") });
   }
-  player.sendMessage("§aZurück in der Oberwelt.");
+  player.playSound("portal.travel", { volume: 0.4 });
+  player.sendMessage("§aZurück, wo du aufgebrochen bist.");
   log({ travel: "home", player: player.name, saved: !!back });
 }
 
@@ -255,6 +257,7 @@ function heal() {
     if (want(w.pillars[realm], on ? `mcfs:lit_${id}` : `mcfs:socket_${id}`) && on) beam(dim, w.pillars[realm], id);
   }
   if (want(w.altar, mask === ALL_LIT ? "mcfs:source_herz" : "mcfs:socket_herz") && mask === ALL_LIT) beam(dim, w.altar, "herz");
+  if (dim.getBlock(w.altar) && buildHomeGate(dim)) healed++;
   if (healed) log({ healed });
 }
 system.runInterval(() => { try { heal(); } catch (e) { log({ error: errText(e), where: "heal" }); } }, 200);
@@ -350,8 +353,22 @@ function info(player) {
   player.sendMessage(lines.join("\n"));
 }
 
+/** Operators may use /skybound to travel without a gate. Where the game does not tell, everybody may. */
+function isOperator(player) {
+  try {
+    const level = player.playerPermissionLevel;
+    if (typeof level === "number") return level >= 2;
+    if (typeof level === "string") return level !== "Visitor" && level !== "Member";
+    if (typeof player.isOp === "function") return player.isOp();
+  } catch { /* not in this API version */ }
+  return true;
+}
+
 async function handle(player, what) {
-  if (what === "" || what === "hin") return travelIn(player);
+  if (what === "" || what === "hin") {
+    if (isOperator(player)) return travelIn(player);
+    return player.sendMessage("§7In die Himmelswelt führt ein §bHimmelstor§7: ein Rahmen aus §fHimmelstor-Stein§7 um eine Öffnung, 2 breit und 3 hoch, entzündet mit einem §fHimmelsfunken§7. Die Rezepte stehen im Portal unter „Funktionen“.");
+  }
   if (what === "heim" || what === "home") return travelHome(player);
   if (what === "info") return info(player);
   player.sendMessage("§7/skybound §f(hin) §7| §fheim §7| §finfo");
@@ -373,6 +390,135 @@ system.beforeEvents.startup.subscribe((ev) => {
     return { status: CustomCommandStatus.Success };
   });
 });
+
+// ---- the sky gate -----------------------------------------------------------------------------------------------------
+// A frame of mcfs:portal_frame around an opening 2 wide and 3 high, anywhere, lit with a sky spark. The opening is
+// then filled with six mcfs:portal_sheet blocks that together show a picture of the sky realm. Standing in it for
+// two seconds travels: from anywhere into the sky, from the sky back to where the player set out.
+// The gates of the world are remembered (world property sky:gates) so broken ones can be put out.
+
+const FRAME = "mcfs:portal_frame", SHEET = "mcfs:portal_sheet", SPARK = "mcfs:himmelsfunke";
+const gates = () => { try { return JSON.parse(world.getDynamicProperty("sky:gates") ?? "[]"); } catch { return []; } };
+const saveGates = (list) => world.setDynamicProperty("sky:gates", JSON.stringify(list.slice(-60)));
+const along = (axis) => (axis === "x" ? { x: 1, z: 0 } : { x: 0, z: 1 });
+
+/** The ten blocks around the opening that must be frame stone (corners do not matter). */
+function frameBlocks(g) {
+  const d = along(g.axis), out = [];
+  for (let w = 0; w < 2; w++) out.push({ x: g.x + d.x * w, y: g.y - 1, z: g.z + d.z * w }, { x: g.x + d.x * w, y: g.y + 3, z: g.z + d.z * w });
+  for (let h = 0; h < 3; h++) out.push({ x: g.x - d.x, y: g.y + h, z: g.z - d.z }, { x: g.x + d.x * 2, y: g.y + h, z: g.z + d.z * 2 });
+  return out;
+}
+function opening(g) {
+  const d = along(g.axis), out = [];
+  for (let h = 0; h < 3; h++) for (let w = 0; w < 2; w++) out.push({ x: g.x + d.x * w, y: g.y + h, z: g.z + d.z * w, tile: (2 - h) * 2 + w });
+  return out;
+}
+
+/** Finds the gate whose opening contains the air block `at`, for one direction; null if the frame is not complete. */
+function findGate(dim, at, axis) {
+  const d = along(axis);
+  const isAir = (x, y, z) => dim.getBlock({ x, y, z })?.isAir === true;
+  let { x, y, z } = at;
+  for (let i = 0; i < 3 && isAir(x, y - 1, z); i++) y--;
+  for (let i = 0; i < 2 && isAir(x - d.x, y, z - d.z); i++) { x -= d.x; z -= d.z; }
+  const g = { d: dim.id, x, y, z, axis };
+  if (!opening(g).every((o) => isAir(o.x, o.y, o.z))) return null;
+  if (!frameBlocks(g).every((f) => dim.getBlock(f)?.typeId === FRAME)) return null;
+  return g;
+}
+
+function lightGate(dim, g) {
+  for (const o of opening(g)) dim.setBlockPermutation(o, BlockPermutation.resolve(SHEET, { "mcfs:tile": o.tile, "mcfs:axis": g.axis }));
+  const list = gates().filter((o) => !(o.d === g.d && o.x === g.x && o.y === g.y && o.z === g.z));
+  list.push(g);
+  saveGates(list);
+}
+
+function ignite(player, block) {
+  const dim = block.dimension, l = block.location;
+  let gate = null;
+  for (const [dx, dy, dz] of [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
+    const at = { x: l.x + dx, y: l.y + dy, z: l.z + dz };
+    if (dim.getBlock(at)?.isAir !== true) continue;
+    gate = findGate(dim, at, "x") ?? findGate(dim, at, "z");
+    if (gate) break;
+  }
+  if (!gate) return player.sendMessage("§7Der Funke findet kein Tor. Der Rahmen aus §fHimmelstor-Stein§7 muss eine freie Öffnung umschließen, §f2 breit und 3 hoch§7 – wie ein Netherportal. Die Ecken dürfen fehlen.");
+  const slot = slotOf(player, SPARK), inv = player.getComponent("inventory").container;
+  const stack = slot >= 0 ? inv.getItem(slot) : undefined;
+  if (!stack) return;
+  if (stack.amount > 1) { stack.amount -= 1; inv.setItem(slot, stack); } else inv.setItem(slot, undefined);
+  lightGate(dim, gate);
+  const mid = { x: gate.x + along(gate.axis).x + 0.0, y: gate.y + 1.5, z: gate.z + along(gate.axis).z + 0.0 };
+  dim.playSound("beacon.activate", mid, { volume: 1 });
+  for (let i = 0; i < 12; i++) { try { dim.spawnParticle("minecraft:endrod", { x: mid.x + Math.random() - 0.5, y: gate.y + Math.random() * 3, z: mid.z + Math.random() - 0.5 }); } catch { /* particle not known */ } }
+  player.sendMessage("§bDas Himmelstor ist offen. §7Bleib einen Moment darin stehen.");
+  log({ gate: "lit", player: player.name, dim: dim.id, at: [gate.x, gate.y, gate.z] });
+}
+
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.block?.typeId !== FRAME || ev.itemStack?.typeId !== SPARK) return;
+  ev.cancel = true;
+  const player = ev.player, block = ev.block;
+  system.run(() => { try { if (!touched(player)) ignite(player, block); } catch (e) { log({ error: errText(e), where: "ignite" }); } });
+});
+
+/** The gate home on the start island, east of the altar. Built by the script, so no rebuild of the world is needed. */
+function homeGate() {
+  const w = getLand(), x = 12, y = (islandColumn(w.islands[0], 12, 0)?.top ?? w.islands[0].y) + 1;
+  return { d: DIM, x, y, z: -1, axis: "z", home: true };
+}
+function buildHomeGate(dim) {
+  const g = homeGate();
+  if (dim.getBlock({ x: g.x, y: g.y, z: g.z })?.typeId === SHEET && frameBlocks(g).every((f) => dim.getBlock(f)?.typeId === FRAME)) return false;
+  dim.fillBlocks(new BlockVolume({ x: g.x, y: g.y - 1, z: g.z - 1 }, { x: g.x, y: g.y + 3, z: g.z + 2 }), FRAME);
+  dim.fillBlocks(new BlockVolume({ x: g.x - 1, y: g.y, z: g.z }, { x: g.x + 1, y: g.y + 4, z: g.z + 1 }), "minecraft:air"); // room to walk through
+  dim.fillBlocks(new BlockVolume({ x: g.x, y: g.y + 3, z: g.z }, { x: g.x, y: g.y + 3, z: g.z + 1 }), FRAME);
+  for (const z of [g.z - 1, g.z + 2]) dim.setBlockType({ x: g.x, y: g.y + 4, z }, "mcfs:sky_crystal");
+  lightGate(dim, g);
+  return true;
+}
+
+// broken gates go out; lit ones glitter while somebody is near
+system.runInterval(() => {
+  try {
+    const list = gates();
+    const keep = list.filter((g) => {
+      const dim = world.getDimension(g.d);
+      if (!dim.getBlock({ x: g.x, y: g.y, z: g.z })) return true; // not loaded: nothing to say
+      if (frameBlocks(g).every((f) => dim.getBlock(f)?.typeId === FRAME)) {
+        if (Math.random() < 0.6) { try { const d = along(g.axis); dim.spawnParticle("minecraft:endrod", { x: g.x + 0.5 + d.x * Math.random(), y: g.y + Math.random() * 3, z: g.z + 0.5 + d.z * Math.random() }); } catch { /* fine */ } }
+        return true;
+      }
+      for (const o of opening(g)) if (dim.getBlock(o)?.typeId === SHEET) dim.setBlockType(o, "minecraft:air");
+      log({ gate: "out", dim: g.d, at: [g.x, g.y, g.z] });
+      return false;
+    });
+    if (keep.length !== list.length) saveGates(keep);
+  } catch (e) { log({ error: errText(e), where: "gates" }); }
+}, 40);
+
+// standing in a gate: two seconds, then the journey. After arriving the gate rests until the player has left it.
+const inGate = new Map(); // player id -> { ticks, rest }
+system.runInterval(() => {
+  for (const p of world.getPlayers()) {
+    try {
+      const l = p.location, at = { x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) };
+      const inside = p.dimension.getBlock(at)?.typeId === SHEET || p.dimension.getBlock({ x: at.x, y: at.y + 1, z: at.z })?.typeId === SHEET;
+      const st = inGate.get(p.id) ?? { ticks: 0, rest: false };
+      inGate.set(p.id, st);
+      if (!inside) { st.ticks = 0; st.rest = false; continue; }
+      if (st.rest) continue;
+      if (st.ticks === 0) p.playSound("portal.trigger", { volume: 0.5 });
+      st.ticks += 5;
+      if (st.ticks < 40) continue;
+      st.ticks = 0; st.rest = true;
+      if (p.dimension.id === DIM) travelHome(p);
+      else travelIn(p).catch((e) => log({ error: errText(e), where: "gate" }));
+    } catch (e) { log({ error: errText(e), where: "in gate" }); }
+  }
+}, 5);
 
 // ---- realms: haze, name on the screen, thunder; and where a player last stood safely -----------------------------------
 // The haze of the graphics pack (fogs/mcfs_sky_<realm>_fog_setting.json) lies on the player's fog stack while they
@@ -446,6 +592,8 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       r.pillars = getLand().pillars.slice(1).map((p) => dim.getBlock(p)?.typeId?.slice(5));
       r.altar = dim.getBlock(getLand().altar)?.typeId;
       r.lit = lit();
+      r.homeGate = (() => { const g = homeGate(); return [dim.getBlock({ x: g.x, y: g.y, z: g.z })?.typeId, frameBlocks(g).filter((f) => dim.getBlock(f)?.typeId === FRAME).length, gates().length]; })();
+      try { r.spark = new ItemStack(SPARK, 1).typeId; } catch (e) { r.spark = errText(e); }
       r.items = REALMS.slice(1).map((x) => { try { return new ItemStack(x.item, 1).typeId === x.item; } catch { return false; } });
       try { r.heart = new ItemStack(HEART, 1).typeId; } catch (e) { r.heart = errText(e); }
       try { areas.removeTickingArea("skybound_test"); } catch { /* fine */ }

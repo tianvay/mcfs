@@ -1,7 +1,7 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 2.2.0 (Verhalten) + `mcportal_skybound_rp` 2.2.0 (Grafik) ·
-im Spiel: `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
+Stand: 2026-12-01 · Packs `mcportal_skybound` 2.3.0 (Verhalten) + `mcportal_skybound_rp` 2.3.0 (Grafik) ·
+im Spiel: Himmelstor, `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
 > die Texturen der eigenen Blöcke und Gegenstände, die Namen und der Dunst der Reiche. Andere Packs braucht es
@@ -16,8 +16,8 @@ Tortenstücke. Jedes Reich hat eigene Inselformen, eigenes Gestein, eigene Pflan
 Wahrzeichen mit einem Lichtstrahl, an dem man ein Fundstück bekommt. Die Fundstücke setzt man in die sechs Säulen
 der Startinsel ein. Leuchten alle sechs, erwacht der Altar in der Mitte und gibt das **Himmelsherz**.
 
-Geplant sind dazu ein Portal, ein Himmelswal aus Blöcken, den man mit dem Himmelsherz befreit, und das Reiten auf
-ihm. Diese Seite beschreibt, was schon steht.
+Hinein führt ein **Himmelstor**, das man in der Oberwelt baut. Geplant sind dazu ein Himmelswal aus Blöcken, den
+man mit dem Himmelsherz befreit, und das Reiten auf ihm. Diese Seite beschreibt, was schon steht.
 
 ## Die Reiche
 
@@ -35,12 +35,27 @@ ihm. Diese Seite beschreibt, was schon steht.
 der Startinsel stehen im Kreis und zeigen in die sechs Richtungen. Jede trägt einen Sockel mit dem Zeichen ihres
 Fundstücks, erst grau, nach dem Einsetzen leuchtend und mit eigenem Strahl.
 
+## Das Himmelstor
+
+| Schritt | Wie |
+|---|---|
+| **Himmelstor-Stein** | Werkbank: acht Steinziegel um eine Amethystscherbe ergeben vier Steine. Für ein Tor braucht man zehn (ohne Ecken), also drei Durchgänge. |
+| **Rahmen** | Wie beim Netherportal, aber fest in der Größe: eine freie Öffnung **2 breit und 3 hoch**, darum zehn Himmelstor-Steine. Die Ecken dürfen fehlen. Steht überall, auch im Nether oder in der Himmelswelt selbst. |
+| **Himmelsfunke** | Werkbank, formlos: Amethystscherbe, Feder, Glowstonestaub. |
+| **Entzünden** | Mit dem Funken in der Hand einen Stein des Rahmens anklicken. Der Funke wird verbraucht. In der Öffnung erscheint ein Bild der Himmelswelt: der Wal unter Sternen, Inseln mit Wasserfällen, die Sonne über dem Wolkenmeer. |
+| **Durchgehen** | Zwei Sekunden im Tor stehen. Man landet auf der Startinsel. |
+| **Zurück** | Das feste Tor im Osten der Startinsel (oder jedes selbst gebaute in der Himmelswelt) bringt einen dorthin, wo man aufgebrochen ist. Nach der Ankunft ruht das Tor, bis man es verlassen hat. |
+| **Löschen** | Fehlt ein Stein des Rahmens, erlischt das Tor nach höchstens zwei Sekunden. |
+
+Ein echter Durchblick in die andere Welt geht in Bedrock nicht, deshalb ist es ein gemaltes Bild aus sechs
+Kacheln. Die beiden Rezepte zeigt das Portal im Tab „Funktionen“.
+
 ## Was es kann
 
 | Was | Wie |
 |---|---|
-| **Hinreisen** | `/skybound` (für alle). Der Spieler landet mitten auf der Startinsel. Sein Platz in der Oberwelt wird gemerkt. |
-| **Zurück** | `/skybound heim` bringt ihn an den gemerkten Platz, sonst zum Weltspawn. |
+| **Hinreisen** | Durch ein Himmelstor. Der Platz, an dem man aufbricht, wird gemerkt. Operatoren können zusätzlich `/skybound` nutzen. |
+| **Zurück** | Durch das Tor im Osten der Startinsel. `/skybound heim` geht für alle und bringt einen ebenfalls an den gemerkten Platz, sonst zum Weltspawn. |
 | **Wege** | Rund 500 Brücken und einige Trittstein-Pfade verbinden die Inseln, im Stil des jeweiligen Reichs. Von der Startinsel führt ein Weg in jedes der sechs Reiche. |
 | **Reich betreten** | Der Name des Reichs erscheint groß auf dem Bildschirm, darunter „Folge dem Lichtstrahl“ mit dem Fundstück, solange es noch gebraucht wird. Der Dunst wechselt. |
 | **Fundstück holen** | Am Wahrzeichen leuchtet ein Block (Licht 13, unzerstörbar). Rechtsklick darauf gibt das Fundstück. Jeder Spieler kann es holen, es ist nie „weg“. Wer es verloren hat, bekommt es dort wieder. |
@@ -90,11 +105,18 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
     den neun Regionen um die Startinsel, das sind zehn Sekunden.
   - **Reiche:** einmal pro Sekunde prüft es für jeden Spieler das Reich, wechselt den Dunst, zeigt den Namen und
     lässt es in den Sturmklippen donnern. Dabei merkt es sich den letzten festen Boden für den Absturzschutz.
+  - **Himmelstor:** `playerInteractWithBlock` mit einem Himmelsfunken auf `mcfs:portal_frame` sucht an den
+    Nachbarn des Steins eine Öffnung von 2 × 3 Luftblöcken mit vollständigem Rahmen, in beiden Richtungen, und
+    füllt sie mit sechs `mcfs:portal_sheet` (Zustände `mcfs:tile` 0–5 und `mcfs:axis` x/z). Die Tore stehen in
+    der Welt (`sky:gates`, höchstens 60). Alle zwei Sekunden prüft das Script die geladenen Tore und löscht
+    die, deren Rahmen fehlt. Alle fünf Ticks schaut es, wer in einem Tor steht. Das Tor der Startinsel baut das
+    Script selbst (`buildHomeGate`), es gehört zu den Blöcken, die `heal()` wiederherstellt.
   - **Fundstücke, Säulen, Altar:** `playerInteractWithBlock` auf `mcfs:source_*` (Fundstück nehmen),
     `mcfs:socket_*` (einsetzen) und `mcfs:source_herz` (Himmelsherz nehmen). Welche Säulen leuchten, steht in der
     Welt (`sky:lit`, Bits 1–6). Nach einem Neubau der Welt setzt das Script leuchtende Säulen und ihre Strahlen
     wieder ein.
-- `mcportal_skybound/blocks/`: 36 eigene Blöcke – Himmelsstein in vier Sorten, Himmelskristall (Licht 10), Wolke
+- `mcportal_skybound/blocks/`: 38 eigene Blöcke – Himmelstor-Stein (herstellbar, Licht 3) und Himmelstor (das
+  Bild, sechs Kacheln, Licht 12, ohne Kollision), dazu Himmelsstein in vier Sorten, Himmelskristall (Licht 10), Wolke
   (ohne Kollision), feste Wolke, Sturmschiefer, Runenstein-Block (Licht 6), sechs Fundstück-Blöcke, je sechs
   schlafende und leuchtende Säulensockel, der Altar schlafend und erwacht, sieben Lichtstrahlen.
 - **Lichtstrahlen sind Blöcke**, keine Leuchtfeuer, sehen aber so aus: ein heller Kern (6 Pixel) in einem
@@ -102,7 +124,8 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
   übereinander gestapelt. Helle Bänder wandern nach oben (`textures/flipbook_textures.json`, acht Bilder). Blöcke sieht man so weit wie
   die Inseln; ein echtes Leuchtfeuer bräuchte einen Sockel aus Erzblöcken, und sein Strahl wird wie ein Wesen
   nur aus der Nähe gezeichnet.
-- `mcportal_skybound/items/`: die sechs Fundstücke und das Himmelsherz.
+- `mcportal_skybound/items/`: die sechs Fundstücke, das Himmelsherz und der Himmelsfunke.
+  `recipes/`: Himmelstor-Stein und Himmelsfunke.
 - `mcportal_skybound_rp/`: Texturen (16 × 16), Namen deutsch und englisch, Klänge der Blöcke, sieben Dunst-Dateien
   (`fogs/mcfs_sky_<reich>_fog_setting.json`).
 - `mcportal/tools/make_skybound.py` zeichnet alle Texturen und schreibt Block-, Gegenstands-, Rezept- und
@@ -112,7 +135,7 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
   `node mcportal/tools/skybound_preview.mjs <Ordner>`.
 
 Im Log meldet sich das Pack mit `[mcportal-skybound]`: Startzeile, berechnete Welt (`world`), Baufortschritt
-(`build`), Reisen (`travel`), Fundstücke (`found`), aufgefangene Spieler (`caught`). Das Portal wertet davon noch
+(`build`), Reisen (`travel`), Tore (`gate`: lit, out), Fundstücke (`found`), aufgefangene Spieler (`caught`). Das Portal wertet davon noch
 nichts aus.
 
 Für den Admin an der Konsole:
@@ -151,6 +174,9 @@ was Spieler dort gebaut haben. Nach dem Einbau auf dem Familienserver bleibt `GE
 **Schlüsselblöcke heilen von selbst.** Fundstück-Blöcke, Sockel und Altar lassen sich im Überlebensmodus nicht
 abbauen, im Kreativmodus schon. Alle zehn Sekunden setzt `heal()` in `main.js` fehlende wieder ein, soweit ihr
 Ort geladen ist, und meldet `healed` im Log.
+
+**`/skybound` nur für Operatoren.** Das Script fragt `player.playerPermissionLevel`. Kennt eine API-Fassung die
+Eigenschaft nicht, dürfen alle den Befehl nutzen. **Mit einem Spieler ohne Operator-Rechte noch nicht geprüft.**
 
 **Ladebereiche mit vorhandenem Namen.** `createTickingArea` wirft sofort einen Fehler, wenn es den Namen schon
 gibt, statt ein abgelehntes Versprechen zu liefern. Alle Aufrufe gehen deshalb über `loadArea` in `main.js`.
@@ -197,12 +223,14 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
   Minuten ohne Hänger, alle sieben Gegenstände bekannt, Biom `mcfs:skybound`. `wake all`: alle sechs Sockel
   leuchten, der Altar ist erwacht, in Höhe 200 steht ein Strahl-Block.
 - Im Spiel (frühere Fassungen): Hinreise, Absturzschutz, Tod, wandernde Sonne, Texturen, Herbstbäume, Dunst,
-  Name und Dunstwechsel beim Betreten der Reiche, Rechtsklick auf alle sechs Fundstück-Blöcke.
+  Name und Dunstwechsel beim Betreten der Reiche, Rechtsklick auf alle sechs Fundstück-Blöcke, Einsetzen in die
+  Säulen, Lichtstrahlen, Selbstheilung.
+- VM-Server mit 2.3.0: Das Tor der Startinsel entsteht von selbst (Bild in der Öffnung, zehn Rahmensteine,
+  als Tor gemerkt), der Himmelsfunke ist dem Server bekannt, keine Fehler beim Laden der Blöcke.
 - Portal-Tests: `python -m unittest discover -s tests` (147 Tests), darunter die zehnte Funktion im Tab „Funktionen“.
 
 ## Offen
 
-Im Spiel noch nicht gesehen: die größeren Wahrzeichen, die Lichtstrahlen, das Einsetzen in die Säulen und der
-erwachte Altar.
-Danach: Portal mit Rahmen aus eigenen Blöcken, Wesen der Inseln, der Wal aus Blöcken mit Parasit, Befreien mit dem
+Im Spiel noch nicht gesehen: das Himmelstor (Bauen, Entzünden, Bild, Hin- und Rückweg) und der erwachte Altar.
+Danach: Wesen der Inseln, der Wal aus Blöcken mit Parasit, Befreien mit dem
 Himmelsherz, Reiten, Vibrant Visuals als Zugabe.

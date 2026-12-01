@@ -111,6 +111,27 @@
     },
     "mcfs_beam_herz": {
       "textures": "textures/blocks/mcfs_beam_herz"
+    },
+    "mcfs_portal_frame": {
+      "textures": "textures/blocks/mcfs_portal_frame"
+    },
+    "mcfs_portal_0": {
+      "textures": "textures/blocks/mcfs_portal_0"
+    },
+    "mcfs_portal_1": {
+      "textures": "textures/blocks/mcfs_portal_1"
+    },
+    "mcfs_portal_2": {
+      "textures": "textures/blocks/mcfs_portal_2"
+    },
+    "mcfs_portal_3": {
+      "textures": "textures/blocks/mcfs_portal_3"
+    },
+    "mcfs_portal_4": {
+      "textures": "textures/blocks/mcfs_portal_4"
+    },
+    "mcfs_portal_5": {
+      "textures": "textures/blocks/mcfs_portal_5"
     }
   }
 }

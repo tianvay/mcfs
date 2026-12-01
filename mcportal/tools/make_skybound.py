@@ -186,6 +186,98 @@ def px_at(img, x, y, c, a=255):
     img.putpixel((x, y), (clamp(c[0]), clamp(c[1]), clamp(c[2]), clamp(a)))
 
 
+def portal_picture():
+    """What the sky gate shows: the sky realm at dusk - stars, the whale, islands with waterfalls, the cloud sea.
+
+    64 x 96 pixels for an opening of 2 x 3 blocks, cut into six tiles of 32 x 32.
+    """
+    rnd = random.Random(77)
+    W, H = 64, 96
+    img = Image.new("RGBA", (W, H))
+    stops = [(0, (36, 28, 86)), (30, (110, 70, 150)), (52, (228, 130, 130)), (64, (255, 196, 112)), (96, (255, 214, 150))]
+    for y in range(H):
+        for (y0, c0), (y1, c1) in zip(stops, stops[1:]):
+            if y0 <= y <= y1:
+                t = (y - y0) / (y1 - y0)
+                row = [c0[i] + (c1[i] - c0[i]) * t for i in range(3)]
+        for x in range(W):
+            img.putpixel((x, y), (clamp(row[0]), clamp(row[1]), clamp(row[2]), 255))
+    put = lambda x, y, c: img.putpixel((int(x), int(y)), (clamp(c[0]), clamp(c[1]), clamp(c[2]), 255)) if 0 <= x < W and 0 <= y < H else None
+    for _ in range(40):                                   # stars
+        x, y = rnd.randrange(W), rnd.randrange(34)
+        put(x, y, (255, 250, 230) if rnd.random() < 0.3 else (200, 190, 240))
+    for x in range(W):                                    # the sun, half sunk
+        for y in range(H):
+            if math.hypot(x - 42, y - 63) <= 7:
+                put(x, y, (255, 244, 200))
+
+    def island(cx, cy, half, fall=None):
+        for dx in range(-half, half + 1):
+            edge = 1 - abs(dx) / (half + 0.5)
+            depth = int(half * 1.5 * edge ** 0.7 + (2 if (dx * 7 + cx) % 5 == 0 else 0))
+            put(cx + dx, cy, (104, 176, 72) if (dx + cx) % 4 else (150, 205, 96))
+            put(cx + dx, cy + 1, (120, 86, 58))
+            for d in range(2, depth + 2):
+                band = (cy + d) % 5
+                put(cx + dx, cy + d, (52, 58, 86) if band == 0 else (84, 96, 124) if dx < 0 else (70, 80, 108))
+        for tx, th in ((-half // 2, 4), (half // 3, 3)):  # trees
+            for d in range(1, th):
+                put(cx + tx, cy - d, (84, 60, 40))
+            for ax in range(-2, 3):
+                for ay in range(-2, 1):
+                    if abs(ax) + abs(ay) < 3:
+                        put(cx + tx + ax, cy - th + ay, (232, 132, 52) if (tx + cx) % 2 else (236, 160, 205))
+        if fall is not None:
+            for y in range(cy + 1, H):
+                put(cx + fall, y, (130, 190, 250) if y % 3 else (220, 240, 255))
+
+    island(14, 58, 11, fall=8)
+    island(50, 47, 8, fall=-5)
+    island(33, 78, 9)
+    for x in range(W):                                    # the cloud sea
+        top = 80 + int(3 * math.sin(x * 0.35) + 2 * math.sin(x * 0.9 + 1))
+        for y in range(top, H):
+            t = (y - top) / max(1, H - top)
+            put(x, y, (255 - 18 * t, 232 - 26 * t, 226 - 4 * t))
+    for x in range(W):                                    # the whale, drifting above it all
+        for y in range(H):
+            dx, dy = x - 24, y - 24
+            body = (dx / 15.0) ** 2 + (dy / 5.0) ** 2 <= 1
+            tail = 13 <= dx <= 22 and abs(dy + (dx - 13) * 0.5) <= max(0.6, (dx - 13) * 0.45)
+            fin = -6 <= dx <= -1 and 3 <= dy <= 3 + (dx + 6) * 0.9
+            if body or tail or fin:
+                put(x, y, (86, 108, 160) if body and dy > 1 else (38, 48, 92))
+    for i in range(7):                                    # its lights
+        put(13 + i * 3, 25 + (i % 2), (120, 240, 240))
+    put(13, 22, (255, 255, 255))                          # eye
+    return img
+
+
+def frame_stone(seed):
+    """Sky gate stone: pale, weathered ashlar with a violet seam - made in the Overworld, so it looks like it."""
+    img = stone(seed, (196, 186, 160), (150, 140, 118), (224, 216, 194))
+    for i in range(16):
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            px(img, x, y, (112, 100, 92) if (x + y) % 5 else (150, 90, 220))
+    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        px(img, x, y, (150, 90, 220))
+    for x, y in ((7, 6), (8, 9), (6, 8), (9, 7)):
+        px(img, x, y, (230, 200, 255))
+    return img
+
+
+def spark():
+    """The sky spark: a small star, violet with a white heart."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(16):
+        for y in range(16):
+            dx, dy = abs(x - 7.5), abs(y - 7.5)
+            if dx * dy <= 2.2 and dx + dy <= 7.5:
+                near = dx + dy
+                px(img, x, y, (255, 255, 255) if near < 2 else (230, 200, 255) if near < 4 else (150, 90, 220))
+    return img
+
+
 def item(shape, colours, rainbow=False):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     pts = emblem(shape)
@@ -318,15 +410,60 @@ def main():
         {"flipbook_texture": f"textures/blocks/mcfs_beam_{realm}", "atlas_tile": f"mcfs_beam_{realm}", "ticks_per_frame": 2}
         for realm, _ in beams])
 
+    # the sky gate: frame stone (made in the Overworld) and the picture that fills the lit gate
+    img = frame_stone(70)
+    img.save(RP / "textures/blocks/mcfs_portal_frame.png")
+    pictures.append(img)
+    atlas["mcfs_portal_frame"] = {"textures": "textures/blocks/mcfs_portal_frame"}
+    sounds["mcfs:portal_frame"] = {"sound": "stone"}
+    de.append("tile.mcfs:portal_frame.name=Himmelstor-Stein")
+    en.append("tile.mcfs:portal_frame.name=Sky Gate Stone")
+    write_json(BP / "blocks/portal_frame.json", {"format_version": "1.21.90", "minecraft:block": {
+        "description": {"identifier": "mcfs:portal_frame", "menu_category": {"category": "construction"}},
+        "components": {"minecraft:geometry": "minecraft:geometry.full_block",
+                       "minecraft:material_instances": {"*": {"texture": "mcfs_portal_frame", "render_method": "opaque"}},
+                       "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0},
+                       "minecraft:destructible_by_explosion": {"explosion_resistance": 30},
+                       "minecraft:map_color": "#c4baa0", "minecraft:light_emission": 3}}})
+    picture = portal_picture()
+    global PORTAL_PICTURE
+    PORTAL_PICTURE = picture
+    for tile in range(6):
+        row, col = divmod(tile, 2)
+        picture.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32)).save(RP / f"textures/blocks/mcfs_portal_{tile}.png")
+        atlas[f"mcfs_portal_{tile}"] = {"textures": f"textures/blocks/mcfs_portal_{tile}"}
+    pictures.append(picture.resize((16, 24), Image.BILINEAR).crop((0, 4, 16, 20)))
+    de.append("tile.mcfs:portal_sheet.name=Himmelstor")
+    en.append("tile.mcfs:portal_sheet.name=Sky Gate")
+    sheet_material = lambda tile: {"*": {"texture": f"mcfs_portal_{tile}", "render_method": "opaque", "face_dimming": False, "ambient_occlusion": False}}
+    write_json(BP / "blocks/portal_sheet.json", {"format_version": "1.21.90", "minecraft:block": {
+        "description": {"identifier": "mcfs:portal_sheet", "menu_category": {"category": "none"},
+                        "states": {"mcfs:tile": [0, 1, 2, 3, 4, 5], "mcfs:axis": ["x", "z"]}},
+        "components": {"minecraft:geometry": "geometry.mcfs_portal_sheet", "minecraft:material_instances": sheet_material(0),
+                       "minecraft:collision_box": False, "minecraft:selection_box": False,
+                       "minecraft:light_emission": 12, "minecraft:light_dampening": 0,
+                       "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False,
+                       "minecraft:map_color": "#e88282"},
+        "permutations": [{"condition": f"q.block_state('mcfs:tile') == {tile}", "components": {"minecraft:material_instances": sheet_material(tile)}}
+                         for tile in range(1, 6)]
+        + [{"condition": "q.block_state('mcfs:axis') == 'z'", "components": {"minecraft:transformation": {"rotation": [0, 90, 0]}}}]}})
+    whole, thin = {"uv": [0, 0], "uv_size": [32, 32]}, {"uv": [0, 0], "uv_size": [1, 32]}
+    write_json(RP / "models/blocks/mcfs_portal_sheet.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.mcfs_portal_sheet", "texture_width": 32, "texture_height": 32,
+                        "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+        "bones": [{"name": "sheet", "pivot": [0, 0, 0], "cubes": [{"origin": [-8, 0, -1], "size": [16, 16, 2], "uv": {
+            "north": whole, "south": whole, "east": thin, "west": thin, "up": thin, "down": thin}}]}]}]})
+
     # the six keepsakes and the sky heart
     things = [(item_id, de_name, en_name, shape, colours, False) for _, shape, colours, _, item_id, de_name, en_name in REALMS]
     things.append(("himmelsherz", "Himmelsherz", "Sky Heart", "heart", EMBER, True))
     for old in (BP / "items").glob("*.json"):
         old.unlink()
+    things.append(("himmelsfunke", "Himmelsfunke", "Sky Spark", None, VIOLET, False))
     for item_id, de_name, en_name, shape, colours, heart in things:
         tex = f"mcfs_{item_id}"
         (RP / "textures/items").mkdir(parents=True, exist_ok=True)
-        img = item(shape, colours, rainbow=heart)
+        img = item(shape, colours, rainbow=heart) if shape else spark()
         img.save(RP / f"textures/items/{tex}.png")
         pictures.append(img)
         items_atlas[tex] = {"textures": f"textures/items/{tex}"}
@@ -335,12 +472,22 @@ def main():
         write_json(BP / f"items/{item_id}.json", {"format_version": "1.21.50", "minecraft:item": {
             "description": {"identifier": f"mcfs:{item_id}", "menu_category": {"category": "items"}},
             "components": {"minecraft:icon": tex, "minecraft:display_name": {"value": de_name},
-                           "minecraft:max_stack_size": 1, **({"minecraft:glint": True} if heart else {})}}})
-    # no recipe: the sky heart is given by the altar on the start island once all six pillars are lit (main.js)
-    recipe = BP / "recipes/himmelsherz.json"
-    if recipe.exists():
-        recipe.unlink()
-        recipe.parent.rmdir()
+                           "minecraft:max_stack_size": 16 if shape is None else 1, **({"minecraft:glint": True} if heart or shape is None else {})}}})
+    # Recipes only for the sky gate, from things of the Overworld. The sky heart has none: the altar on the start
+    # island gives it once all six pillars are lit (main.js).
+    for old in (BP / "recipes").glob("*.json"):
+        old.unlink()
+    write_json(BP / "recipes/portal_frame.json", {"format_version": "1.20.10", "minecraft:recipe_shaped": {
+        "description": {"identifier": "mcfs:portal_frame"}, "tags": ["crafting_table"],
+        "pattern": ["SSS", "SAS", "SSS"],
+        "key": {"S": {"item": "minecraft:stone_bricks"}, "A": {"item": "minecraft:amethyst_shard"}},
+        "unlock": [{"item": "minecraft:amethyst_shard"}],
+        "result": {"item": "mcfs:portal_frame", "count": 4}}})
+    write_json(BP / "recipes/himmelsfunke.json", {"format_version": "1.20.10", "minecraft:recipe_shapeless": {
+        "description": {"identifier": "mcfs:himmelsfunke"}, "tags": ["crafting_table"],
+        "ingredients": [{"item": "minecraft:amethyst_shard"}, {"item": "minecraft:feather"}, {"item": "minecraft:glowstone_dust"}],
+        "unlock": [{"item": "minecraft:amethyst_shard"}],
+        "result": {"item": "mcfs:himmelsfunke", "count": 1}}})
 
     write_json(RP / "textures/terrain_texture.json", {"resource_pack_name": "mcfs_skybound", "texture_name": "atlas.terrain",
                                                       "padding": 8, "num_mip_levels": 4, "texture_data": atlas})
@@ -368,9 +515,12 @@ def main():
     return sheet, len(blocks), len(things)
 
 
+PORTAL_PICTURE = None
+
 if __name__ == "__main__":
     import sys
     sheet, n_blocks, n_items = main()
     if len(sys.argv) > 1:
         sheet.save(sys.argv[1])
+        PORTAL_PICTURE.resize((320, 480), Image.NEAREST).save(sys.argv[1].replace(".png", "-tor.png"))
     print(f"{n_blocks} Bloecke, {n_items} Gegenstaende geschrieben")

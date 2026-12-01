@@ -22,6 +22,9 @@
     },
     "mcfs_himmelsherz": {
       "textures": "textures/items/mcfs_himmelsherz"
+    },
+    "mcfs_himmelsfunke": {
+      "textures": "textures/items/mcfs_himmelsfunke"
     }
   }
 }
