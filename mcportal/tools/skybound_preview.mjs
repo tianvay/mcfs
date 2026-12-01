@@ -26,7 +26,7 @@ const COLORS = {
   "minecraft:lantern": [255, 200, 100], "minecraft:stone_brick_slab": [128, 128, 128],
 };
 const SOURCE = [255, 60, 60]; // the keepsake blocks: bright red, so they are easy to find in the pictures
-const colour = (i) => COLORS[BLOCKS[i].split("|")[0]] ?? SOURCE;
+const colour = (i) => COLORS[BLOCKS[i].split("|")[0]] ?? (BLOCKS[i].includes("beam_") ? [255, 240, 150] : BLOCKS[i].includes("socket_") ? [70, 76, 96] : SOURCE);
 const isAir = (i) => BLOCKS[i] === "minecraft:air";
 
 const t0 = Date.now();
@@ -48,7 +48,7 @@ mkdirSync(out, { recursive: true });
 // one pass over all regions: the map (highest block per column, 1 px = 2 blocks) and the windows of the close-ups
 const N = WORLD_RADIUS * 2, M = N / 2;
 const topY = new Int16Array(N * N).fill(-999), topB = new Uint8Array(N * N);
-const WIN = 76, HEIGHT = 190;
+const WIN = 76, HEIGHT = 200;
 const views = [world.islands[0], ...world.mains.slice(1)].map((isl) => ({ isl, y0: isl.y - 80, vox: new Uint8Array((WIN * 2) * HEIGHT * (WIN * 2)) }));
 let boxes = 0, maxOps = 0, blocks = 0, minY = 999, maxY = -999, slowest = 0;
 const perBlock = new Array(BLOCKS.length).fill(0);

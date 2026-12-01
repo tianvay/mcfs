@@ -15,12 +15,13 @@ test("same seed, same world - a restart continues the same islands", () => {
 
 test("the start island stands in the middle and the arrival point is on its grass", () => {
   const s = spawnPoint(w);
-  const col = islandColumn(w.islands[0], 0, 0);
+  const x = Math.floor(s.x), z = Math.floor(s.z);
+  const col = islandColumn(w.islands[0], x, z);
   assert.equal(s.y, col.top + 1);
   const ops = genRegion(w, 0, 0);
-  const ground = ops.filter((o) => o[0] === 0 && o[2] <= 0 && o[5] >= 0 && o[1] <= col.top && o[4] >= col.top).at(-1);
+  const ground = ops.filter((o) => o[0] === x && o[2] <= z && o[5] >= z && o[1] <= col.top && o[4] >= col.top).at(-1);
   assert.equal(BLOCKS[ground[6]], "minecraft:grass_block");
-  assert.ok(!ops.some((o) => o[0] === 0 && o[2] <= 0 && o[5] >= 0 && o[1] <= s.y + 1 && o[4] >= s.y), "arrival point is free");
+  assert.ok(!ops.some((o) => o[0] === x && o[2] <= z && o[5] >= z && o[1] <= s.y + 1 && o[4] >= s.y), "arrival point is free");
 });
 
 test("regions: start first, every box inside its region and inside the build height", () => {
@@ -74,14 +75,31 @@ test("six realms around the meadows, each with islands, a landmark and its keeps
     const at = ops.filter((o) => o[0] === src.x && o[2] <= src.z && o[5] >= src.z && o[1] <= src.y && o[4] >= src.y).at(-1);
     assert.equal(BLOCKS[at[6]], r.source, `${r.id}: keepsake block stands at ${src.x},${src.y},${src.z}`);
     // and nothing is placed on top of it afterwards
+    // above it nothing but its beam of light, up into the sky
     const above = ops.filter((o) => o[0] === src.x && o[2] <= src.z && o[5] >= src.z && o[1] <= src.y + 1 && o[4] >= src.y + 1).at(-1);
-    assert.ok(!above || BLOCKS[above[6]] === "minecraft:air", `${r.id}: free above`);
+    assert.equal(BLOCKS[above[6]], `mcfs:beam_${r.id}`, `${r.id}: beam above the keepsake`);
+    assert.ok(above[4] >= 230, `${r.id}: the beam reaches the sky`);
   }
   assert.deepEqual(REALMS.slice(1).map((r) => r.dir), ["Nordwesten", "Norden", "Nordosten", "Südosten", "Süden", "Südwesten"]);
   // directions as the game has them: north is -z, east is +x
   assert.ok(w.mains[2].z < -500 && Math.abs(w.mains[2].x) < 50, "Sturmklippen in the north");
   assert.ok(w.mains[5].z > 500, "Herbsthain in the south");
   assert.ok(w.mains[3].x > 400 && w.mains[3].z < 0, "Wolkenbänke in the north-east");
+});
+
+test("start island: six pillars with sockets, the altar, and a way into every realm", () => {
+  const blockAt = (p) => {
+    const ops = genRegion(w, Math.floor(p.x / REGION), Math.floor(p.z / REGION));
+    return BLOCKS[ops.filter((o) => o[0] === p.x && o[2] <= p.z && o[5] >= p.z && o[1] <= p.y && o[4] >= p.y).at(-1)[6]];
+  };
+  for (let realm = 1; realm <= 6; realm++) {
+    const p = w.pillars[realm];
+    assert.equal(blockAt(p), `mcfs:socket_${REALMS[realm].id}`);
+    // the pillar stands on the side of its realm
+    assert.ok(Math.hypot(p.x - w.mains[realm].x, p.z - w.mains[realm].z) < Math.hypot(w.mains[realm].x, w.mains[realm].z), `${REALMS[realm].id}: pillar points to its realm`);
+  }
+  assert.equal(blockAt(w.altar), "mcfs:socket_herz");
+  assert.ok(w.links.fromStart >= 6, `${w.links.fromStart} ways leave the start island`);
 });
 
 test("most islands can be reached over bridges and stepping stones", () => {

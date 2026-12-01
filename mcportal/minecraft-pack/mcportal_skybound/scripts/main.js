@@ -11,12 +11,12 @@ import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus,
   ItemStack, Player,
 } from "@minecraft/server";
-import { BLOCKS, CLOUD_Y, FALLBACK, REALMS, REGION, genRegionJob, makeWorld, realmAt, regions, spawnPoint } from "./gen.js";
+import { BEAM_TOP, BLOCKS, CLOUD_Y, FALLBACK, REALMS, REGION, genRegionJob, makeWorld, realmAt, regions, spawnPoint } from "./gen.js";
 
 const TAG = "[mcportal-skybound]";
 const DIM = "mcfs:skybound";
 const SEED = 1;                    // the world was looked at with this seed (tools/skybound_preview.mjs)
-const GEN_VERSION = 6;             // raise when gen.js changes what an existing world would get
+const GEN_VERSION = 7;             // raise when gen.js changes what an existing world would get
 const FALL_Y = CLOUD_Y - 16;       // below the clouds the player is put back
 const READY_AFTER = 9;             // regions around the start island that must stand before anyone may travel
 const BATCH = 1500;                // boxes per tick
@@ -36,6 +36,11 @@ function getLand() {
     log({ world: "computed", ms: Date.now() - t0, islands: land.islands.length, links: land.links });
   }
   return land;
+}
+
+/** Asks the server to keep an area loaded. An area of that name may exist already - then it is loaded anyway. */
+function loadArea(id, area) {
+  try { world.tickingAreaManager.createTickingArea(id, area).catch(() => {}); } catch { /* exists already */ }
 }
 
 // ---- building the world ----------------------------------------------------------------------------------------------
@@ -124,7 +129,7 @@ async function build() {
       // loaded for a few more regions: unloading one at once takes chunks of the neighbouring region with it,
       // and those then refuse to load for half a minute.
       const id = `skybound_b${attempt++}`;
-      areas.createTickingArea(id, { dimension: dim, from, to }).catch(() => {});
+      loadArea(id, { dimension: dim, from, to });
       let waited = 0;
       for (; waited < 300 && !regionLoaded(dim, rx, rz); waited += 4) await system.waitTicks(4);
       if (waited >= 100) slow++;
@@ -142,6 +147,7 @@ async function build() {
       if (built === READY_AFTER || built % 50 === 0) log({ build: "progress", done: built, of: REGIONS.length, s: Math.round((Date.now() - t0) / 1000), slow });
     }
     for (const id of held) { try { areas.removeTickingArea(id); } catch { /* fine */ } }
+    await restorePillars(); // a rebuild put the sleeping sockets back
     log({ build: "done", regions: built, s: Math.round((Date.now() - t0) / 1000), slow, clean, unknown: [...new Set(unknown)] });
   } catch (e) {
     log({ build: "error", error: errText(e), done: built });
@@ -161,10 +167,10 @@ async function travelIn(player) {
     const l = player.location;
     player.setDynamicProperty("sky:return", JSON.stringify({ d: player.dimension.id, x: l.x, y: l.y, z: l.z }));
   }
-  world.tickingAreaManager.createTickingArea("skybound_start", { dimension: sky(), from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } }).catch(() => {});
+  loadArea("skybound_start", { dimension: sky(), from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
   for (let waited = 0; waited < 60 && !sky().getBlock({ x: 0, y: 0, z: 0 }); waited += 4) await system.waitTicks(4);
   player.teleport(spawnPoint(getLand()), { dimension: sky() });
-  player.sendMessage("§bWillkommen in der Himmelswelt. §7Sechs Wegsteine zeigen zu den sechs Reichen. §f/skybound info §7zeigt, was du schon gefunden hast.");
+  player.sendMessage("§bWillkommen in der Himmelswelt. §7Sechs Säulen zeigen zu sechs Reichen. Hole aus jedem Reich sein Fundstück und setze es in seine Säule. §f/skybound info §7zeigt den Stand.");
   if (built < REGIONS.length) player.sendMessage(`§7In der Ferne wird noch gebaut (${Math.floor(built * 100 / REGIONS.length)} %).`);
   log({ travel: "in", player: player.name });
 }
@@ -182,56 +188,140 @@ function travelHome(player) {
   log({ travel: "home", player: player.name, saved: !!back });
 }
 
-// ---- the six keepsakes and the sky heart ------------------------------------------------------------------------------
+// ---- the six keepsakes, the six pillars and the sky heart -------------------------------------------------------------
+// Every realm's landmark gives its keepsake (to each player, as often as needed). On the start island the keepsake
+// goes into the pillar that points to its realm: the pillar wakes and sends a beam into the sky. That is shared by
+// everybody on the server (world property sky:lit). When all six shine, the altar in the middle wakes and gives
+// the sky heart.
 
 const found = (player) => Number(player.getDynamicProperty("sky:found") ?? 0);
+const lit = () => Number(world.getDynamicProperty("sky:lit") ?? 0);
 const count = (mask) => [1, 2, 3, 4, 5, 6].filter((r) => mask & (1 << r)).length;
+const ALL_LIT = 126; // bits 1-6
 
-function carries(player, itemId) {
+function slotOf(player, itemId) {
   const inv = player.getComponent("inventory")?.container;
-  for (let i = 0; inv && i < inv.size; i++) if (inv.getItem(i)?.typeId === itemId) return true;
-  return false;
+  for (let i = 0; inv && i < inv.size; i++) if (inv.getItem(i)?.typeId === itemId) return i;
+  return -1;
+}
+const carries = (player, itemId) => slotOf(player, itemId) >= 0;
+
+function give(player, itemId) {
+  const inv = player.getComponent("inventory")?.container;
+  const stack = new ItemStack(itemId, 1);
+  if (inv && inv.emptySlotsCount > 0) inv.addItem(stack); else player.dimension.spawnItem(stack, player.location);
+}
+
+function titleAll(title, subtitle) {
+  for (const p of world.getPlayers()) {
+    if (p.dimension.id === DIM) p.onScreenDisplay.setTitle(title, { subtitle, fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 20 });
+  }
+}
+
+function beam(dim, at, realmId) {
+  dim.fillBlocks(new BlockVolume({ x: at.x, y: at.y + 1, z: at.z }, { x: at.x, y: BEAM_TOP, z: at.z }), `mcfs:beam_${realmId}`);
+}
+
+/** Sets pillars and altar to what the world remembers. Returns false while the start island is not loaded. */
+function showPillars() {
+  const dim = sky(), w = getLand(), mask = lit();
+  if (!dim.getBlock(w.altar)) return false;
+  for (let realm = 1; realm <= 6; realm++) {
+    if (!(mask & (1 << realm))) continue;
+    const at = w.pillars[realm], id = REALMS[realm].id;
+    if (dim.getBlock(at)?.typeId !== `mcfs:lit_${id}`) { dim.setBlockType(at, `mcfs:lit_${id}`); beam(dim, at, id); }
+  }
+  if (mask === ALL_LIT && dim.getBlock(w.altar)?.typeId !== "mcfs:source_herz") { dim.setBlockType(w.altar, "mcfs:source_herz"); beam(dim, w.altar, "herz"); }
+  return true;
+}
+
+async function restorePillars() {
+  if (!lit()) return;
+  try {
+    loadArea("skybound_start", { dimension: sky(), from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
+    for (let waited = 0; waited < 200 && !showPillars(); waited += 4) await system.waitTicks(4);
+  } catch (e) { log({ error: errText(e), where: "pillars" }); }
 }
 
 const lastTouch = new Map(); // the event repeats while the button is held
-
-function collect(player, realm) {
+function touched(player) {
   const now = system.currentTick;
-  if (now - (lastTouch.get(player.id) ?? -100) < 20) return;
+  if (now - (lastTouch.get(player.id) ?? -100) < 15) return true;
   lastTouch.set(player.id, now);
+  return false;
+}
+
+/** At a landmark: take the keepsake. */
+function collect(player, realm) {
   const r = REALMS[realm];
-  if (carries(player, r.item)) return player.sendMessage(`§7Du trägst §f${r.itemName}§7 schon bei dir.`);
-  if (carries(player, HEART)) return player.sendMessage("§7Dein Himmelsherz ist schon vollständig.");
-  const inv = player.getComponent("inventory")?.container;
-  const stack = new ItemStack(r.item, 1);
-  if (inv && inv.emptySlotsCount > 0) inv.addItem(stack); else player.dimension.spawnItem(stack, player.location);
-  const mask = found(player) | (1 << realm);
-  player.setDynamicProperty("sky:found", mask);
+  if (lit() & (1 << realm)) return player.sendMessage(`§7Die Säule dieses Reichs leuchtet schon. §f${r.itemName}§7 wird nicht mehr gebraucht.`);
+  if (carries(player, r.item)) return player.sendMessage(`§7Du trägst §f${r.itemName}§7 schon bei dir. Bring es zur Startinsel.`);
+  give(player, r.item);
+  player.setDynamicProperty("sky:found", found(player) | (1 << realm));
   player.playSound("random.levelup", { volume: 0.8, pitch: 1.2 });
   try { player.dimension.spawnParticle("minecraft:totem_particle", { x: player.location.x, y: player.location.y + 1, z: player.location.z }); } catch { /* particle not known */ }
-  const n = count(mask);
-  player.onScreenDisplay.setTitle(`§6${r.itemName}`, { subtitle: `§f${n} von 6 gefunden`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 20 });
-  player.sendMessage(n >= 6
-    ? "§6Du hast alle sechs gefunden! §fLege sie an der Werkbank zusammen: Daraus wird das §bHimmelsherz§f."
-    : `§6${r.itemName} §fgefunden §7(${n} von 6).`);
-  log({ found: r.id, player: player.name, n });
+  player.onScreenDisplay.setTitle(`§6${r.itemName}`, { subtitle: "§fBring es zu seiner Säule auf der Startinsel", fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 20 });
+  player.sendMessage(`§6${r.itemName} §fgefunden. §7Die Säule dafür steht auf der Startinsel und zeigt nach ${r.dir}.`);
+  log({ found: r.id, player: player.name });
+}
+
+/** On the start island: put the keepsake into its pillar. */
+function wake(player, realm) {
+  const r = REALMS[realm], mask = lit();
+  if (mask & (1 << realm)) return player.sendMessage(`§7Diese Säule leuchtet schon.`);
+  const slot = slotOf(player, r.item);
+  if (slot < 0) return player.sendMessage(`§7Hier fehlt: §f${r.itemName}§7. Es wartet im Reich §f${r.name}§7, im ${r.dir}. Folge dem Lichtstrahl dort.`);
+  player.getComponent("inventory").container.setItem(slot, undefined);
+  const next = mask | (1 << realm);
+  world.setDynamicProperty("sky:lit", next);
+  showPillars();
+  const n = count(next);
+  for (const p of world.getPlayers()) if (p.dimension.id === DIM) p.playSound("beacon.activate", { volume: 1 });
+  titleAll(`§b${r.name}`, n >= 6 ? "§6Alle sechs Säulen leuchten" : `§f${n} von 6 Säulen leuchten`);
+  world.sendMessage(`§b${player.name} §fhat die Säule §b${r.name} §fgeweckt §7(${n} von 6).`);
+  log({ lit: r.id, player: player.name, n });
+  if (next === ALL_LIT) {
+    system.runTimeout(() => {
+      for (const p of world.getPlayers()) if (p.dimension.id === DIM) p.playSound("beacon.power", { volume: 1 });
+      titleAll("§6Das Himmelsherz ist erwacht", "§fNimm es am Altar in der Mitte der Startinsel");
+      world.sendMessage("§6Das Himmelsherz ist erwacht. §fJeder kann es sich am Altar in der Mitte der Startinsel nehmen.");
+      log({ heart: "awake" });
+    }, 80);
+  }
+}
+
+/** At the altar: take a sky heart once all six pillars shine. */
+function altar(player, awake) {
+  if (!awake) return player.sendMessage(`§7Der Altar schläft. §f${count(lit())} von 6 §7Säulen leuchten.`);
+  if (carries(player, HEART)) return player.sendMessage("§7Du trägst dein Himmelsherz schon bei dir.");
+  give(player, HEART);
+  player.playSound("random.totem", { volume: 0.6 });
+  player.onScreenDisplay.setTitle("§6Himmelsherz", { subtitle: "§fEs schlägt in deiner Hand", fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 20 });
+  log({ heart: "taken", player: player.name });
 }
 
 world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const id = ev.block?.typeId;
-  if (!id?.startsWith("mcfs:source_")) return;
-  const realm = REALMS.findIndex((r) => r.source === id);
+  if (!id?.startsWith("mcfs:")) return;
   const player = ev.player;
-  if (realm > 0) system.run(() => { try { collect(player, realm); } catch (e) { log({ error: errText(e), where: "collect" }); } });
+  const run = (fn) => system.run(() => { try { if (!touched(player)) fn(); } catch (e) { log({ error: errText(e), where: "touch" }); } });
+  if (id === "mcfs:socket_herz") return run(() => altar(player, false));
+  if (id === "mcfs:source_herz") return run(() => altar(player, true));
+  const [kind, name] = id.slice(5).split("_");
+  const realm = REALMS.findIndex((r) => r.id === name);
+  if (realm < 1) return;
+  if (kind === "source") run(() => collect(player, realm));
+  else if (kind === "socket" || kind === "lit") run(() => wake(player, realm));
 });
 
 function info(player) {
-  const l = player.location, mask = found(player), inSky = player.dimension.id === DIM;
+  const l = player.location, mask = lit(), inSky = player.dimension.id === DIM;
   const lines = [`§bHimmelswelt §7– ${inSky ? `du bist in: §f${REALMS[realmAt(l.x, l.z, SEED)].name}` : "du bist nicht dort (§f/skybound§7)"}`];
   for (let r = 1; r <= 6; r++) {
-    lines.push(`${mask & (1 << r) ? "§a✔" : "§8–"} §f${REALMS[r].itemName} §7· ${REALMS[r].name}, im ${REALMS[r].dir}`);
+    const state = mask & (1 << r) ? "§a✔ Säule leuchtet" : carries(player, REALMS[r].item) ? "§e● du trägst es" : "§8– fehlt noch";
+    lines.push(`${state} §7· §f${REALMS[r].itemName} §7aus ${REALMS[r].name}, im ${REALMS[r].dir}`);
   }
-  lines.push(count(mask) >= 6 ? "§6Alle sechs an der Werkbank ergeben das Himmelsherz." : "§7Jedes Reich hat ein Wahrzeichen. Dort leuchtet, was du suchst.");
+  lines.push(mask === ALL_LIT ? "§6Alle Säulen leuchten. Das Himmelsherz wartet am Altar der Startinsel." : "§7In jedem Reich steht ein Lichtstrahl. Dort liegt, was die Säule braucht.");
   lines.push(`§8X ${Math.floor(l.x)} Y ${Math.floor(l.y)} Z ${Math.floor(l.z)} · Tageszeit ${world.getTimeOfDay()} · gebaut ${built}/${REGIONS.length}`);
   player.sendMessage(lines.join("\n"));
 }
@@ -284,7 +374,7 @@ system.runInterval(() => {
         if (inSky) {
           p.runCommand(`fog @s push mcfs:sky_${REALMS[realm].id} ${FOG_ID}`);
           const r = REALMS[realm];
-          const hint = r.item && !(found(p) & (1 << realm)) ? `§7Hier wartet: §f${r.itemName}` : "";
+          const hint = r.item && !(lit() & (1 << realm)) && !carries(p, r.item) ? `§7Folge dem Lichtstrahl: §f${r.itemName}` : "";
           if (!first || realm > 0) p.onScreenDisplay.setTitle(`§b${r.name}`, { subtitle: hint, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
         }
       }
@@ -310,6 +400,7 @@ system.runInterval(() => {
 
 // ---- for the admin at the console ------------------------------------------------------------------------------------
 //   scriptevent mcfs:skybound selftest                    ground, clouds and biome at the start island, the keepsakes
+//   scriptevent mcfs:skybound wake <realm id>|all         light a pillar without its keepsake; sleep: all dark again
 //   scriptevent mcfs:skybound rebuild                     empty and place all regions again (after a change of gen.js)
 //   scriptevent mcfs:skybound clear x0 y0 z0 x1 y1 z1     fill a box with air (one region at most)
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
@@ -320,17 +411,31 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
     if (what === "selftest") {
       const r = { selftest: true, built, of: REGIONS.length, building };
       const dim = sky(), s = spawnPoint(getLand());
-      areas.createTickingArea("skybound_test", { dimension: dim, from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } }).catch(() => {});
+      loadArea("skybound_test", { dimension: dim, from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
       for (let waited = 0; waited < 100 && !dim.getBlock({ x: 0, y: 0, z: 0 }); waited += 4) await system.waitTicks(4);
       try { r.biome = dim.getBiome({ x: 0, y: s.y, z: 0 })?.id; } catch (e) { r.biome = "?" + errText(e); }
-      r.ground = dim.getBlock({ x: 0, y: s.y - 1, z: 0 })?.typeId;
-      r.above = dim.getBlock({ x: 0, y: s.y, z: 0 })?.typeId;
+      r.ground = dim.getBlock({ x: Math.floor(s.x), y: s.y - 1, z: Math.floor(s.z) })?.typeId;
+      r.above = dim.getBlock({ x: Math.floor(s.x), y: s.y, z: Math.floor(s.z) })?.typeId;
+      r.beam = dim.getBlock({ x: getLand().pillars[2].x, y: 200, z: getLand().pillars[2].z })?.typeId;
       r.cloud = dim.getBlock({ x: 60, y: CLOUD_Y, z: 60 })?.typeId ?? "not loaded";
       r.sources = getLand().sources.slice(1).map((p) => `${p.x},${p.y},${p.z}`);
+      r.pillars = getLand().pillars.slice(1).map((p) => dim.getBlock(p)?.typeId?.slice(5));
+      r.altar = dim.getBlock(getLand().altar)?.typeId;
+      r.lit = lit();
       r.items = REALMS.slice(1).map((x) => { try { return new ItemStack(x.item, 1).typeId === x.item; } catch { return false; } });
       try { r.heart = new ItemStack(HEART, 1).typeId; } catch (e) { r.heart = errText(e); }
       try { areas.removeTickingArea("skybound_test"); } catch { /* fine */ }
       return log(r);
+    }
+    if (what === "wake") { // light a pillar without a keepsake (for testing): wake <realm id> | all
+      const realm = REALMS.findIndex((r) => r.id === n[0]);
+      world.setDynamicProperty("sky:lit", n[0] === "all" ? ALL_LIT : realm > 0 ? lit() | (1 << realm) : lit());
+      await restorePillars();
+      return log({ lit: lit() });
+    }
+    if (what === "sleep") { // put all pillars to sleep again (for testing): the next rebuild removes the beams
+      world.setDynamicProperty("sky:lit", 0);
+      return log({ lit: 0 });
     }
     if (what === "rebuild") {
       if (building) return log({ rebuild: "busy" });
@@ -340,7 +445,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
     if (what === "clear" && n.length === 6 && n.every((v) => Number.isInteger(Number(v)))) {
       const [x0, y0, z0, x1, y1, z1] = n.map(Number);
       const dim = sky();
-      areas.createTickingArea("skybound_clear", { dimension: dim, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } }).catch(() => {});
+      loadArea("skybound_clear", { dimension: dim, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } });
       await system.waitTicks(100);
       dim.fillBlocks(new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), "minecraft:air");
       try { areas.removeTickingArea("skybound_clear"); } catch { /* fine */ }
@@ -349,4 +454,4 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   } catch (e) { log({ error: errText(e), where: what }); }
 });
 
-system.run(() => { console.warn(`${TAG} {"v":1,"started":true}`); build(); });
+system.run(() => { console.warn(`${TAG} {"v":1,"started":true}`); build().then(restorePillars); });

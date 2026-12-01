@@ -48,6 +48,69 @@
     },
     "mcfs_source_ruinen": {
       "textures": "textures/blocks/mcfs_source_ruinen"
+    },
+    "mcfs_socket_kristall": {
+      "textures": "textures/blocks/mcfs_socket_kristall"
+    },
+    "mcfs_lit_kristall": {
+      "textures": "textures/blocks/mcfs_lit_kristall"
+    },
+    "mcfs_socket_sturm": {
+      "textures": "textures/blocks/mcfs_socket_sturm"
+    },
+    "mcfs_lit_sturm": {
+      "textures": "textures/blocks/mcfs_lit_sturm"
+    },
+    "mcfs_socket_wolken": {
+      "textures": "textures/blocks/mcfs_socket_wolken"
+    },
+    "mcfs_lit_wolken": {
+      "textures": "textures/blocks/mcfs_lit_wolken"
+    },
+    "mcfs_socket_kirsch": {
+      "textures": "textures/blocks/mcfs_socket_kirsch"
+    },
+    "mcfs_lit_kirsch": {
+      "textures": "textures/blocks/mcfs_lit_kirsch"
+    },
+    "mcfs_socket_herbst": {
+      "textures": "textures/blocks/mcfs_socket_herbst"
+    },
+    "mcfs_lit_herbst": {
+      "textures": "textures/blocks/mcfs_lit_herbst"
+    },
+    "mcfs_socket_ruinen": {
+      "textures": "textures/blocks/mcfs_socket_ruinen"
+    },
+    "mcfs_lit_ruinen": {
+      "textures": "textures/blocks/mcfs_lit_ruinen"
+    },
+    "mcfs_socket_herz": {
+      "textures": "textures/blocks/mcfs_socket_herz"
+    },
+    "mcfs_source_herz": {
+      "textures": "textures/blocks/mcfs_source_herz"
+    },
+    "mcfs_beam_kristall": {
+      "textures": "textures/blocks/mcfs_beam_kristall"
+    },
+    "mcfs_beam_sturm": {
+      "textures": "textures/blocks/mcfs_beam_sturm"
+    },
+    "mcfs_beam_wolken": {
+      "textures": "textures/blocks/mcfs_beam_wolken"
+    },
+    "mcfs_beam_kirsch": {
+      "textures": "textures/blocks/mcfs_beam_kirsch"
+    },
+    "mcfs_beam_herbst": {
+      "textures": "textures/blocks/mcfs_beam_herbst"
+    },
+    "mcfs_beam_ruinen": {
+      "textures": "textures/blocks/mcfs_beam_ruinen"
+    },
+    "mcfs_beam_herz": {
+      "textures": "textures/blocks/mcfs_beam_herz"
     }
   }
 }

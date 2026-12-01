@@ -23,6 +23,8 @@ WHITE = ((170, 180, 215), (225, 230, 248), (255, 255, 255))
 PINK = ((150, 70, 120), (236, 150, 200), (255, 228, 242))
 EMBER = ((130, 40, 20), (232, 120, 36), (255, 220, 110))
 TEAL = ((20, 80, 86), (60, 190, 180), (190, 250, 240))
+GOLD = ((150, 110, 40), (250, 215, 120), (255, 250, 225))
+ASLEEP = ((38, 42, 58), (74, 80, 100), (104, 112, 134))   # a socket that still waits for its keepsake
 
 
 def clamp(v):
@@ -154,6 +156,18 @@ def source(seed, shape, colours):
     return img
 
 
+def beam(colours):
+    """A beam of light: bright core, softer and more see-through towards the sides; the block model is a slim column."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(5, 11):
+        side = abs(x - 7.5)
+        for y in range(16):
+            c = colours[2] if side < 1 else colours[1]
+            flicker = 12 if (y + x) % 5 == 0 else 0
+            px(img, x, y, [v + flicker for v in c], 235 if side < 1 else 190 if side < 2 else 120)
+    return img
+
+
 def item(shape, colours, rainbow=False):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     pts = emblem(shape)
@@ -222,6 +236,16 @@ def main():
         # keepsake blocks: cannot be broken, glow, are found by their light
         blocks.append((f"source_{realm}", block_name, block_name, (lambda s=shape, c=colours, n=i: source(20 + n, s, c)), "amethyst_block", None,
                        {"minecraft:map_color": "#%02x%02x%02x" % colours[1], "minecraft:light_emission": 13}))
+    for i, (realm, shape, colours, block_name, _, item_name, _) in enumerate(REALMS):
+        # start island: the socket on a pillar, asleep and awake
+        blocks.append((f"socket_{realm}", f"Säule: {item_name} fehlt", f"Pillar: {item_name} missing", (lambda s=shape, n=i: source(40 + n, s, ASLEEP)), "stone", None,
+                       {"minecraft:map_color": "#4a5064"}))
+        blocks.append((f"lit_{realm}", f"Säule: {item_name}", f"Pillar: {item_name}", (lambda s=shape, c=colours, n=i: source(40 + n, s, c)), "amethyst_block", None,
+                       {"minecraft:map_color": "#%02x%02x%02x" % colours[1], "minecraft:light_emission": 15}))
+    blocks.append(("socket_herz", "Altar des Himmelsherzens", "Altar of the Sky Heart", lambda: source(60, "heart", ASLEEP), "stone", None, {"minecraft:map_color": "#4a5064"}))
+    blocks.append(("source_herz", "Erwachter Altar", "Awakened Altar", lambda: source(60, "heart", GOLD), "amethyst_block", None,
+                   {"minecraft:map_color": "#fad778", "minecraft:light_emission": 15}))
+    beams = [(realm, colours) for realm, _, colours, *_ in REALMS] + [("herz", GOLD)]
     for old in (BP / "blocks").glob("*.json"):
         old.unlink()
     for name, de_name, en_name, draw, sound, hardness, extra in blocks:
@@ -245,6 +269,32 @@ def main():
             "description": {"identifier": f"mcfs:{name}", "menu_category": {"category": "nature"}},
             "components": components}})
 
+    # beams of light: a slim column without collision that glows; stacked they reach into the sky
+    for realm, colours in beams:
+        tex = f"mcfs_beam_{realm}"
+        img = beam(colours)
+        img.save(RP / f"textures/blocks/{tex}.png")
+        pictures.append(img)
+        atlas[tex] = {"textures": f"textures/blocks/{tex}"}
+        de.append(f"tile.mcfs:beam_{realm}.name=Lichtstrahl")
+        en.append(f"tile.mcfs:beam_{realm}.name=Beam of Light")
+        write_json(BP / f"blocks/beam_{realm}.json", {"format_version": "1.21.90", "minecraft:block": {
+            "description": {"identifier": f"mcfs:beam_{realm}", "menu_category": {"category": "none"}},
+            "components": {
+                "minecraft:geometry": "geometry.mcfs_beam",
+                "minecraft:material_instances": {"*": {"texture": tex, "render_method": "blend", "face_dimming": False, "ambient_occlusion": False}},
+                "minecraft:collision_box": False, "minecraft:selection_box": False,
+                "minecraft:light_emission": 15, "minecraft:light_dampening": 0,
+                "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False,
+                "minecraft:map_color": "#%02x%02x%02x" % colours[1]}}})
+    side = {"uv": [5, 0], "uv_size": [6, 16]}
+    write_json(RP / "models/blocks/mcfs_beam.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.mcfs_beam", "texture_width": 16, "texture_height": 16,
+                        "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+        "bones": [{"name": "beam", "pivot": [0, 0, 0], "cubes": [{"origin": [-3, 0, -3], "size": [6, 16, 6], "uv": {
+            "north": side, "south": side, "east": side, "west": side,
+            "up": {"uv": [5, 5], "uv_size": [6, 6]}, "down": {"uv": [5, 5], "uv_size": [6, 6]}}}]}]}]})
+
     # the six keepsakes and the sky heart
     things = [(item_id, de_name, en_name, shape, colours, False) for _, shape, colours, _, item_id, de_name, en_name in REALMS]
     things.append(("himmelsherz", "Himmelsherz", "Sky Heart", "heart", EMBER, True))
@@ -263,11 +313,11 @@ def main():
             "description": {"identifier": f"mcfs:{item_id}", "menu_category": {"category": "items"}},
             "components": {"minecraft:icon": tex, "minecraft:display_name": {"value": de_name},
                            "minecraft:max_stack_size": 1, **({"minecraft:glint": True} if heart else {})}}})
-    write_json(BP / "recipes/himmelsherz.json", {"format_version": "1.20.10", "minecraft:recipe_shapeless": {
-        "description": {"identifier": "mcfs:himmelsherz"}, "tags": ["crafting_table"],
-        "ingredients": [{"item": f"mcfs:{r[4]}"} for r in REALMS],
-        "unlock": [{"item": f"mcfs:{r[4]}"} for r in REALMS],
-        "result": {"item": "mcfs:himmelsherz", "count": 1}}})
+    # no recipe: the sky heart is given by the altar on the start island once all six pillars are lit (main.js)
+    recipe = BP / "recipes/himmelsherz.json"
+    if recipe.exists():
+        recipe.unlink()
+        recipe.parent.rmdir()
 
     write_json(RP / "textures/terrain_texture.json", {"resource_pack_name": "mcfs_skybound", "texture_name": "atlas.terrain",
                                                       "padding": 8, "num_mip_levels": 4, "texture_data": atlas})

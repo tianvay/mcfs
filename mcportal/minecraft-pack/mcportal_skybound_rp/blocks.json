@@ -44,5 +44,47 @@
   },
   "mcfs:source_ruinen": {
     "sound": "amethyst_block"
+  },
+  "mcfs:socket_kristall": {
+    "sound": "stone"
+  },
+  "mcfs:lit_kristall": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:socket_sturm": {
+    "sound": "stone"
+  },
+  "mcfs:lit_sturm": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:socket_wolken": {
+    "sound": "stone"
+  },
+  "mcfs:lit_wolken": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:socket_kirsch": {
+    "sound": "stone"
+  },
+  "mcfs:lit_kirsch": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:socket_herbst": {
+    "sound": "stone"
+  },
+  "mcfs:lit_herbst": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:socket_ruinen": {
+    "sound": "stone"
+  },
+  "mcfs:lit_ruinen": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:socket_herz": {
+    "sound": "stone"
+  },
+  "mcfs:source_herz": {
+    "sound": "amethyst_block"
   }
 }

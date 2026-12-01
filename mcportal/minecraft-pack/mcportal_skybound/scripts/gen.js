@@ -33,7 +33,12 @@ const GRASS = b("minecraft:grass_block"), DIRT = b("minecraft:dirt"), STONE = b(
   SLAB_LOW = b('minecraft:stone_brick_slab|{"minecraft:vertical_half":"bottom"}'),
   SLAB_HIGH = b('minecraft:stone_brick_slab|{"minecraft:vertical_half":"top"}'),
   SRC_KRISTALL = b("mcfs:source_kristall"), SRC_STURM = b("mcfs:source_sturm"), SRC_WOLKEN = b("mcfs:source_wolken"),
-  SRC_KIRSCH = b("mcfs:source_kirsch"), SRC_HERBST = b("mcfs:source_herbst"), SRC_RUINEN = b("mcfs:source_ruinen");
+  SRC_KIRSCH = b("mcfs:source_kirsch"), SRC_HERBST = b("mcfs:source_herbst"), SRC_RUINEN = b("mcfs:source_ruinen"),
+  // start island: the six pillars carry a socket each, the altar in the middle one for the sky heart
+  SOCKETS = [0, b("mcfs:socket_kristall"), b("mcfs:socket_sturm"), b("mcfs:socket_wolken"), b("mcfs:socket_kirsch"), b("mcfs:socket_herbst"), b("mcfs:socket_ruinen")],
+  SOCKET_HERZ = b("mcfs:socket_herz"),
+  // beams of light above the landmarks: blocks, because blocks are seen as far as the islands
+  BEAMS = [0, b("mcfs:beam_kristall"), b("mcfs:beam_sturm"), b("mcfs:beam_wolken"), b("mcfs:beam_kirsch"), b("mcfs:beam_herbst"), b("mcfs:beam_ruinen")];
 
 /** What the script places instead when the server does not know a block (older Bedrock); else dirt. */
 export const FALLBACK = {
@@ -45,6 +50,7 @@ export const REGION = 64;          // columns per region side (4 x 4 chunks)
 export const WORLD_RADIUS = 1000;  // islands and clouds end here; haze hides the edge
 export const CLOUD_Y = 44;         // mean height of the cloud sea
 export const START = { x: 0, z: 0, y: 96 };
+export const BEAM_TOP = 236;       // the beams end here
 const MAIN_DIST = 620;             // the landmark islands lie this far from the middle
 const CELL = 128;
 
@@ -153,12 +159,12 @@ function shape(realm, r, rand) {
 export function makeWorld(seed = 1) {
   const rand = rng(seed);
   const world = { seed, islands: [], grid: new Map(), features: new Map(), extras: new Map(), sources: [], mains: [] };
-  register(world, { x: START.x, z: START.z, y: START.y, r: 36, hill: 3, deep: 1.15, seed: seed + 11, realm: 0, kind: "hill", plateau: 5, start: true });
+  register(world, { x: START.x, z: START.z, y: START.y, r: 36, hill: 3, deep: 1.15, seed: seed + 11, realm: 0, kind: "hill", plateau: 12, start: true });
   // the six landmark islands, one in the middle of every realm
   for (let realm = 1; realm <= 6; realm++) {
     const a = realmAngle(realm);
-    const isl = { ...shape(realm, 38, rand), x: Math.round(Math.cos(a) * MAIN_DIST), z: Math.round(Math.sin(a) * MAIN_DIST), y: 100 + realm * 4, seed: seed + 40 + realm, main: true, plateau: 15 };
-    if (realm === STURM) { isl.r = 24; isl.peak = 72; isl.plateau = 0; }
+    const isl = { ...shape(realm, 46, rand), x: Math.round(Math.cos(a) * MAIN_DIST), z: Math.round(Math.sin(a) * MAIN_DIST), y: 100 + realm * 4, seed: seed + 40 + realm, main: true, plateau: 21 };
+    if (realm === STURM) { isl.r = 27; isl.peak = 96; isl.plateau = 0; }
     if (realm === WOLKEN) isl.y = 150;
     register(world, isl);
     world.mains[realm] = isl;
@@ -279,7 +285,7 @@ function islandFeatures(world, isl) {
   const taken = new Set();
   const free = (x, y, z) => { const k = `${x},${y},${z}`; if (taken.has(k)) return false; taken.add(k); return true; };
   const centre = (x, z) => Math.hypot(x - isl.x, z - isl.z);
-  const keepClear = isl.start ? 10 : isl.main ? 16 : 0; // the landmark stands there
+  const keepClear = isl.start ? 13 : isl.main ? 23 : 0; // the landmark stands there
 
   // trees on a jittered grid
   const wood = realm === 0 || realm === HERBST || realm === KIRSCH || realm === RUINEN;
@@ -317,7 +323,7 @@ function islandFeatures(world, isl) {
   for (let x = isl.x - R; x <= isl.x + R; x++) for (let z = isl.z - R; z <= isl.z + R; z++) {
     const h = hash(x, z, isl.seed + 41);
     const col = islandColumn(isl, x, z);
-    if (!col || col.t > 0.9 || centre(x, z) < (isl.start ? 4 : keepClear)) continue;
+    if (!col || col.t > 0.9 || centre(x, z) < (isl.start ? 6 : keepClear)) continue;
     const y = col.top + 1;
     if (realm === KIRSCH) {
       // ponds in the hollows of the terraces: only where no neighbour lies lower, so nothing runs out
@@ -412,8 +418,8 @@ function islandFeatures(world, isl) {
 }
 
 /** A crystal spire: a cone on dark rock. */
-function spire(isl, list, x, z, height) {
-  const rad = height > 12 ? 2 : 1;
+function spire(isl, list, x, z, height, wide) {
+  const rad = wide ?? (height > 12 ? 2 : 1);
   for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) {
     const col = islandColumn(isl, x + dx, z + dz);
     if (!col) continue;
@@ -444,69 +450,100 @@ function landmarks(world) {
   const P = (x, y, z, block, y1) => extra(world, x, y, z, block, y1);
   const top = (isl, x, z) => islandColumn(isl, x, z)?.top ?? isl.y;
 
-  // start island: six way stones in a ring, each topped with the stone of the realm it points to
+  // Start island: six pillars in a ring, each pointing to its realm and waiting for that realm's keepsake.
+  // In the middle the altar of the sky heart. The script lights them (main.js).
   const start = world.islands[0];
-  const tops = [0, CRYSTAL, STORM, FIRM, CHERRY_LEAVES, ORANGE_LEAVES, CHISELED];
+  world.pillars = [];
   for (let realm = 1; realm <= 6; realm++) {
-    const x = Math.round(Math.cos(realmAngle(realm)) * 8), z = Math.round(Math.sin(realmAngle(realm)) * 8);
+    const x = Math.round(Math.cos(realmAngle(realm)) * 9), z = Math.round(Math.sin(realmAngle(realm)) * 9);
     const y = top(start, x, z);
-    P(x, y + 1, z, STONE, y + 2);
-    P(x, y + 3, z, tops[realm]);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) P(x + dx, y + 1, z + dz, DARK);
+    P(x, y + 1, z, PALE, y + 3);
+    P(x, y + 4, z, SOCKETS[realm]);
+    world.pillars[realm] = { x, y: y + 4, z };
   }
+  const ay = top(start, 0, 0);
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) P(dx, ay + 1, dz, dx || dz ? DARK : PALE);
+  P(0, ay + 2, 0, SOCKET_HERZ);
+  world.altar = { x: 0, y: ay + 2, z: 0 };
 
   for (let realm = 1; realm <= 6; realm++) {
     const isl = world.mains[realm];
     const cx = isl.x, cz = isl.z, y0 = isl.y; // the plateau is flat at y0
     let src;
     if (realm === HERBST) {
-      // the ember tree: a giant with a hollow trunk and a crown in all colours of autumn
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) P(cx + dx, y0 + 1, cz + dz, POPLAR_LOG, y0 + (dx && dz ? 15 : 24));
-      for (const [dx, dz] of [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, -1]]) P(cx + dx, y0 + 1, cz + dz, POPLAR_LOG, y0 + 2 + Math.floor(hash(dx, dz, isl.seed) * 3));
-      for (let dx = -10; dx <= 10; dx++) for (let dy = -6; dy <= 8; dy++) for (let dz = -10; dz <= 10; dz++) {
-        const d = Math.hypot(dx, dy * 1.25, dz), h = hash(dx * 7 + dy, dz * 13 - dy, isl.seed + 3);
-        if (d > 10 || (d > 8.2 && h < 0.5) || (dx >= -1 && dx <= 1 && dz >= -1 && dz <= 1 && dy < 0)) continue;
-        const patch = noise(dx * 0.22 + 5, dz * 0.22 + dy * 0.2, isl.seed + 4);
-        P(cx + dx, y0 + 25 + dy, cz + dz, d < 6 && h < 0.05 ? SHROOMLIGHT : patch < 0.38 ? RED_LEAVES : patch < 0.62 ? ORANGE_LEAVES : YELLOW_LEAVES);
+      // the ember tree: a giant with a hollow trunk, roots, and a crown in all colours of autumn
+      for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+        const d = Math.hypot(dx, dz);
+        if (d <= 2.9) P(cx + dx, y0 + 1, cz + dz, POPLAR_LOG, y0 + (d < 1.5 ? 40 : d < 2.3 ? 30 : 12 + Math.floor(hash(dx, dz, isl.seed) * 8)));
       }
-      P(cx, y0 + 1, cz + 1, AIR, y0 + 2); P(cx, y0 + 1, cz + 2, AIR, y0 + 2); P(cx, y0 + 2, cz, AIR, y0 + 3);
-      P(cx, y0 + 4, cz, SHROOMLIGHT);
+      for (let i = 0; i < 8; i++) { // roots
+        const a = (i / 8) * Math.PI * 2 + 0.3;
+        for (let s = 3; s <= 7; s++) P(Math.round(cx + Math.cos(a) * s), y0 + 1, Math.round(cz + Math.sin(a) * s), POPLAR_LOG, y0 + Math.max(1, 6 - s));
+      }
+      for (let i = 0; i < 6; i++) { // boughs reaching into the crown
+        const a = (i / 6) * Math.PI * 2;
+        for (let s = 2; s <= 9; s++) P(Math.round(cx + Math.cos(a) * s), y0 + 30 + Math.round(s * 0.8), Math.round(cz + Math.sin(a) * s), POPLAR_LOG);
+      }
+      for (let dx = -17; dx <= 17; dx++) for (let dy = -9; dy <= 13; dy++) for (let dz = -17; dz <= 17; dz++) {
+        const d = Math.hypot(dx, dy * 1.3, dz), h = hash(dx * 7 + dy, dz * 13 - dy, isl.seed + 3);
+        if (d > 17 || (d > 14.5 && h < 0.5) || (d < 11 && h > 0.25)) continue; // a shell of leaves, airy inside
+        if (Math.hypot(dx, dz) < 3 && dy < 0) continue;
+        const patch = noise(dx * 0.16 + 5, dz * 0.16 + dy * 0.14, isl.seed + 4);
+        P(cx + dx, y0 + 41 + dy, cz + dz, d < 11 && h < 0.03 ? SHROOMLIGHT : patch < 0.38 ? RED_LEAVES : patch < 0.62 ? ORANGE_LEAVES : YELLOW_LEAVES);
+      }
+      for (let i = 0; i < 14; i++) { // lanterns of light hanging under the crown
+        const a = hash(i, 5, isl.seed) * Math.PI * 2, r = 5 + hash(i, 6, isl.seed) * 9;
+        P(Math.round(cx + Math.cos(a) * r), y0 + 28 - Math.floor(hash(i, 7, isl.seed) * 5), Math.round(cz + Math.sin(a) * r), SHROOMLIGHT);
+      }
+      for (let dz = 0; dz <= 3; dz++) P(cx, y0 + 1, cz + dz, AIR, y0 + 3); // the way into the trunk, from the south
+      P(cx - 1, y0 + 1, cz, AIR, y0 + 3); P(cx + 1, y0 + 1, cz, AIR, y0 + 3);
       src = [cx, y0 + 1, cz];
     } else if (realm === KIRSCH) {
-      // the tea pavilion in a ring of water
-      for (let dx = -9; dx <= 9; dx++) for (let dz = -9; dz <= 9; dz++) {
+      // the pagoda: three roofs on top of each other, in a ring of water
+      for (let dx = -13; dx <= 13; dx++) for (let dz = -13; dz <= 13; dz++) {
         const d = Math.hypot(dx, dz);
-        if (d >= 5.5 && d <= 8.6) { P(cx + dx, y0, cz + dz, WATER); if (hash(dx, dz, isl.seed) < 0.12) P(cx + dx, y0 - 1, cz + dz, SEA_LANTERN); }
-        else if (d < 5.5) P(cx + dx, y0, cz + dz, CHERRY_PLANKS);
+        if (d >= 8.5 && d <= 12.6) { P(cx + dx, y0, cz + dz, WATER); if (hash(dx, dz, isl.seed) < 0.12) P(cx + dx, y0 - 1, cz + dz, SEA_LANTERN); }
+        else if (d < 8.5) P(cx + dx, y0, cz + dz, CHERRY_PLANKS);
       }
-      for (const [dx, dz] of [[3, 3], [3, -3], [-3, 3], [-3, -3]]) { P(cx + dx, y0 + 1, cz + dz, CHERRY_LOG, y0 + 4); P(cx + dx * 4 / 3, y0 + 4, cz + dz * 4 / 3, LANTERN); }
-      for (let layer = 0; layer < 4; layer++) {
-        const half = 5 - layer;
-        for (let dx = -half; dx <= half; dx++) for (let dz = -half; dz <= half; dz++) {
-          if (layer < 3 && Math.max(Math.abs(dx), Math.abs(dz)) < half - 1) continue; // hollow roof
-          P(cx + dx, y0 + 5 + layer, cz + dz, layer === 3 ? CHERRY_LEAVES : CHERRY_PLANKS);
+      for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { // four footbridges
+        for (let s = 8; s <= 13; s++) for (let o = -1; o <= 1; o++) P(cx + ax * s + az * o, y0, cz + az * s + ax * o, CHERRY_PLANKS);
+      }
+      for (let tier = 0; tier < 3; tier++) {
+        const half = 5 - tier, base = y0 + 1 + tier * 6;
+        for (const [dx, dz] of [[half, half], [half, -half], [-half, half], [-half, -half]]) P(cx + dx, base, cz + dz, CHERRY_LOG, base + 4);
+        const eave = half + 2;
+        for (let dx = -eave; dx <= eave; dx++) for (let dz = -eave; dz <= eave; dz++) {
+          const edge = Math.max(Math.abs(dx), Math.abs(dz));
+          P(cx + dx, base + 5, cz + dz, edge === eave ? CHERRY_LEAVES : CHERRY_PLANKS);       // the roof, rimmed with blossom
+          if (Math.abs(dx) === eave && Math.abs(dz) === eave) { P(cx + dx, base + 6, cz + dz, CHERRY_LEAVES); P(cx + dx, base + 4, cz + dz, LANTERN); } // upturned corners
         }
       }
-      for (let dz = 5; dz <= 9; dz++) for (let dx = -1; dx <= 1; dx++) P(cx + dx, y0, cz + dz, CHERRY_PLANKS); // footbridge
+      P(cx, y0 + 19, cz, CHERRY_LOG, y0 + 23);
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) P(cx + dx, y0 + 24, cz + dz, CHERRY_LEAVES);
       P(cx, y0 + 1, cz, CHERRY_PLANKS);
       src = [cx, y0 + 2, cz];
     } else if (realm === KRISTALL) {
-      // the crown: a ring of great spires around a hollow
+      // the crown: a ring of great spires, and above the hollow in the middle floats a giant crystal
       const list = [];
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2;
-        spire(isl, list, Math.round(cx + Math.cos(a) * 10), Math.round(cz + Math.sin(a) * 10), 12 + Math.floor(hash(i, 3, isl.seed) * 16));
+      for (let i = 0; i < 11; i++) {
+        const a = (i / 11) * Math.PI * 2;
+        spire(isl, list, Math.round(cx + Math.cos(a) * 14), Math.round(cz + Math.sin(a) * 14), 18 + Math.floor(hash(i, 3, isl.seed) * 24), 3);
       }
       for (const l of list) P(...l);
-      for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) {
+      for (let dx = -6; dx <= 6; dx++) for (let dz = -6; dz <= 6; dz++) {
         const d = Math.hypot(dx, dz);
-        if (d > 5.2) continue;
-        const depth = Math.round(3 * (1 - d / 5.2));
+        if (d > 6.2) continue;
+        const depth = Math.round(3 * (1 - d / 6.2));
         if (depth > 0) P(cx + dx, y0 - depth + 1, cz + dz, AIR, y0 + 4);
         P(cx + dx, y0 - depth, cz + dz, d < 2.5 ? CRYSTAL : DARK);
       }
+      for (let dx = -6; dx <= 6; dx++) for (let dy = -10; dy <= 10; dy++) for (let dz = -6; dz <= 6; dz++) {
+        if (Math.abs(dx) + Math.abs(dy) * 0.62 + Math.abs(dz) <= 6.2) P(cx + dx, y0 + 22 + dy, cz + dz, CRYSTAL);
+      }
       src = [cx, y0 - 2, cz];
     } else if (realm === STURM) {
-      // the eyrie: the highest needle, stairs wind around it up to a nest
+      // the eyrie: the highest needle of all, stairs wind around it up to a great nest
       const summit = top(isl, cx, cz);
       const steps = (summit - isl.y - 2) * 2;
       for (let i = 0; i < steps; i++) {
@@ -524,47 +561,65 @@ function landmarks(world) {
           P(x, y, z, i % 2 ? SLAB_HIGH : SLAB_LOW);
         }
       }
-      for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+      for (let dx = -6; dx <= 6; dx++) for (let dz = -6; dz <= 6; dz++) {
         const d = Math.hypot(dx, dz);
-        if (d > 3.6) continue;
-        P(cx + dx, summit - 2, cz + dz, STORM, summit);
-        P(cx + dx, summit + 1, cz + dz, AIR, summit + 4);
-        if (d > 2.4) P(cx + dx, summit + 1, cz + dz, HAY);
+        if (d > 6.4) continue;
+        P(cx + dx, summit - 3 + Math.round(d * 0.5), cz + dz, STORM, summit); // a platform that widens upwards
+        P(cx + dx, summit + 1, cz + dz, AIR, summit + 5);
+        if (d > 4.6) P(cx + dx, summit + 1, cz + dz, HAY, summit + (d > 5.6 ? 2 : 1));
       }
       src = [cx, summit + 1, cz];
     } else if (realm === RUINEN) {
-      // the observatory: a ring of columns around an altar, half of it fallen
+      // the observatory: a ring of columns around an altar, and above it two great stone rings, tilted like an
+      // instrument for watching the stars
       const brick = (x, z) => { const h = hash(x, z, isl.seed + 5); return h < 0.3 ? MOSSY_BRICKS : h < 0.45 ? CRACKED_BRICKS : BRICKS; };
-      for (let dx = -11; dx <= 11; dx++) for (let dz = -11; dz <= 11; dz++) {
+      for (let dx = -16; dx <= 16; dx++) for (let dz = -16; dz <= 16; dz++) {
         const d = Math.hypot(dx, dz);
-        if (d <= 11 && (d < 9 || hash(dx, dz, isl.seed + 6) < 0.6)) P(cx + dx, y0, cz + dz, d > 6.5 && d < 7.5 ? RUNE : brick(dx, dz));
+        if (d <= 16 && (d < 13 || hash(dx, dz, isl.seed + 6) < 0.6)) P(cx + dx, y0, cz + dz, (d > 9.5 && d < 10.5) || (d > 4.5 && d < 5.5) ? RUNE : brick(dx, dz));
       }
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2, x = Math.round(cx + Math.cos(a) * 9), z = Math.round(cz + Math.sin(a) * 9);
-        const whole = hash(i, 1, isl.seed + 7) < 0.6, height = whole ? 7 : 2 + Math.floor(hash(i, 2, isl.seed + 7) * 3);
-        P(x, y0 + 1, z, BRICKS, y0 + height);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2, x = Math.round(cx + Math.cos(a) * 13), z = Math.round(cz + Math.sin(a) * 13);
+        const whole = hash(i, 1, isl.seed + 7) < 0.65, height = whole ? 11 : 3 + Math.floor(hash(i, 2, isl.seed + 7) * 5);
+        for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) P(x + dx, y0 + 1, z + dz, BRICKS, y0 + height);
         if (whole) {
-          P(x, y0 + height + 1, z, CHISELED);
-          const a2 = ((i + 1) / 10) * Math.PI * 2; // a lintel to the next column
-          if (hash(i, 3, isl.seed + 7) < 0.7) for (let s = 0; s <= 1; s += 0.12) P(Math.round(cx + Math.cos(a + (a2 - a) * s) * 9), y0 + 8, Math.round(cz + Math.sin(a + (a2 - a) * s) * 9), brick(i, Math.round(s * 9)));
+          for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) P(x + dx, y0 + height + 1, z + dz, CHISELED);
+          const a2 = ((i + 1) / 12) * Math.PI * 2; // a lintel to the next column
+          if (hash(i, 3, isl.seed + 7) < 0.7) for (let t = 0; t <= 1; t += 0.08) P(Math.round(cx + Math.cos(a + (a2 - a) * t) * 13), y0 + 12, Math.round(cz + Math.sin(a + (a2 - a) * t) * 13), brick(i, Math.round(t * 12)));
+        }
+      }
+      for (const [radius, tilt, block] of [[11, 0.6, RUNE], [7, -0.9, CHISELED]]) {
+        for (let t = 0; t < Math.PI * 2; t += 0.04) {
+          const x = Math.round(cx + Math.cos(t) * radius), z = Math.round(cz + Math.sin(t) * radius * Math.cos(tilt));
+          const y = Math.round(y0 + 22 + Math.sin(t) * radius * Math.sin(tilt));
+          P(x, y, z, block, y + 1);
         }
       }
       for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) P(cx + dx, y0 + 1, cz + dz, dx || dz ? RUNE : CHISELED);
       src = [cx, y0 + 2, cz];
     } else {
-      // the cloud dome: a hall of firm cloud with four gates and an open eye in the roof
-      for (let dx = -11; dx <= 11; dx++) for (let dy = 0; dy <= 11; dy++) for (let dz = -11; dz <= 11; dz++) {
+      // the cloud dome: a hall of firm cloud with four gates and an open eye in the roof, four towers around
+      // it and a halo floating above
+      for (let dx = -15; dx <= 15; dx++) for (let dy = 0; dy <= 15; dy++) for (let dz = -15; dz <= 15; dz++) {
         const d = Math.hypot(dx, dy, dz);
-        if (d > 11 || d < 9.6) continue;
-        if (dy <= 4 && (Math.abs(dx) <= 1 || Math.abs(dz) <= 1)) continue; // gates
-        if (Math.hypot(dx, dz) < 2.6) continue;                              // the eye
+        if (d > 15 || d < 13.6) continue;
+        if (dy <= 5 && (Math.abs(dx) <= 2 || Math.abs(dz) <= 2)) continue; // gates
+        if (Math.hypot(dx, dz) < 3.6) continue;                              // the eye
         P(cx + dx, y0 + 1 + dy, cz + dz, FIRM);
       }
-      for (const [dx, dz] of [[5, 5], [5, -5], [-5, 5], [-5, -5]]) P(cx + dx, y0, cz + dz, SEA_LANTERN);
+      for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const tx = cx + sx * 15, tz = cz + sz * 15;
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) P(tx + dx, y0 + 1, tz + dz, FIRM, y0 + 30);
+        for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) for (let dz = -3; dz <= 3; dz++) {
+          if (Math.hypot(dx, dy, dz) <= 3.3) P(tx + dx, y0 + 33 + dy, tz + dz, dx === 0 && dz === 0 && dy === 0 ? SEA_LANTERN : FIRM);
+        }
+      }
+      for (let t = 0; t < Math.PI * 2; t += 0.05) P(Math.round(cx + Math.cos(t) * 9), y0 + 26, Math.round(cz + Math.sin(t) * 9), FIRM, y0 + 27);
+      for (const [dx, dz] of [[6, 6], [6, -6], [-6, 6], [-6, -6]]) P(cx + dx, y0, cz + dz, SEA_LANTERN);
       P(cx, y0 + 1, cz, FIRM);
       src = [cx, y0 + 2, cz];
     }
     P(src[0], src[1], src[2], SOURCES[realm]);
+    P(src[0], src[1] + 1, src[2], BEAMS[realm], BEAM_TOP); // seen from afar: here is what this realm keeps
     world.sources[realm] = { x: src[0], y: src[1], z: src[2] };
   }
 }
@@ -607,15 +662,28 @@ function links(world) {
     for (let k = 0; k < nodes.length; k++) if (k !== i && gap(nodes[i], nodes[k]) < g) { g = gap(nodes[i], nodes[k]); near = k; }
     if (near >= 0) add(i, near);
   }
-  let bridges = 0, stones = 0;
+  // ... and from the start island one way into every realm, whatever the distance
+  const forced = new Set();
+  for (let realm = 1; realm <= 6; realm++) {
+    let near = -1, g = Infinity;
+    for (let k = 1; k < nodes.length; k++) {
+      let turn = Math.abs(Math.atan2(nodes[k].z, nodes[k].x) - realmAngle(realm));
+      if (turn > Math.PI) turn = Math.PI * 2 - turn;
+      if (turn < 0.42 && gap(nodes[0], nodes[k]) < g) { g = gap(nodes[0], nodes[k]); near = k; }
+    }
+    if (near > 0) { add(0, near); forced.add(nodes[near]); }
+  }
+  let bridges = 0, stones = 0, fromStart = 0;
   for (const [a, c] of edges.values()) {
     const A = rim(a, c.x, c.z), C = rim(c, a.x, a.z);
     const len = Math.hypot(C[0] - A[0], C[2] - A[2]), dy = C[1] - A[1];
     if (len < 3) continue;
     if (len <= 56 && Math.abs(dy) <= len * 0.55) { bridge(world, a.realm, A, C, len); bridges++; }
-    else if (len <= 230 && Math.abs(dy) <= Math.floor(len / 3) - 1) { steppingStones(world, a.realm, A, C, len); stones++; }
+    else if ((len <= 230 && Math.abs(dy) <= Math.floor(len / 3) - 1) || (a.start && forced.has(c))) { steppingStones(world, a.realm, A, C, len); stones++; }
+    else continue;
+    if (a.start || c.start) fromStart++;
   }
-  world.links = { bridges, stones };
+  world.links = { bridges, stones, fromStart };
 }
 
 function bridge(world, realm, A, C, len) {
@@ -719,8 +787,8 @@ export function* genRegionJob(world, rx, rz) {
   return ops;
 }
 
-/** Where a player stands after arriving: the middle of the start island. */
+/** Where a player stands after arriving: on the start island, a few steps south of the altar. */
 export function spawnPoint(world) {
-  const col = islandColumn(world.islands[0], START.x, START.z);
-  return { x: START.x + 0.5, y: col.top + 1, z: START.z + 0.5 };
+  const col = islandColumn(world.islands[0], START.x, START.z + 4);
+  return { x: START.x + 0.5, y: col.top + 1, z: START.z + 4.5 };
 }
