@@ -240,6 +240,8 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
 
 ## Offen
 
-Im Spiel noch nicht gesehen: das Himmelstor (Bauen, Entzünden, Bild, Hin- und Rückweg) und der erwachte Altar.
+Im Spiel bestätigt (2.12.2026): Himmelstor bauen, entzünden, Bild von beiden Seiten, Hin- und Rückweg.
+Noch nicht gesehen: der erwachte Altar mit allen sechs Säulen, `/skybound` als Spieler ohne Operator-Rechte, die
+Rezepte im Überlebensmodus.
 Danach: Wesen der Inseln, der Wal aus Blöcken mit Parasit, Befreien mit dem
 Himmelsherz, Reiten, Vibrant Visuals als Zugabe.
