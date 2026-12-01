@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "mcfs:skybound"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#8ea2ec"
+      },
+      "minecraft:fog_appearance": {
+        "fog_identifier": "mcfs:skybound"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#62b6e6"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#7dbb58"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#6aa84c"
+      }
+    }
+  }
+}

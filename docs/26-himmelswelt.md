@@ -1,6 +1,6 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 1.0.1 (Verhalten) + `mcportal_skybound_rp` 1.0.1 (Grafik) ·
+Stand: 2026-12-01 · Packs `mcportal_skybound` 1.1.0 (Verhalten) + `mcportal_skybound_rp` 1.1.0 (Grafik) ·
 im Spiel: `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
@@ -38,7 +38,12 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
 
 ## Wie es funktioniert
 
-- `mcportal_skybound/dimensions/skybound.json`: die Dimension, Höhe −64 bis 320, leer, Biom Ebene.
+- `mcportal_skybound/dimensions/skybound.json`: die Dimension, Höhe −64 bis 320, leer, Biom `mcfs:skybound`.
+- `mcportal_skybound/biomes/skybound.biome.json` und `mcportal_skybound_rp/biomes/skybound.client_biome.json`: ein
+  eigenes Biom nur für diese Dimension (lädt auf 1.26.66 ohne Experimente-Schalter). Es regnet dort nicht. Das
+  Grafik-Pack gibt ihm einen violettblauen Himmel und den Dunst `mcfs:skybound`
+  (`fogs/mcfs_skybound_fog_setting.json`): ab 100 Blöcken zart, ab 420 dicht, in warmem Rosé. Der Dunst versteckt
+  auch den Rand des Wolkenmeers.
 - `mcportal_skybound/scripts/gen.js`: der Generator, ohne Minecraft-Importe, läuft im Spiel und in Node. Aus einem
   Seed entstehen 87 Inseln (eine Startinsel, drei große, viele mittlere und kleine, dazu schwebende Brocken) im
   Umkreis von 320 Blöcken und das Wolkenmeer um Höhe 44. Er liefert die Welt in Regionen von 64 × 64 Blöcken als
@@ -49,6 +54,8 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
   vier Minuten. Reisen geht, sobald die neun Regionen um die Startinsel stehen.
 - `mcportal_skybound/blocks/`: sechs eigene Blöcke – Himmelsstein, dunkler, heller und bemooster Himmelsstein,
   Himmelskristall (leuchtet, Licht 10) und Wolke (ohne Kollision, man fällt hindurch).
+- **Wasserfälle** setzt der Generator als feste Wassersäule vom Inselrand bis in die Wolken oder auf eine Insel
+  darunter. Eine einzelne Quelle fließt erst los, wenn ein Spieler in der Nähe ist, und wäre von weitem unsichtbar.
 - `mcportal_skybound_rp/`: die Texturen (16 × 16), Blocknamen deutsch und englisch, Klänge der Blöcke.
 - `mcportal/tools/make_skybound.py` zeichnet die Texturen und schreibt die Block-Dateien. Keine fremde Grafik.
 - `mcportal/tools/skybound_preview.mjs` zeichnet die Welt als Bilder (von oben, von Süden, Startinsel), weil ein

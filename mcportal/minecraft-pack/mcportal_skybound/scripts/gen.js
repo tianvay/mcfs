@@ -191,19 +191,29 @@ function islandFeatures(world, isl) {
     if (isl.start && Math.hypot(x - isl.x, z - isl.z) < 4) continue;
     put(x, col.top + 1, z, h < 0.012 ? ALLIUM : h < 0.03 ? BLUET : SHORT_GRASS);
   }
-  // waterfalls: a source in the rim, the game lets it pour down into the clouds
+  // waterfalls: a source in the rim and a column of water outside of it, down into the clouds or onto an island
+  // below. A lone source would only start to flow once a player comes near, and nobody would see it from afar.
   if (isl.r >= 17) {
     const falls = isl.r >= 28 ? 3 : hash(isl.x, isl.z, isl.seed + 51) < 0.7 ? 1 : 2;
     for (let i = 0; i < falls; i++) {
       const ang = hash(i, isl.r, isl.seed + 52) * Math.PI * 2;
-      let last = null;
-      for (let d = 2; d < isl.r * 1.3; d++) {
+      let last = null, out = null;
+      for (let d = 2; d < isl.r * 1.4; d++) {
         const x = Math.round(isl.x + Math.cos(ang) * d), z = Math.round(isl.z + Math.sin(ang) * d);
         const col = islandColumn(isl, x, z);
-        if (!col) break;
+        if (!col) { out = [x, z]; break; }
         last = [x, col.top, z];
       }
-      if (last) put(last[0], last[1], last[2], WATER);
+      if (!last || !out) continue;
+      put(last[0], last[1], last[2], WATER);
+      const cloud = cloudRun(world, out[0], out[1]);
+      let end = cloud ? cloud[0] : CLOUD_Y - 8;
+      for (const o of world.islands) {
+        if (o === isl) continue;
+        const col = islandColumn(o, out[0], out[1]);
+        if (col && col.top < last[1]) end = Math.max(end, col.top + 1);
+      }
+      list.push([out[0], end, out[1], WATER, last[1]]);
     }
   }
   return list;
@@ -264,8 +274,8 @@ export function genRegion(world, rx, rz) {
     }
   }
   for (const isl of near) {
-    for (const [x, y, z, b] of islandFeatures(world, isl)) {
-      if (x >= x0 && x <= x1 && z >= z0 && z <= z1) ops.push([x, y, z, x, y, z, b]);
+    for (const [x, y, z, b, y1] of islandFeatures(world, isl)) { // y1: top of a column, else a single block
+      if (x >= x0 && x <= x1 && z >= z0 && z <= z1) ops.push([x, y, z, x, y1 ?? y, z, b]);
     }
   }
   return ops;

@@ -15,7 +15,7 @@ import { BLOCKS, CLOUD_Y, REGION, genRegion, makeWorld, regions, spawnPoint } fr
 const TAG = "[mcportal-skybound]";
 const DIM = "mcfs:skybound";
 const SEED = 1;                    // the islands were looked at with this seed (tools/skybound_preview.mjs)
-const GEN_VERSION = 1;             // raise when gen.js changes what an existing world would get
+const GEN_VERSION = 2;             // raise when gen.js changes what an existing world would get
 const FALL_Y = CLOUD_Y - 16;       // below the clouds the player is put back
 const READY_AFTER = 9;             // regions around the start island that must stand before anyone may travel
 
