@@ -1,6 +1,6 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 1.0.0 (Verhalten) + `mcportal_skybound_rp` 1.0.0 (Grafik) ·
+Stand: 2026-12-01 · Packs `mcportal_skybound` 1.0.1 (Verhalten) + `mcportal_skybound_rp` 1.0.1 (Grafik) ·
 im Spiel: `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
@@ -97,6 +97,12 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
   der Startinsel ist Gras.
 - Im Spiel (Probe-Stand): Hinreise, Absturzschutz, Tod (Aufwachen in der Oberwelt), wandernde Sonne.
 - Portal-Tests: `python -m unittest discover -s tests` (147 Tests), darunter die zehnte Funktion im Tab „Funktionen“.
+
+## Stolperstein: Version des Grafik-Packs
+
+Minecraft-Clients behalten ein Grafik-Pack unter UUID und Version im Zwischenspeicher. Ändert sich der Inhalt ohne
+neue Version, zeigen sie den alten Stand, bei neuen Blöcken das schwarz-magentafarbene Schachbrett. **Jede Änderung
+am Grafik-Pack braucht eine neue Version** (und die passende Abhängigkeit im Verhaltenspack).
 
 ## Offen
 
