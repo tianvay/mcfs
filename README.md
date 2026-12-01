@@ -72,7 +72,7 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 23. [Tagesaufgaben](docs/23-tagesaufgaben.md) – jeden Tag drei eigene Aufgaben mit Sterntalern, `/aufgaben`, Kachel im Portal, M24
 24. [Neue Stände von Portal und Packs erkennen](docs/24-portal-und-packs-pruefen.md) – Karte im Tab „Server“ mit Neuerungen und den Befehlen zum Aktualisieren, M25
 25. [Taucherhelm](docs/25-taucherhelm.md) – Kupferhelm aus dem Shop: unter Wasser Meereskraft und klare Sicht, dafür enges Sichtfeld und keine Rüstung, M26
-26. [Himmelswelt](docs/26-himmelswelt.md) – eigene Dimension mit schwebenden Inseln über einem Wolkenmeer, `/skybound`, M27 (in Arbeit)
+26. [Himmelswelt](docs/26-himmelswelt.md) – eigene Dimension: sechs Reiche aus schwebenden Inseln über einem Wolkenmeer, sechs Fundstücke, Himmelsherz, `/skybound`, M27 (in Arbeit)
 
 ## Grundsätze
 

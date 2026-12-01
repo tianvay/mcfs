@@ -9,7 +9,7 @@
         "sky_color": "#8ea2ec"
       },
       "minecraft:fog_appearance": {
-        "fog_identifier": "mcfs:skybound"
+        "fog_identifier": "mcfs:sky_wiesen"
       },
       "minecraft:water_appearance": {
         "surface_color": "#62b6e6"

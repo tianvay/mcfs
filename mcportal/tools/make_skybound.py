@@ -1,11 +1,13 @@
-"""Blocks of the sky dimension (pack mcportal_skybound): 16x16 textures, block definitions, texture atlas, names.
+"""Blocks and items of the sky dimension (pack mcportal_skybound): 16x16 textures, definitions, atlases, names, haze.
 
-    python mcportal/tools/make_skybound.py
+    python mcportal/tools/make_skybound.py [contact-sheet.png]
 
-Everything is drawn by this script - no outside art. Run it again after changing a block; it overwrites
-blocks/*.json in the behavior pack and textures/, blocks.json, texts/ in the graphics pack.
+Everything is drawn by this script - no outside art. Run it again after a change; it overwrites blocks/, items/,
+recipes/ in the behavior pack and textures/, blocks.json, texts/, fogs/ in the graphics pack.
+Remember: every change to the graphics pack needs a new version in both manifests (docs/26-himmelswelt.md).
 """
 import json
+import math
 import random
 from pathlib import Path
 
@@ -14,9 +16,22 @@ from PIL import Image
 PACKS = Path(__file__).resolve().parent.parent / "minecraft-pack"
 BP, RP = PACKS / "mcportal_skybound", PACKS / "mcportal_skybound_rp"
 
+# realm colours: (dark, mid, light)
+VIOLET = ((70, 30, 120), (150, 90, 220), (230, 200, 255))
+STORMY = ((50, 60, 76), (120, 140, 165), (225, 235, 250))
+WHITE = ((170, 180, 215), (225, 230, 248), (255, 255, 255))
+PINK = ((150, 70, 120), (236, 150, 200), (255, 228, 242))
+EMBER = ((130, 40, 20), (232, 120, 36), (255, 220, 110))
+TEAL = ((20, 80, 86), (60, 190, 180), (190, 250, 240))
+
 
 def clamp(v):
     return max(0, min(255, int(round(v))))
+
+
+def px(img, x, y, c, a=255):
+    if 0 <= x < 16 and 0 <= y < 16:
+        img.putpixel((x, y), (clamp(c[0]), clamp(c[1]), clamp(c[2]), a))
 
 
 def stone(seed, base, crack, speck, moss=None):
@@ -34,7 +49,7 @@ def stone(seed, base, crack, speck, moss=None):
                 c = [speck[i] for i in range(3)]
             if moss and (y < 3 + rnd.randrange(0, 4) and rnd.random() < 0.85 - y * 0.09 or rnd.random() < 0.05):
                 c = [moss[i] + rnd.uniform(-12, 12) for i in range(3)]
-            img.putpixel((x, y), (clamp(c[0]), clamp(c[1]), clamp(c[2]), 255))
+            px(img, x, y, c)
     return img
 
 
@@ -49,23 +64,111 @@ def crystal(seed):
             c = (70 + 150 * t, 30 + 100 * t, 120 + 135 * t)
             if (x * 3 + y) % 11 == 0 and rnd.random() < 0.5:
                 c = (240, 220, 255)
-            img.putpixel((x, y), (clamp(c[0]), clamp(c[1]), clamp(c[2]), 255))
+            px(img, x, y, c)
     return img
 
 
-def cloud(seed):
+def cloud(seed, lift=0):
     """Soft white with a hint of rose and violet, in big blotches so it does not look like noise."""
     rnd = random.Random(seed)
     img = Image.new("RGBA", (16, 16))
     for x in range(16):
         for y in range(16):
             blot = ((x // 5) * 3 + (y // 4) * 5) % 4
-            d = [0, -5, -9, -3][blot] + rnd.uniform(-2, 2)
-            img.putpixel((x, y), (clamp(244 + d), clamp(238 + d * 1.2), clamp(247 + d * 0.6), 255))
+            d = [0, -5, -9, -3][blot] + rnd.uniform(-2, 2) + lift
+            px(img, x, y, (244 + d, 238 + d * 1.2, 247 + d * 0.6))
     return img
 
 
-#  id                  German name          English name        texture, sound, hardness, extra components
+def storm(seed):
+    """Slate of the storm cliffs with a pale vein, like a frozen flash of lightning."""
+    img = stone(seed, (94, 104, 116), (62, 70, 82), (130, 142, 156))
+    rnd = random.Random(seed + 1)
+    x = rnd.randrange(2, 6)
+    for y in range(16):
+        px(img, x, y, (206, 222, 240))
+        if rnd.random() < 0.6:
+            x += rnd.choice((-1, 1, 1))
+            px(img, x, y, (170, 190, 215))
+    return img
+
+
+def rune(seed):
+    """Dark sky stone, carved: a turquoise sign that glows faintly."""
+    img = stone(seed, (60, 68, 92), (40, 46, 66), (84, 94, 120))
+    for x, y in [(4, 3), (4, 4), (4, 5), (4, 6), (4, 7), (4, 8), (4, 9), (4, 10), (4, 11), (5, 3), (6, 4), (7, 5), (8, 6), (7, 7), (6, 8), (5, 8),
+                 (10, 4), (10, 5), (10, 6), (10, 7), (10, 8), (10, 9), (10, 10), (10, 11), (11, 11), (12, 10), (9, 12), (11, 4), (12, 5)]:
+        px(img, x, y, TEAL[1])
+    for x, y in [(4, 3), (8, 6), (10, 4), (12, 10)]:
+        px(img, x, y, TEAL[2])
+    return img
+
+
+def emblem(shape):
+    """Points (x, y, shade 0-2) of a small sign, used on the keepsake blocks and as the item pictures."""
+    pts = []
+    for x in range(16):
+        for y in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            if shape == "gem":            # a cut crystal
+                if abs(dx) + abs(dy) * 0.8 <= 6:
+                    pts.append((x, y, 2 if dx + dy < -3 else 0 if dx + dy > 3 else 1))
+            elif shape == "feather":      # a quill from lower left to upper right
+                t = (dx - dy) / 2
+                w = abs(dx + dy) / 2
+                if -6 <= t <= 6 and w <= max(0.4, 2.6 - abs(t - 1) * 0.42):
+                    pts.append((x, y, 2 if w < 0.6 else 1 if (x + y) % 3 else 0))
+            elif shape == "skein":        # a ball of silk
+                d = math.hypot(dx, dy)
+                if d <= 6:
+                    pts.append((x, y, 0 if (x * 2 + y) % 5 == 0 else 2 if dx + dy < -2 else 1))
+            elif shape == "pearl":
+                d = math.hypot(dx, dy)
+                if d <= 5.2:
+                    pts.append((x, y, 2 if math.hypot(dx + 2, dy + 2) < 2 else 0 if d > 4.2 and dx + dy > 0 else 1))
+            elif shape == "leaf":         # a pointed leaf with a midrib
+                if abs(dx + dy) / 2 <= 6.5 and abs(dx - dy) / 2 <= 3.4 * math.cos(((dx + dy) / 2) * 0.24) + 0.2:
+                    pts.append((x, y, 2 if abs(dx - dy) < 1 else 0 if (dx - dy) > 2.5 else 1))
+            elif shape == "tablet":       # a stone with a carved sign
+                if 3 <= x <= 12 and 2 <= y <= 13 and not ((x, y) in ((3, 2), (12, 2), (3, 13), (12, 13))):
+                    sign = (x in (6, 9) and 4 <= y <= 11) or (y == 7 and 6 <= x <= 9) or (x, y) in ((7, 4), (8, 5))
+                    pts.append((x, y, 2 if sign else 0 if x in (3, 12) or y in (2, 13) else 1))
+            elif shape == "heart":
+                hx, hy = dx / 6.2, -(dy - 1) / 6.2
+                if (hx * hx + hy * hy - 0.55) ** 3 - hx * hx * hy ** 3 <= 0:
+                    pts.append((x, y, 2 if dx < -1 and dy < -1 else 0 if dx > 2 and dy > 1 else 1))
+    return pts
+
+
+def source(seed, shape, colours):
+    """A keepsake block: dark carved frame, the sign of its realm glowing in the middle."""
+    img = stone(seed, (46, 50, 70), (30, 34, 50), (70, 76, 100))
+    for i in range(16):
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            px(img, x, y, colours[0])
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        px(img, x, y, colours[2])
+    for x, y, s in emblem(shape):
+        if 2 <= x <= 13 and 2 <= y <= 13:
+            px(img, x, y, colours[s])
+    return img
+
+
+def item(shape, colours, rainbow=False):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    pts = emblem(shape)
+    inside = {(x, y) for x, y, _ in pts}
+    for x, y, s in pts:
+        c = colours[s]
+        if rainbow:  # the sky heart carries the colours of all six realms
+            band = [VIOLET, STORMY, WHITE, PINK, EMBER, TEAL][int(((math.atan2(y - 8.5, x - 7.5) + math.pi) / (2 * math.pi)) * 6) % 6]
+            c = band[1] if s == 1 else band[0] if s == 0 else (255, 250, 235)
+        edge = any((x + ax, y + ay) not in inside for ax, ay in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        px(img, x, y, [v * 0.55 for v in c] if edge else c)
+    return img
+
+
+#  id, German name, English name, texture, sound, hardness, extra components
 BLOCKS = [
     ("sky_stone", "Himmelsstein", "Sky Stone",
      lambda: stone(1, (86, 98, 122), (58, 66, 90), (120, 132, 156)), "stone", 1.5, {"minecraft:map_color": "#56627a"}),
@@ -82,6 +185,26 @@ BLOCKS = [
      lambda: cloud(6), "powder_snow", None,
      {"minecraft:map_color": "#f0ecf5", "minecraft:collision_box": False, "minecraft:selection_box": False,
       "minecraft:light_dampening": 2}),
+    ("cloud_firm", "Feste Wolke", "Firm Cloud",
+     lambda: cloud(7, lift=6), "snow", 0.4, {"minecraft:map_color": "#fafaff", "minecraft:light_dampening": 4}),
+    ("storm_stone", "Sturmschiefer", "Storm Slate",
+     lambda: storm(8), "deepslate", 2.0, {"minecraft:map_color": "#5e6874"}),
+    ("rune_stone", "Runenstein-Block", "Rune Stone Block",
+     lambda: rune(9), "stone", 2.0, {"minecraft:map_color": "#3cbeb4", "minecraft:light_emission": 6}),
+]
+#  realm id, shape of the sign, colours, block name, item id, item name (German, English)
+REALMS = [
+    ("kristall", "gem", VIOLET, "Kristalldruse", "kristallkern", "Kristallkern", "Crystal Core"),
+    ("sturm", "feather", STORMY, "Sturmnest", "sturmfeder", "Sturmfeder", "Storm Feather"),
+    ("wolken", "skein", WHITE, "Seidenkokon", "wolkenseide", "Wolkenseide", "Cloud Silk"),
+    ("kirsch", "pearl", PINK, "Perlmuschel", "bluetenperle", "Blütenperle", "Blossom Pearl"),
+    ("herbst", "leaf", EMBER, "Glutknospe", "glutblatt", "Glutblatt", "Ember Leaf"),
+    ("ruinen", "tablet", TEAL, "Runenaltar", "runenstein", "Runenstein", "Rune Stone"),
+]
+#  haze per realm: fog id suffix, colour (also the colour of the sky by day), start, end
+FOGS = [
+    ("wiesen", "#a9b7ee", 100, 420), ("kristall", "#7f6fd0", 60, 300), ("sturm", "#6c7686", 16, 170),
+    ("wolken", "#dfe8fb", 70, 300), ("kirsch", "#f0bcd8", 90, 380), ("herbst", "#eebf8c", 90, 380), ("ruinen", "#aebfa0", 70, 320),
 ]
 
 
@@ -93,11 +216,20 @@ def write_json(path, obj):
 
 
 def main():
-    atlas, sounds, de, en = {}, {"format_version": "1.21.40"}, [], []
-    for name, de_name, en_name, draw, sound, hardness, extra in BLOCKS:
+    atlas, sounds, de, en, items_atlas, pictures = {}, {"format_version": "1.21.40"}, [], [], {}, []
+    blocks = list(BLOCKS)
+    for i, (realm, shape, colours, block_name, _, _, _) in enumerate(REALMS):
+        # keepsake blocks: cannot be broken, glow, are found by their light
+        blocks.append((f"source_{realm}", block_name, block_name, (lambda s=shape, c=colours, n=i: source(20 + n, s, c)), "amethyst_block", None,
+                       {"minecraft:map_color": "#%02x%02x%02x" % colours[1], "minecraft:light_emission": 13}))
+    for old in (BP / "blocks").glob("*.json"):
+        old.unlink()
+    for name, de_name, en_name, draw, sound, hardness, extra in blocks:
         tex = f"mcfs_{name}"
         (RP / "textures/blocks").mkdir(parents=True, exist_ok=True)
-        draw().save(RP / f"textures/blocks/{tex}.png")
+        img = draw()
+        img.save(RP / f"textures/blocks/{tex}.png")
+        pictures.append(img)
         atlas[tex] = {"textures": f"textures/blocks/{tex}"}
         sounds[f"mcfs:{name}"] = {"sound": sound}
         de.append(f"tile.mcfs:{name}.name={de_name}")
@@ -112,23 +244,60 @@ def main():
         write_json(BP / f"blocks/{name}.json", {"format_version": "1.21.90", "minecraft:block": {
             "description": {"identifier": f"mcfs:{name}", "menu_category": {"category": "nature"}},
             "components": components}})
+
+    # the six keepsakes and the sky heart
+    things = [(item_id, de_name, en_name, shape, colours, False) for _, shape, colours, _, item_id, de_name, en_name in REALMS]
+    things.append(("himmelsherz", "Himmelsherz", "Sky Heart", "heart", EMBER, True))
+    for old in (BP / "items").glob("*.json"):
+        old.unlink()
+    for item_id, de_name, en_name, shape, colours, heart in things:
+        tex = f"mcfs_{item_id}"
+        (RP / "textures/items").mkdir(parents=True, exist_ok=True)
+        img = item(shape, colours, rainbow=heart)
+        img.save(RP / f"textures/items/{tex}.png")
+        pictures.append(img)
+        items_atlas[tex] = {"textures": f"textures/items/{tex}"}
+        de.append(f"item.mcfs:{item_id}={de_name}")
+        en.append(f"item.mcfs:{item_id}={en_name}")
+        write_json(BP / f"items/{item_id}.json", {"format_version": "1.21.50", "minecraft:item": {
+            "description": {"identifier": f"mcfs:{item_id}", "menu_category": {"category": "items"}},
+            "components": {"minecraft:icon": tex, "minecraft:display_name": {"value": de_name},
+                           "minecraft:max_stack_size": 1, **({"minecraft:glint": True} if heart else {})}}})
+    write_json(BP / "recipes/himmelsherz.json", {"format_version": "1.20.10", "minecraft:recipe_shapeless": {
+        "description": {"identifier": "mcfs:himmelsherz"}, "tags": ["crafting_table"],
+        "ingredients": [{"item": f"mcfs:{r[4]}"} for r in REALMS],
+        "unlock": [{"item": f"mcfs:{r[4]}"} for r in REALMS],
+        "result": {"item": "mcfs:himmelsherz", "count": 1}}})
+
     write_json(RP / "textures/terrain_texture.json", {"resource_pack_name": "mcfs_skybound", "texture_name": "atlas.terrain",
                                                       "padding": 8, "num_mip_levels": 4, "texture_data": atlas})
+    write_json(RP / "textures/item_texture.json", {"resource_pack_name": "mcfs_skybound", "texture_name": "atlas.items",
+                                                   "texture_data": items_atlas})
     write_json(RP / "blocks.json", sounds)
     write_json(RP / "texts/languages.json", ["de_DE", "en_US"])
     for lang, lines in (("de_DE", de), ("en_US", en)):
         with open(RP / f"texts/{lang}.lang", "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
-    # contact sheet to look at the textures (8x, not part of the pack)
-    sheet = Image.new("RGBA", (len(BLOCKS) * 136 + 8, 144), (30, 30, 46, 255))
-    for i, b in enumerate(BLOCKS):
-        sheet.paste(Image.open(RP / f"textures/blocks/mcfs_{b[0]}.png").resize((128, 128), Image.NEAREST), (8 + i * 136, 8))
-    return sheet
+    for old in (RP / "fogs").glob("*.json"):
+        old.unlink()
+    for realm, colour, start, end in FOGS:
+        write_json(RP / f"fogs/mcfs_sky_{realm}_fog_setting.json", {"format_version": "1.16.100", "minecraft:fog_settings": {
+            "description": {"identifier": f"mcfs:sky_{realm}"},
+            "distance": {"air": {"fog_start": float(start), "fog_end": float(end), "fog_color": colour, "render_distance_type": "fixed"},
+                         "water": {"fog_start": 0.0, "fog_end": 40.0, "fog_color": "#3f7fb0", "render_distance_type": "fixed"}}}})
+
+    # contact sheet to look at the pictures (6x, not part of the pack)
+    cols = 8
+    sheet = Image.new("RGBA", (cols * 104 + 8, ((len(pictures) + cols - 1) // cols) * 104 + 8), (30, 30, 46, 255))
+    for i, img in enumerate(pictures):
+        big = img.resize((96, 96), Image.NEAREST)
+        sheet.paste(big, (8 + (i % cols) * 104, 8 + (i // cols) * 104), big)
+    return sheet, len(blocks), len(things)
 
 
 if __name__ == "__main__":
     import sys
-    sheet = main()
+    sheet, n_blocks, n_items = main()
     if len(sys.argv) > 1:
         sheet.save(sys.argv[1])
-    print(f"{len(BLOCKS)} Blöcke geschrieben")
+    print(f"{n_blocks} Bloecke, {n_items} Gegenstaende geschrieben")

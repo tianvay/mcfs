@@ -2,11 +2,11 @@
   "format_version": 2,
   "header": {
     "name": "Family Portal Himmelswelt (Grafik)",
-    "description": "Texturen der Blöcke der Himmelswelt.",
+    "description": "Texturen, Namen und Dunst der Himmelswelt.",
     "uuid": "9ff433e4-49e5-4865-873d-d66d2287a185",
     "version": [
-      1,
       2,
+      0,
       0
     ],
     "min_engine_version": [
@@ -20,8 +20,8 @@
       "type": "resources",
       "uuid": "d14fd1e7-780b-49c1-9eca-40be0f31476e",
       "version": [
-        1,
         2,
+        0,
         0
       ]
     }

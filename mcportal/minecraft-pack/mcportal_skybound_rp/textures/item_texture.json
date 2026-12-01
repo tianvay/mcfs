@@ -1,0 +1,27 @@
+{
+  "resource_pack_name": "mcfs_skybound",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "mcfs_kristallkern": {
+      "textures": "textures/items/mcfs_kristallkern"
+    },
+    "mcfs_sturmfeder": {
+      "textures": "textures/items/mcfs_sturmfeder"
+    },
+    "mcfs_wolkenseide": {
+      "textures": "textures/items/mcfs_wolkenseide"
+    },
+    "mcfs_bluetenperle": {
+      "textures": "textures/items/mcfs_bluetenperle"
+    },
+    "mcfs_glutblatt": {
+      "textures": "textures/items/mcfs_glutblatt"
+    },
+    "mcfs_runenstein": {
+      "textures": "textures/items/mcfs_runenstein"
+    },
+    "mcfs_himmelsherz": {
+      "textures": "textures/items/mcfs_himmelsherz"
+    }
+  }
+}

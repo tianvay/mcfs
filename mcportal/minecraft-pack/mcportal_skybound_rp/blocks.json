@@ -17,5 +17,32 @@
   },
   "mcfs:cloud": {
     "sound": "powder_snow"
+  },
+  "mcfs:cloud_firm": {
+    "sound": "snow"
+  },
+  "mcfs:storm_stone": {
+    "sound": "deepslate"
+  },
+  "mcfs:rune_stone": {
+    "sound": "stone"
+  },
+  "mcfs:source_kristall": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:source_sturm": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:source_wolken": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:source_kirsch": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:source_herbst": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:source_ruinen": {
+    "sound": "amethyst_block"
   }
 }

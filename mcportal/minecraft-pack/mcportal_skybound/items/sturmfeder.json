@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mcfs:sturmfeder",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mcfs_sturmfeder",
+      "minecraft:display_name": {
+        "value": "Sturmfeder"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

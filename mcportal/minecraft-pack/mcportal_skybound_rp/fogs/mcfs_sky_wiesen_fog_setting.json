@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "mcfs:sky_wiesen"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 100.0,
+        "fog_end": 420.0,
+        "fog_color": "#a9b7ee",
+        "render_distance_type": "fixed"
+      },
+      "water": {
+        "fog_start": 0.0,
+        "fog_end": 40.0,
+        "fog_color": "#3f7fb0",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

@@ -21,6 +21,33 @@
     },
     "mcfs_cloud": {
       "textures": "textures/blocks/mcfs_cloud"
+    },
+    "mcfs_cloud_firm": {
+      "textures": "textures/blocks/mcfs_cloud_firm"
+    },
+    "mcfs_storm_stone": {
+      "textures": "textures/blocks/mcfs_storm_stone"
+    },
+    "mcfs_rune_stone": {
+      "textures": "textures/blocks/mcfs_rune_stone"
+    },
+    "mcfs_source_kristall": {
+      "textures": "textures/blocks/mcfs_source_kristall"
+    },
+    "mcfs_source_sturm": {
+      "textures": "textures/blocks/mcfs_source_sturm"
+    },
+    "mcfs_source_wolken": {
+      "textures": "textures/blocks/mcfs_source_wolken"
+    },
+    "mcfs_source_kirsch": {
+      "textures": "textures/blocks/mcfs_source_kirsch"
+    },
+    "mcfs_source_herbst": {
+      "textures": "textures/blocks/mcfs_source_herbst"
+    },
+    "mcfs_source_ruinen": {
+      "textures": "textures/blocks/mcfs_source_ruinen"
     }
   }
 }

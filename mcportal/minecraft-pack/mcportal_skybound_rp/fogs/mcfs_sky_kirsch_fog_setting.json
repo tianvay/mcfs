@@ -2,13 +2,13 @@
   "format_version": "1.16.100",
   "minecraft:fog_settings": {
     "description": {
-      "identifier": "mcfs:skybound"
+      "identifier": "mcfs:sky_kirsch"
     },
     "distance": {
       "air": {
-        "fog_start": 100.0,
-        "fog_end": 420.0,
-        "fog_color": "#a9b7ee",
+        "fog_start": 90.0,
+        "fog_end": 380.0,
+        "fog_color": "#f0bcd8",
         "render_distance_type": "fixed"
       },
       "water": {
