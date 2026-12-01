@@ -409,6 +409,8 @@ function frameBlocks(g) {
   for (let h = 0; h < 3; h++) out.push({ x: g.x - d.x, y: g.y + h, z: g.z - d.z }, { x: g.x + d.x * 2, y: g.y + h, z: g.z + d.z * 2 });
   return out;
 }
+// Which half of the picture sits left depends on the direction of the gate and on the side one looks from. The
+// picture is drawn so that this does not matter: nothing in it crosses the seam in the middle.
 function opening(g) {
   const d = along(g.axis), out = [];
   for (let h = 0; h < 3; h++) for (let w = 0; w < 2; w++) out.push({ x: g.x + d.x * w, y: g.y + h, z: g.z + d.z * w, tile: (2 - h) * 2 + w });
@@ -570,6 +572,7 @@ system.runInterval(() => {
 
 // ---- for the admin at the console ------------------------------------------------------------------------------------
 //   scriptevent mcfs:skybound selftest                    ground, clouds and biome at the start island, the keepsakes
+//   scriptevent mcfs:skybound gates                       all gates of the world
 //   scriptevent mcfs:skybound wake <realm id>|all         light a pillar without its keepsake; sleep: all dark again
 //   scriptevent mcfs:skybound rebuild                     empty and place all regions again (after a change of gen.js)
 //   scriptevent mcfs:skybound clear x0 y0 z0 x1 y1 z1     fill a box with air (one region at most)
@@ -599,6 +602,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       try { areas.removeTickingArea("skybound_test"); } catch { /* fine */ }
       return log(r);
     }
+    if (what === "gates") return log({ gates: gates().map((g) => `${g.d.replace("minecraft:", "")} ${g.x},${g.y},${g.z} ${g.axis}${g.home ? " home" : ""}`) });
     if (what === "wake") { // light a pillar without a keepsake (for testing): wake <realm id> | all
       const realm = REALMS.findIndex((r) => r.id === n[0]);
       world.setDynamicProperty("sky:lit", n[0] === "all" ? ALL_LIT : realm > 0 ? lit() | (1 << realm) : lit());

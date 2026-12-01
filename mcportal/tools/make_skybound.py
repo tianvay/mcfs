@@ -248,7 +248,7 @@ def portal_picture(frame=0, frames=1, whale=0.07):
 
     island(14, 58, 11, fall=8)
     island(50, 47, 8, fall=-5)
-    island(33, 78, 9)
+    island(17, 82, 6)   # not across the middle (x = 32): the two halves may change sides
     for x in range(W):                                    # the cloud sea
         top = 80 + int(round(3 * math.sin(x * 0.35 + 2 * math.pi * phase) + 2 * math.sin(x * 0.9 + 1 - 4 * math.pi * phase)))
         for y in range(top, H):
@@ -447,11 +447,14 @@ def main():
                        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0},
                        "minecraft:destructible_by_explosion": {"explosion_resistance": 30},
                        "minecraft:map_color": "#c4baa0", "minecraft:light_emission": 3}}})
+    # No whale in the gate: it is wider than a tile, and which half of the picture sits left depends on the
+    # direction of the gate and the side one looks from - the whale came out cut in two. For the same reason
+    # nothing in the picture crosses the seam in the middle (portal_picture keeps the islands inside a half).
     lower = [portal_picture(f, PORTAL_FRAMES, whale=None) for f in range(PORTAL_FRAMES)]
-    upper = [portal_picture(f, WHALE_FRAMES, whale=f / WHALE_FRAMES) for f in range(WHALE_FRAMES)]
-    picture = upper[int(WHALE_FRAMES * WHALE_SHARE * 0.55)]
+    upper = lower
+    picture = lower[0]
     global PORTAL_PICTURE, PORTAL_FILM
-    PORTAL_PICTURE, PORTAL_FILM = picture, upper
+    PORTAL_PICTURE, PORTAL_FILM = picture, lower
     flipbooks = json.load(open(RP / "textures/flipbook_textures.json", encoding="utf-8"))
     for tile in range(6):
         # every tile is a strip of all frames, one below the other; the game plays them in step
@@ -462,7 +465,7 @@ def main():
             strip.paste(pic.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32)), (0, f * 32))
         strip.save(RP / f"textures/blocks/mcfs_portal_{tile}.png")
         atlas[f"mcfs_portal_{tile}"] = {"textures": f"textures/blocks/mcfs_portal_{tile}"}
-        flipbooks.append({"flipbook_texture": f"textures/blocks/mcfs_portal_{tile}", "atlas_tile": f"mcfs_portal_{tile}", "ticks_per_frame": 5 if row == 0 else 4,
+        flipbooks.append({"flipbook_texture": f"textures/blocks/mcfs_portal_{tile}", "atlas_tile": f"mcfs_portal_{tile}", "ticks_per_frame": 4,
                           # no cross-fade between frames: it smears the whale and tears it at the seam of two tiles
                           "blend_frames": False})
     write_json(RP / "textures/flipbook_textures.json", flipbooks)

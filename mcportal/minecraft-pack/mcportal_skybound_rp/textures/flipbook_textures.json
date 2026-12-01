@@ -37,13 +37,13 @@
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_0",
     "atlas_tile": "mcfs_portal_0",
-    "ticks_per_frame": 5,
+    "ticks_per_frame": 4,
     "blend_frames": false
   },
   {
     "flipbook_texture": "textures/blocks/mcfs_portal_1",
     "atlas_tile": "mcfs_portal_1",
-    "ticks_per_frame": 5,
+    "ticks_per_frame": 4,
     "blend_frames": false
   },
   {

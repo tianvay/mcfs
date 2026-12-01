@@ -1,6 +1,6 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 2.4.1 (Verhalten) + `mcportal_skybound_rp` 2.4.1 (Grafik) ·
+Stand: 2026-12-01 · Packs `mcportal_skybound` 2.5.0 (Verhalten) + `mcportal_skybound_rp` 2.5.0 (Grafik) ·
 im Spiel: Himmelstor, `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
@@ -42,19 +42,22 @@ Fundstücks, erst grau, nach dem Einsetzen leuchtend und mit eigenem Strahl.
 | **Himmelstor-Stein** | Werkbank: acht Steinziegel um eine Amethystscherbe ergeben vier Steine. Für ein Tor braucht man zehn (ohne Ecken), also drei Durchgänge. |
 | **Rahmen** | Wie beim Netherportal, aber fest in der Größe: eine freie Öffnung **2 breit und 3 hoch**, darum zehn Himmelstor-Steine. Die Ecken dürfen fehlen. Steht überall, auch im Nether oder in der Himmelswelt selbst. |
 | **Himmelsfunke** | Werkbank, formlos: Amethystscherbe, Feder, Glowstonestaub. |
-| **Entzünden** | Mit dem Funken in der Hand einen Stein des Rahmens anklicken. Der Funke wird verbraucht. In der Öffnung erscheint ein Bild der Himmelswelt: der Wal unter Sternen, Inseln mit Wasserfällen, die Sonne über dem Wolkenmeer. |
+| **Entzünden** | Mit dem Funken in der Hand einen Stein des Rahmens anklicken. Der Funke wird verbraucht. In der Öffnung erscheint ein Bild der Himmelswelt: Sterne, Inseln mit Wasserfällen, die Sonne über dem Wolkenmeer. |
 | **Durchgehen** | Zwei Sekunden im Tor stehen. Man landet auf der Startinsel. |
 | **Zurück** | Das feste Tor im Osten der Startinsel (oder jedes selbst gebaute in der Himmelswelt) bringt einen dorthin, wo man aufgebrochen ist. Nach der Ankunft ruht das Tor, bis man es verlassen hat. |
 | **Löschen** | Fehlt ein Stein des Rahmens, erlischt das Tor nach höchstens zwei Sekunden. |
 
 Ein echter Durchblick in die andere Welt geht in Bedrock nicht, deshalb ist es ein gemaltes Bild aus sechs
-Kacheln. **Es bewegt sich** (`flipbook_textures.json`): Die vier unteren Kacheln laufen in einer Schleife von knapp 13
-Sekunden (64 Bilder), dort fließen die Wasserfälle und wogt das Wolkenmeer. Die zwei oberen laufen 30 Sekunden
-(120 Bilder): Sterne funkeln, und der Wal zieht einmal durchs Bild, in zwölf Sekunden von rechts nach links,
-danach bleibt der Himmel 18 Sekunden leer. Der Wal bleibt ganz in den oberen Kacheln, deshalb dürfen die beiden
-Reihen verschieden lang laufen. Das Bild ist etwas dunkler gemalt, als es wirken soll, weil das Spiel
-leuchtende Blöcke heller zeigt (das Tor hat Licht 7). Von hinten ist es gespiegelt: Dort tauschen die beiden Kachelspalten die Seite, also
-spiegelt das Modell jede Kachel auf der Rückseite, damit das Ganze wieder ein Bild ergibt. Die beiden Rezepte zeigt das Portal im Tab „Funktionen“.
+Kacheln. **Es bewegt sich** (`flipbook_textures.json`): 64 Bilder in einer Schleife von knapp 13 Sekunden, ohne
+Überblenden. Sterne funkeln, die Wasserfälle fließen, das Wolkenmeer wogt. Das Bild ist etwas dunkler gemalt, als
+es wirken soll, weil das Spiel leuchtende Blöcke heller zeigt (das Tor hat Licht 7).
+
+**Kein Wal im Tor, und nichts reicht über die Mitte.** Welche Bildhälfte links sitzt, hängt von der Richtung des
+Tors und von der Seite ab, von der man schaut. Ein Wal, der durchs Bild zog, kam deshalb zerschnitten an: Er
+tauchte in der Mitte auf und am anderen Rand wieder. Das Bild ist jetzt so gemalt, dass die Hälften die Seite
+tauschen dürfen.
+
+Die beiden Rezepte zeigt das Portal im Tab „Funktionen“.
 
 ## Was es kann
 
