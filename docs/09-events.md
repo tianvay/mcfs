@@ -7,7 +7,7 @@ Stand: 2026-10-26 · Status: **installiert** 2026-10-26 15:34 (Portal, Events-Pa
 Zufällige Ereignisse beleben den Server. Wie oft, stellt der Admin im Portal ein (seit M18: alle 1–4 Stunden
 gemeinsamer Spielzeit); höchstens eins pro Stunde
 (bei vollem Server). Paket 1 bringt das Grundgerüst, das Bau-Register, die Portal-Kachel „Events“, drei Events
-und Erfolge dafür. Pakete 2 und 3 (Nachtgefahren, Welt verändert sich) stehen in `docs/TODO.md`.
+und Erfolge dafür. Pakete 2 und 3 (Nachtgefahren, Welt verändert sich) stehen in [Events Paket 2](10-events-paket2.md) und [Paket 3](11-events-paket3.md).
 
 ## Die drei Events
 

@@ -11,3 +11,6 @@ venv/
 analyse/signaling-watch.log
 # commit of a plain copy for deploy/install.sh (M25) - written right before copying to the family server
 mcportal/.mcfs-commit
+
+# own to-do list - stays local, not on GitHub
+docs/TODO.md
