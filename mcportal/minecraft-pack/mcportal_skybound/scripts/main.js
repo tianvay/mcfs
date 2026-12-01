@@ -15,7 +15,7 @@ import { BLOCKS, CLOUD_Y, REGION, genRegion, makeWorld, regions, spawnPoint } fr
 const TAG = "[mcportal-skybound]";
 const DIM = "mcfs:skybound";
 const SEED = 1;                    // the islands were looked at with this seed (tools/skybound_preview.mjs)
-const GEN_VERSION = 2;             // raise when gen.js changes what an existing world would get
+const GEN_VERSION = 3;             // raise when gen.js changes what an existing world would get
 const FALL_Y = CLOUD_Y - 16;       // below the clouds the player is put back
 const READY_AFTER = 9;             // regions around the start island that must stand before anyone may travel
 
@@ -156,6 +156,27 @@ system.beforeEvents.startup.subscribe((ev) => {
   });
 });
 
+// ---- haze ------------------------------------------------------------------------------------------------------------
+// The fog of the graphics pack (fogs/mcfs_skybound_fog_setting.json) lies on the player's fog stack while they are
+// in the dimension. The client biome asks for the same fog, but that did not arrive on the clients (1.26.66).
+
+const FOG = "mcfs:skybound", FOG_ID = "mcfs_skybound";
+const hazy = new Set(); // player ids that carry the fog
+
+system.runInterval(() => {
+  const here = new Set();
+  for (const p of world.getPlayers()) {
+    here.add(p.id);
+    const inSky = p.dimension.id === DIM;
+    if (inSky === hazy.has(p.id)) continue;
+    try {
+      p.runCommand(`fog @s remove ${FOG_ID}`);
+      if (inSky) { p.runCommand(`fog @s push ${FOG} ${FOG_ID}`); hazy.add(p.id); } else hazy.delete(p.id);
+    } catch (e) { log({ error: errText(e), where: "fog" }); }
+  }
+  for (const id of hazy) if (!here.has(id)) hazy.delete(id); // left the server: the fog goes on again when they return
+}, 20);
+
 // ---- never lose a player to the void ---------------------------------------------------------------------------------
 
 system.runInterval(() => {
@@ -178,6 +199,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   try {
     const dim = sky(), s = spawnPoint(land);
     await world.tickingAreaManager.createTickingArea("skybound_test", { dimension: dim, from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
+    try { r.biome = dim.getBiome({ x: 0, y: s.y, z: 0 })?.id; } catch (e) { r.biome = "?" + errText(e); }
     r.ground = dim.getBlock({ x: 0, y: s.y - 1, z: 0 })?.typeId;
     r.above = dim.getBlock({ x: 0, y: s.y, z: 0 })?.typeId;
     r.cloud = [CLOUD_Y + 8, CLOUD_Y, CLOUD_Y - 8].map((y) => dim.getBlock({ x: 0, y, z: 0 })?.typeId);

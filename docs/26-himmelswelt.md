@@ -1,6 +1,6 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 1.1.0 (Verhalten) + `mcportal_skybound_rp` 1.1.0 (Grafik) ·
+Stand: 2026-12-01 · Packs `mcportal_skybound` 1.2.0 (Verhalten) + `mcportal_skybound_rp` 1.1.0 (Grafik) ·
 im Spiel: `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
@@ -54,7 +54,7 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
   vier Minuten. Reisen geht, sobald die neun Regionen um die Startinsel stehen.
 - `mcportal_skybound/blocks/`: sechs eigene Blöcke – Himmelsstein, dunkler, heller und bemooster Himmelsstein,
   Himmelskristall (leuchtet, Licht 10) und Wolke (ohne Kollision, man fällt hindurch).
-- **Wasserfälle** setzt der Generator als feste Wassersäule vom Inselrand bis in die Wolken oder auf eine Insel
+- **Wasserfälle** setzt der Generator zwei bis drei Blöcke breit als feste Wassersäulen vom Inselrand bis in die Wolken oder auf eine Insel
   darunter. Eine einzelne Quelle fließt erst los, wenn ein Spieler in der Nähe ist, und wäre von weitem unsichtbar.
 - `mcportal_skybound_rp/`: die Texturen (16 × 16), Blocknamen deutsch und englisch, Klänge der Blöcke.
 - `mcportal/tools/make_skybound.py` zeichnet die Texturen und schreibt die Block-Dateien. Keine fremde Grafik.
@@ -104,6 +104,17 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
   der Startinsel ist Gras.
 - Im Spiel (Probe-Stand): Hinreise, Absturzschutz, Tod (Aufwachen in der Oberwelt), wandernde Sonne.
 - Portal-Tests: `python -m unittest discover -s tests` (147 Tests), darunter die zehnte Funktion im Tab „Funktionen“.
+
+## Stolperstein: Das Biom steht im Chunk
+
+Minecraft speichert das Biom eines Chunks, wenn er zum ersten Mal entsteht, und Bedrock kann es danach nicht mehr
+ändern. Chunks der Himmelswelt, die vor Fassung 1.1.0 entstanden sind, bleiben „Ebene“ und bekommen weder die
+Himmelsfarbe noch den Dunst des eigenen Bioms (so geschehen auf der Test-VM, dort wurde die Welt neu aufgesetzt).
+**Das Biom der Dimension deshalb nie mehr umbenennen oder wechseln**, sobald das Pack auf dem Familienserver läuft.
+`scriptevent mcfs:skybound selftest` zeigt das Biom an der Startinsel.
+
+Den Dunst legt `main.js` zusätzlich per Befehl auf jeden Spieler in der Dimension (`fog @s push mcfs:skybound`),
+wie beim Taucherhelm. Er wirkt damit unabhängig vom Biom.
 
 ## Stolperstein: Version des Grafik-Packs
 

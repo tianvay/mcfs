@@ -197,23 +197,28 @@ function islandFeatures(world, isl) {
     const falls = isl.r >= 28 ? 3 : hash(isl.x, isl.z, isl.seed + 51) < 0.7 ? 1 : 2;
     for (let i = 0; i < falls; i++) {
       const ang = hash(i, isl.r, isl.seed + 52) * Math.PI * 2;
-      let last = null, out = null;
-      for (let d = 2; d < isl.r * 1.4; d++) {
-        const x = Math.round(isl.x + Math.cos(ang) * d), z = Math.round(isl.z + Math.sin(ang) * d);
-        const col = islandColumn(isl, x, z);
-        if (!col) { out = [x, z]; break; }
-        last = [x, col.top, z];
+      const width = isl.r >= 28 ? 3 : 2;
+      for (let k = 0; k < width; k++) {
+        // parallel rays next to each other, so the fall is two or three blocks wide
+        const sx = isl.x - Math.sin(ang) * (k - (width - 1) / 2), sz = isl.z + Math.cos(ang) * (k - (width - 1) / 2);
+        let last = null, out = null;
+        for (let d = 2; d < isl.r * 1.4; d += 0.5) {
+          const x = Math.round(sx + Math.cos(ang) * d), z = Math.round(sz + Math.sin(ang) * d);
+          const col = islandColumn(isl, x, z);
+          if (!col) { out = [x, z]; break; }
+          last = [x, col.top, z];
+        }
+        if (!last || !out) continue;
+        put(last[0], last[1], last[2], WATER);
+        const cloud = cloudRun(world, out[0], out[1]);
+        let end = cloud ? cloud[0] : CLOUD_Y - 8;
+        for (const o of world.islands) {
+          if (o === isl) continue;
+          const col = islandColumn(o, out[0], out[1]);
+          if (col && col.top < last[1]) end = Math.max(end, col.top + 1);
+        }
+        list.push([out[0], end, out[1], WATER, last[1]]);
       }
-      if (!last || !out) continue;
-      put(last[0], last[1], last[2], WATER);
-      const cloud = cloudRun(world, out[0], out[1]);
-      let end = cloud ? cloud[0] : CLOUD_Y - 8;
-      for (const o of world.islands) {
-        if (o === isl) continue;
-        const col = islandColumn(o, out[0], out[1]);
-        if (col && col.top < last[1]) end = Math.max(end, col.top + 1);
-      }
-      list.push([out[0], end, out[1], WATER, last[1]]);
     }
   }
   return list;
