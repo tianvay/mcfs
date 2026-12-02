@@ -65,6 +65,12 @@ class CommandsTest(unittest.TestCase):
         self.assertEqual(commands.give("Big Steve", "torch", 64), 'give "Big Steve" torch 64')
         self.assertEqual(commands.give("@a", "bread", 5), "give @a bread 5")
 
+    def test_give_own_item_of_a_pack(self):
+        self.assertEqual(commands.give("Steve", "mcfs:portal_frame", 4), "give Steve mcfs:portal_frame 4")
+        for bad in ("mcfs:", ":stone", "mcfs:a:b", "Mcfs:stone", "mcfs:stone 64", "mcfs/stone"):
+            with self.assertRaises(ValueError, msg=bad):
+                commands.give("Steve", bad, 1)
+
     def test_give_refuses_bad_input(self):
         for args in [("Steve", "diamond 64 0\nstop", 1), ("Steve", "Diamond", 1), ("Steve", "diamond", 0),
                      ("Steve", "diamond", 1000), ("@s", "diamond", 1), ("Steve;op", "diamond", 1)]:
@@ -121,6 +127,37 @@ class DonateServiceTest(unittest.TestCase):
         entry = self.audit.tail(1)[0]
         self.assertEqual((entry["action"], entry["result"], entry["item"], entry["count"]), ("DONATE", "SUCCESS", "diamond", 16))
         self.assertEqual(svc.summary()["recent"][0]["player"], "Steve")
+
+    def test_own_items_of_running_packs(self):
+        class Packs:  # PacksService.giftable(): what runs and stands in the creative menu
+            items = {"mcfs:portal_frame": {"name": "Himmelstor-Stein", "png": Path("x.png"), "stack": 64, "menu": True},
+                     "mcfs:himmelsherz": {"name": "Himmelsherz", "png": None, "stack": 1, "menu": True}}
+
+            def giftable(self):
+                return self.items
+
+        svc = self.service(answer="Gave mcfs:portal_frame * 10 to Steve")
+        self.assertNotIn("own", [c["id"] for c in svc.summary()["categories"]], "no pack with own items: no category")
+        with self.assertRaises(PortalError):
+            self.give(svc, "Steve", "mcfs:portal_frame", 10)
+        svc.packs = Packs()
+        summary = svc.summary()
+        self.assertEqual(summary["categories"][-1], {"id": "own", "name": "Eigene"})
+        own = [i for i in summary["items"] if i["cat"] == "own"]
+        self.assertEqual([(i["id"], i["name"], i["max"], i["icon_url"]) for i in own], [
+            ("mcfs:himmelsherz", "Himmelsherz", 36, None),
+            ("mcfs:portal_frame", "Himmelstor-Stein", 999, "/api/features/icons/mcfs.portal_frame.png")])
+        r = self.give(svc, "Steve", "mcfs:portal_frame", 10)
+        self.assertEqual((r["name"], r["count"], r["confirmed"]), ("Himmelstor-Stein", 10, True))
+        self.assertEqual(self.adapter.sent[0], "give Steve mcfs:portal_frame 10")
+        for bad in ("mcfs:whale_skin", "mcfs:portal_frame 64", "other:portal_frame"):
+            with self.assertRaises(PortalError, msg=bad):
+                self.give(svc, "Steve", bad, 1)
+        with self.assertRaises(PortalError):
+            self.give(svc, "Steve", "mcfs:himmelsherz", 37)
+        Packs.items = {}  # the pack was switched off
+        with self.assertRaises(PortalError):
+            self.give(svc, "Steve", "mcfs:portal_frame", 1)
 
     def test_give_to_everybody(self):
         svc = self.service(online=("Steve", "Alex"))

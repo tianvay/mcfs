@@ -4,6 +4,8 @@ The pack keeps the progress itself (in the world) and decides what is unlocked;
 the portal only records the unlock events from the log and shows them:
   [mcportal-ach] {"v":1,"catalog":[...]}      once per server start (all achievements)
   [mcportal-ach] {"v":1,"unlocked":[{...}]}   whenever someone reaches one
+  [mcportal-ach] {"v":1,"titles":{"Steve":"Drachenbezwinger"}}   the title a player wears now ("" = none)
+A catalog entry may carry "title": that tier gives a title to wear (pack 1.6.0).
 Stored in /var/lib/mcportal/achievements.json.
 """
 from __future__ import annotations
@@ -97,6 +99,16 @@ class AchievementsService:
             key = f"{u.get('id')}:{u.get('tier')}"
             player = d["players"].setdefault(u["player"], {})
             player.setdefault(key, {"at": ts, "name": str(u.get("name", ""))})
+        titles = payload.get("titles")
+        if isinstance(titles, dict):
+            worn = d.setdefault("titles", {})
+            for name, title in titles.items():
+                if not isinstance(name, str) or not isinstance(title, str):
+                    continue
+                if title:
+                    worn[name] = title
+                else:
+                    worn.pop(name, None)
         d["updated"] = ts
 
     # ---------- api ----------
@@ -112,7 +124,7 @@ class AchievementsService:
                 e = by_key.get(key, {})
                 item = {"key": key, "name": e.get("name") or info["name"], "desc": e.get("desc", ""),
                         "group": e.get("group", ""), "tier": e.get("tier"), "tiers": e.get("tiers"),
-                        "at": info["at"]}
+                        "title": e.get("title"), "known": bool(e), "at": info["at"]}
                 items.append(item)
                 recent.append({"player": name, **item})
             items.sort(key=lambda i: -i["at"])
@@ -123,6 +135,7 @@ class AchievementsService:
             "catalog": catalog,
             "players": players,
             "recent": recent[:RECENT_N],
+            "titles": dict(self.data.get("titles") or {}),
             "pack_seen": self.data["pack_seen"],
             "updated": self.data["updated"],
         }

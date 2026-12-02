@@ -256,7 +256,8 @@ class FakeAdapter:
         {"id": "diamonds", "tier": 2, "tiers": 3, "group": "Bergbau", "name": "Diamantenfieber", "desc": "50 Diamanten gefunden"},
         {"id": "deaths", "tier": 1, "tiers": 3, "group": "Missgeschicke", "name": "Anfängerfehler", "desc": "Zum ersten Mal gestorben"},
         {"id": "death_creeper", "tier": 1, "tiers": 1, "group": "Missgeschicke", "name": "Sssssurprise!", "desc": "Von einem Creeper erwischt worden"},
-        {"id": "kill_wither", "tier": 1, "tiers": 1, "group": "Kampf", "name": "Wither-sprochen!", "desc": "Den Wither besiegt"},
+        {"id": "kill_wither", "tier": 1, "tiers": 1, "group": "Kampf", "name": "Wither-sprochen!", "desc": "Den Wither besiegt",
+         "title": "Witherbann"},
         {"id": "saplings", "tier": 2, "tiers": 3, "group": "Natur", "name": "Förster", "desc": "100 Bäume gepflanzt"},
     ]
 
@@ -273,6 +274,8 @@ class FakeAdapter:
             self._ach_done.add((e["id"], e["tier"]))
             self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "unlocked": [
                 {"player": self._online[0], "id": e["id"], "tier": e["tier"], "name": e["name"]}]}))
+            if e.get("title"):  # the first title is put on right away
+                self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "titles": {self._online[0]: e["title"]}}))
 
     def console_available(self) -> bool:
         return self._state == "active"
@@ -491,6 +494,16 @@ class FakeAdapter:
         self._daily_state()
         self._daily_log({"event": "done", "player": "Steve", "date": self._daily_date, "slot": 2, "id": "zombies",
                          "amount": 3, "how": "game"})
+
+    def skybound_reset_live(self, mode: str) -> None:
+        from .bedrock.commands import skybound_reset
+        skybound_reset(mode)  # same validation as the real console command
+        self._log("[Scripting] [mcportal-skybound] " + json.dumps({"v": 1, "reset": mode}))
+
+    def achievement_titles_live(self, on: bool) -> None:
+        self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "titles_off": not on}))
+        if not on:  # like the pack: everybody plain at once
+            self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "titles": {name: "" for name in self._online}}))
 
     def daily_state_live(self) -> None:
         if getattr(self, "_daily", None) is not None:

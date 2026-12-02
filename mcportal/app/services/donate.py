@@ -1,7 +1,9 @@
 """Tab "Spenden": the admin gives a player (or everybody online) items.
 
 The catalog (items.json, English names) is built by tools/make_item_catalog.py from Mojang's bedrock-samples.
-Only ids from it can be given - the console command is never built from free text. After "give" the portal
+Only ids from it can be given - the console command is never built from free text. Next to it stand the own
+items and blocks of the packs that run (category "Eigene", from PacksService.giftable(): what is in the game's
+creative menu), read fresh from the world every time. After "give" the portal
 watches the server log for the game's answer, so an item the world does not know is reported as an error.
 
 The item pictures are Mojang's own textures from the same repository. They are not in this (public)
@@ -48,6 +50,8 @@ CATEGORIES = [
     ("blocks", "Blöcke"), ("valuable", "Wertvoll"), ("spawn", "Spawn-Eier"), ("misc", "Sonstiges"),
 ]
 _ITEM_ID = re.compile(r"^[a-z0-9_]{1,40}$")
+_OWN_ID = re.compile(r"^[a-z0-9_]{1,32}:[a-z0-9_]{1,64}$")
+OWN_CATEGORY = ("own", "Eigene")
 
 
 def _load_catalog() -> dict[str, dict]:
@@ -78,11 +82,20 @@ class DonateService:
         self._fetch_slots = threading.Semaphore(ICON_PARALLEL)
         self._give_lock = asyncio.Lock()
         self._answer: asyncio.Future | None = None
+        self.packs = None  # PacksService, set by main.py: the own items of the running packs
         mc.line_listeners.append(self._on_line)
         self._items_public = [
             {"id": i["id"], "name": i["name"], "cat": i["cat"], "stack": i["stack"], "popular": i["popular"],
              "max": max_amount(i), "icon": bool(i.get("texture"))}
             for i in CATALOG.values()]
+
+    def _own(self) -> dict[str, dict]:
+        """Own items of the running packs, in the shape of a catalog entry: "mcfs:waypoint" -> {...}."""
+        if self.packs is None:
+            return {}
+        return {ident: {"id": ident, "name": i["name"], "cat": OWN_CATEGORY[0], "stack": i["stack"], "popular": False,
+                        "own_icon": f"/api/features/icons/{ident.replace(':', '.')}.png" if i["png"] else None}
+                for ident, i in self.packs.giftable().items()}
 
     async def startup(self) -> None:
         await asyncio.to_thread(self._clean_old_icons)
@@ -146,12 +159,15 @@ class DonateService:
             pass
         recent = [{"time": e["time"], "player": e.get("player"), "item": e.get("item"), "count": e.get("count")}
                   for e in self.audit.tail(200) if e.get("action") == "DONATE" and e.get("result") == "SUCCESS"][:8]
+        own = [{"id": i["id"], "name": i["name"], "cat": i["cat"], "stack": i["stack"], "popular": False,
+                "max": max_amount(i), "icon": bool(i["own_icon"]), "icon_url": i["own_icon"]}
+               for i in sorted(self._own().values(), key=lambda i: i["name"].lower())]
         return {
             "online": [p.name for p in online],
             "offline": offline,
             "console": self.a.console_available(),
-            "categories": [{"id": c, "name": n} for c, n in CATEGORIES],
-            "items": self._items_public,
+            "categories": [{"id": c, "name": n} for c, n in CATEGORIES + ([OWN_CATEGORY] if own else [])],
+            "items": self._items_public + own,
             "recent": recent,
         }
 
@@ -171,6 +187,8 @@ class DonateService:
 
     async def give(self, player: str, item_id: str, count: int, user: str) -> dict:
         item = CATALOG.get(item_id) if _ITEM_ID.match(item_id or "") else None
+        if item is None and _OWN_ID.match(item_id or ""):
+            item = (await asyncio.to_thread(self._own)).get(item_id)  # of a pack that runs right now
         if item is None:
             raise PortalError("Unbekanntes Item")
         if not 1 <= count <= max_amount(item):

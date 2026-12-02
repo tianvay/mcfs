@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .adapters import create_adapter
+from .adapters.bedrock.commands import SKYBOUND_RESETS
 from .audit import AuditLog
 from .auth import SESSION_DAYS, Lockout, Sessions, verify_password
 from .config import Config
@@ -40,6 +41,7 @@ EVENTS_PACK = "mcportal_events"
 SHOP_PACK = "mcportal_shop"
 HOLIDAYS_PACK = "mcportal_holidays"
 DAILY_PACK = "mcportal_daily"
+SKYBOUND_PACK = "mcportal_skybound"
 SSE_PING_SECONDS = 15
 # Status fields everyone may see; everything else (seed, whitelist, update, events, errors ...) is admin only.
 # A list of what is allowed, so a new field stays hidden until it is added here.
@@ -69,6 +71,10 @@ class EventControlIn(BaseModel):
 
 class EventEveryIn(BaseModel):
     minutes: int
+
+
+class SkyResetIn(BaseModel):
+    mode: str
 
 
 class GiftIn(BaseModel):
@@ -150,6 +156,7 @@ def create_app(cfg: Config) -> FastAPI:
     holidays = HolidaysService(adapter, mc, audit, cfg.data_dir)
     daily = DailyService(adapter, mc, audit, cfg.data_dir)
     packs = PacksService(adapter, mc, audit, cfg.data_dir, cfg.backup_dir)
+    donate.packs = packs  # own items of the running packs can be given too
     selfupdate = SelfUpdateService(adapter, mc, Path(os.environ.get("MCPORTAL_INSTALLED") or INSTALLED_FILE))
     world_map.after_render.append(game_events.sync_register)  # builds found on the map -> build register
     sessions = Sessions(cfg.data_dir / "sessions.json", cfg.password_hash)
@@ -417,6 +424,25 @@ def create_app(cfg: Config) -> FastAPI:
     @app.put("/api/packs/{feature}")
     async def packs_switch(feature: str, body: PackIn, user: str = Depends(require_admin)):
         return await packs.set_enabled(feature, body.enabled, user)
+
+    @app.post("/api/skybound/reset", status_code=202)
+    async def skybound_reset(body: SkyResetIn, user: str = Depends(require_admin)):
+        """The sky world from the beginning (tab "Welt"): story, world (= islands anew) or all."""
+        if body.mode not in SKYBOUND_RESETS:
+            raise PortalError("Unbekannte Art des Zurücksetzens")
+        if not await asyncio.to_thread(packs.active, SKYBOUND_PACK):
+            raise PortalError("Die Himmelswelt ist ausgeschaltet (Tab Funktionen).", 409)
+        if mc.op_lock.locked():
+            raise PortalError(f"Es läuft gerade eine Aktion: {mc.busy}", 409)
+        if not adapter.console_available():
+            raise PortalError("Die Server-Konsole ist nicht erreichbar (Server aus?)", 409)
+        try:
+            await asyncio.to_thread(adapter.skybound_reset_live, body.mode)
+        except Exception as e:
+            audit.write("SKY_RESET", "FAILED", user, mode=body.mode, error=str(e))
+            raise PortalError(f"Zurücksetzen fehlgeschlagen: {e}", 500) from e
+        audit.write("SKY_RESET", "SUCCESS", user, mode=body.mode)
+        return {"accepted": body.mode}
 
     # ---------- donations (tab "Spenden") ----------
 

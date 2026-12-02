@@ -29,7 +29,7 @@ let giftShown = GIFT_PAGE;
 
 function giftIcon(item, cls = "gift-icon") {
   if (item.icon) {
-    const img = el("img", { className: cls, src: `/api/donate/icons/${item.id}.png`, alt: "", loading: "lazy", decoding: "async" });
+    const img = el("img", { className: cls, src: item.icon_url || `/api/donate/icons/${item.id}.png`, alt: "", loading: "lazy", decoding: "async" });
     img.addEventListener("error", () => img.replaceWith(giftIcon({ ...item, icon: false }, cls)), { once: true });
     return img;
   }

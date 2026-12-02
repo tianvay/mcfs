@@ -53,6 +53,20 @@
         <span id="home-mcfs-text"></span>
         <button class="btn primary small" data-goto="server">Ansehen</button>
       </div>
+      <!-- shown while the pack mcportal_skybound runs, until the visitor hides it (app.js: skyHomeCard) -->
+      <div id="home-sky" class="card sky-hint" hidden>
+        <img src="/static/sky-rainbow.png" alt="Ein zerbrochener Regenbogen über einer schwebenden Insel" width="336" height="184">
+        <div class="sky-hint-text">
+          <strong>Neu: die Himmelswelt</strong>
+          <span>Hoch über den Wolken ist der Regenbogen zerbrochen, und seine sechs Farben sind in sechs Reiche aus
+            schwebenden Inseln gefallen. Wer ein Himmelstor baut, kann hinauf und sie zurückbringen. Im Spiel erklärt
+            dir der Himmelsbrief den Weg.</span>
+          <div class="sky-hint-row">
+            <button class="btn primary small" type="button" data-goto="features">Rezepte ansehen</button>
+            <button id="home-sky-close" class="btn small" type="button">Ausblenden</button>
+          </div>
+        </div>
+      </div>
       <dl class="facts strip">
         <div><dt>Version</dt><dd id="f-version">–</dd></div>
         <div><dt>Laufzeit</dt><dd id="f-uptime">–</dd></div>
@@ -278,6 +292,22 @@
         <div id="world-time" class="events-start"></div>
         <p class="note small">Wirkt sofort für alle Spieler. Während eines Unwetters stellt das Event das Gewitter
           nach spätestens einer Minute wieder her; Tageszeit „Morgen“ beendet ein laufendes Nacht-Event.</p>
+      </div>
+      <!-- shown while the pack mcportal_skybound runs (packs.js: loadWorldSky) -->
+      <div id="world-sky" class="card" hidden>
+        <h2>☁️ Himmelswelt zurücksetzen</h2>
+        <p class="note small">Von vorn beginnen, damit andere die Himmelswelt neu erleben können. Wähle, was
+          zurückgesetzt wird, und drücke dann „Ausführen“. Erfolge, Titel, Fundstücke und Regenbogenelytren der
+          Spieler bleiben in jedem Fall.</p>
+        <label class="switch"><input id="sky-story" type="checkbox">
+          <span><b>Geschichte neu starten</b>
+            <small>Alle Säulen schlafen wieder, der Himmel ist wieder fahl und der Regenbogen verschwindet.
+              Inseln und Gebautes bleiben. Dauert Sekunden.</small></span></label>
+        <label class="switch"><input id="sky-world" type="checkbox">
+          <span><b>Inseln neu aufbauen</b>
+            <small>Alle Inseln werden geleert und neu gesetzt – was Spieler dort oben gebaut haben, ist danach weg.
+              Dauert etwa 20 Minuten.</small></span></label>
+        <div class="sky-run-row"><button id="sky-run" class="btn primary" type="button" disabled>Ausführen</button></div>
       </div>
     </section>
 

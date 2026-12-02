@@ -118,8 +118,9 @@ def event_control(action: str, event_type: str | None = None) -> str:
     raise ValueError("unknown event action")
 
 
-# tab "Spenden": the service only passes ids from its catalog; checked here once more
-_ITEM_ID = re.compile(r"^[a-z0-9_]{1,40}$")
+# tab "Spenden": the service only passes ids from its catalog or of own items of a running pack ("mcfs:waypoint");
+# checked here once more
+_ITEM_ID = re.compile(r"^(?:[a-z0-9_]{1,32}:)?[a-z0-9_]{1,64}$")
 GIFT_MAX = 999
 
 
@@ -185,6 +186,23 @@ def holiday_reset(holiday: str, door: int, name: str) -> str:
 
 # Tagesaufgaben (pack mcportal_daily, M24): fixed words, a checked slot number and a checked gamertag
 DAILY_SLOTS = 3
+
+
+SKYBOUND_RESETS = ("story", "world", "all")
+
+
+def skybound_reset(mode: str) -> str:
+    """The sky world from the beginning. story: the pillars sleep again and the whale is corrupted; world: the islands
+    are emptied and built anew (what players built up there is gone); all: both."""
+    if mode not in SKYBOUND_RESETS:
+        raise ValueError("unknown reset")
+    return f"scriptevent mcfs:skybound reset {mode}"
+
+
+def achievement_titles(on: bool) -> str:
+    """Titles in front of the players' names: off at once when the achievements pack is switched off (it runs on
+    until the restart), on again when it is switched back on."""
+    return f"scriptevent mcfs:ach titles {'on' if on else 'off'}"
 
 
 def daily_state() -> str:

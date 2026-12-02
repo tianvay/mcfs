@@ -47,6 +47,15 @@ class Adapter:
     def read_log(self, since=None):
         return [l for l in self.lines if since is None or l.ts >= since]
 
+    console = True
+    told = None
+
+    def console_available(self):
+        return self.console
+
+    def achievement_titles_live(self, on):
+        self.told = (self.told or []) + [on]
+
 
 def line(ts, msg):
     return LogLine(ts, "server", f"[2026-11-06 14:59:57:073 INFO] {msg}")
@@ -130,6 +139,37 @@ class GroupTest(unittest.TestCase):
                              {"mcfs:blueprint": 1, "mcfs:blueprint_copy": 2})
             self.assertEqual(recipes(features["mcportal_stats"]["packs"], {}), [], "no own items, no recipes")
 
+    def test_own_blocks_have_their_name_and_picture(self):
+        """A recipe that gives a block: named as in the game (de_DE.lang), drawn with the block's texture."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            bp, rp = root / "bp", root / "rp"
+            (bp / "blocks").mkdir(parents=True)
+            (bp / "recipes").mkdir()
+            (rp / "texts").mkdir(parents=True)
+            (rp / "textures" / "blocks").mkdir(parents=True)
+            (bp / "blocks" / "gate.json").write_text(json.dumps({"minecraft:block": {
+                "description": {"identifier": "mcfs:gate_stone"},
+                "components": {"minecraft:material_instances": {"*": {"texture": "mcfs_gate", "render_method": "opaque"}}}}}))
+            (bp / "blocks" / "plain.json").write_text(json.dumps({"minecraft:block": {"description": {"identifier": "mcfs:plain"}}}))
+            (bp / "recipes" / "gate.json").write_text(json.dumps({"minecraft:recipe_shapeless": {
+                "ingredients": [{"item": "minecraft:stone_bricks"}], "result": {"item": "mcfs:gate_stone", "count": 4}}}))
+            (rp / "texts" / "de_DE.lang").write_text("## names\ntile.mcfs:gate_stone.name=Torstein\t# comment\n", encoding="utf-8")
+            (rp / "textures" / "terrain_texture.json").write_text(json.dumps({"texture_data": {
+                "mcfs_gate": {"textures": "textures/blocks/gate"}, "evil": {"textures": "../../outside"}}}))
+            (rp / "textures" / "blocks" / "gate.png").write_bytes(b"png")
+            (rp / "blocks.json").write_text(json.dumps({"format_version": "1.21.40", "mcfs:plain": {"sound": "stone"}}))
+            packs = [{"kind": "behavior", "path": bp}, {"kind": "resource", "path": rp}]
+            own = custom_items(packs)
+            self.assertEqual(own["mcfs:gate_stone"]["name"], "Torstein")
+            self.assertEqual(own["mcfs:gate_stone"]["png"], (rp / "textures" / "blocks" / "gate.png").resolve())
+            self.assertEqual(own["mcfs:plain"], {"name": "mcfs:plain", "png": None, "stack": 64, "menu": False},
+                             "no name, no picture - and not in the creative menu, so not to hand out")
+            self.assertFalse(own["mcfs:gate_stone"]["menu"], "a block without menu_category is hidden too")
+            (r,) = recipes(packs, own)
+            self.assertEqual((r["result"]["name"], r["result"]["icon"], r["result"]["count"]),
+                             ("Torstein", "/api/features/icons/mcfs.gate_stone.png", 4))
+
     def test_picture_outside_the_pack_is_ignored(self):
         with tempfile.TemporaryDirectory() as d:
             files, _ = make_world(Path(d))
@@ -212,6 +252,21 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.svc.active("mcportal_waypoints"))
         entry = self.audit.tail(1)[0]
         self.assertEqual((entry["action"], entry["result"], entry["feature"]), ("PACK_OFF", "SUCCESS", "Wegpunkte"))
+
+    async def test_achievements_off_takes_the_titles_away_at_once(self):
+        await self.svc.set_enabled("mcportal_waypoints", False, "admin")
+        self.assertIsNone(self.adapter.told, "other features have nothing to tidy up")
+        await self.svc.set_enabled("mcportal_achievements", False, "admin")
+        self.assertEqual(self.adapter.told, [False], "the running pack is told: plain names now")
+        self.assertEqual(self.state("mcportal_achievements"), "pending_off")
+        await self.svc.set_enabled("mcportal_achievements", True, "admin")
+        self.assertEqual(self.adapter.told, [False, True], "switched on again before the restart: titles back")
+
+    async def test_achievements_off_while_the_server_is_down(self):
+        self.adapter.console = False
+        await self.svc.set_enabled("mcportal_achievements", False, "admin")
+        self.assertIsNone(self.adapter.told, "nobody to tell, and nobody wears a title")
+        self.assertEqual(self.audit.tail(1)[0]["result"], "SUCCESS")
 
     async def test_switch_on_again(self):
         await self.svc.set_enabled("mcportal_events", False, "admin")

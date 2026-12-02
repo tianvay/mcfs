@@ -80,6 +80,35 @@ class AchievementsTest(unittest.TestCase):
         self.assertEqual(steve[1]["at"], 110.0, "first unlock time is kept")
         self.assertEqual(steve[0]["desc"], "50 Diamanten gefunden", "description comes from the catalog")
 
+    def test_titles_worn_and_given(self):
+        catalog = CATALOG + [{"id": "kill_dragon", "tier": 1, "tiers": 1, "group": "Kampf", "name": "Drachentöter",
+                              "desc": "Den Enderdrachen besiegt", "title": "Drachenbezwinger"}]
+        s, mc = self.service([])
+        for l in [
+            ach_line(100.0, {"v": 1, "catalog": catalog}),
+            ach_line(110.0, {"v": 1, "unlocked": [{"player": "Steve", "id": "kill_dragon", "tier": 1, "name": "Drachentöter"}]}),
+            ach_line(111.0, {"v": 1, "titles": {"Steve": "Drachenbezwinger", "Alex": "Urgestein"}}),
+            ach_line(120.0, {"v": 1, "titles": {"Alex": "", "Sunny": 5}}),
+        ]:
+            for fn in mc.line_listeners:
+                fn(l)
+        summary = s.summary()
+        self.assertEqual(summary["titles"], {"Steve": "Drachenbezwinger"})  # Alex took it off, Sunny's was nonsense
+        self.assertEqual(summary["players"]["Steve"][0]["title"], "Drachenbezwinger")
+        self.assertTrue(summary["players"]["Steve"][0]["known"])
+        self.assertEqual([e.get("title") for e in summary["catalog"]], [None, None, None, "Drachenbezwinger"])
+
+    def test_achievement_of_a_pack_that_is_off_stays_reached(self):
+        s, mc = self.service([])
+        for l in [
+            ach_line(100.0, {"v": 1, "catalog": CATALOG}),
+            ach_line(110.0, {"v": 1, "unlocked": [{"player": "Steve", "id": "skybound_secret", "tier": 1, "name": "Walflüsterer"}]}),
+        ]:
+            for fn in mc.line_listeners:
+                fn(l)
+        item = s.summary()["players"]["Steve"][0]
+        self.assertEqual((item["name"], item["known"], item["title"]), ("Walflüsterer", False, None))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,7 +27,11 @@ log = logging.getLogger("mcportal.packs")
 PACK_STACK_RE = re.compile(r"Pack Stack - \[\d+\] .*\(id: (?P<uuid>[0-9a-fA-F-]{36}), version: [\d.]+\)")
 BACKUPS_KEEP = 20
 FEATURE_RE = re.compile(r"[a-z0-9_]{1,64}")
+OWN_ID_RE = re.compile(r"[a-z0-9_]{1,32}:[a-z0-9_]{1,64}")
 ITEM_ICON_RE = re.compile(r"[a-z0-9_]{1,32}\.[a-z0-9_]{1,64}")
+# A pack that leaves something behind on the players tidies up at the click, not at the restart: the achievements
+# pack puts titles in front of names (name tags). Feature id -> what to tell the running pack.
+ON_SWITCH = {"mcportal_achievements": lambda adapter, enabled: adapter.achievement_titles_live(enabled)}
 
 
 def _label(name: str) -> str:
@@ -61,10 +65,76 @@ def _json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _lang(rp_path: Path) -> dict[str, str]:
+    """The German names of a resource pack: "tile.mcfs:portal_frame.name" -> "Himmelstor-Stein"."""
+    names: dict[str, str] = {}
+    try:
+        text = (rp_path / "texts" / "de_DE.lang").read_text(encoding="utf-8-sig")
+    except OSError:
+        return names
+    for line in text.splitlines():
+        key, sep, value = line.partition("=")
+        value = value.split("\t#")[0].split("##")[0].strip()
+        if sep and key.strip() and not key.lstrip().startswith("#") and value:
+            names[key.strip()] = value
+    return names
+
+
+def _terrain(rp_path: Path) -> tuple[dict[str, Path], dict[str, str]]:
+    """Block textures of a resource pack: ({"mcfs_portal_frame": its png}, {"mcfs:block": texture key from blocks.json})."""
+    try:
+        atlas = _json(rp_path / "textures" / "terrain_texture.json").get("texture_data", {})
+    except (OSError, ValueError, AttributeError):
+        return {}, {}
+    root = rp_path.resolve()
+    pngs: dict[str, Path] = {}
+    for key, entry in atlas.items() if isinstance(atlas, dict) else []:
+        file = entry.get("textures") if isinstance(entry, dict) else None
+        file = file[0] if isinstance(file, list) and file else file
+        if isinstance(file, str):
+            png = (rp_path / f"{file}.png").resolve()
+            if png.is_relative_to(root) and png.is_file():   # nothing outside the pack folder
+                pngs[str(key)] = png
+    keys: dict[str, str] = {}
+    try:
+        blocks = _json(rp_path / "blocks.json")
+    except (OSError, ValueError):
+        blocks = {}
+    for ident, entry in blocks.items() if isinstance(blocks, dict) else []:
+        key = _side(entry.get("textures") if isinstance(entry, dict) else None)
+        if key:
+            keys[str(ident)] = key
+    return pngs, keys
+
+
+def _side(tex) -> str | None:
+    """One texture key out of "name" or {"side": ..., "up": ..., "*": ...}: what a block looks like from the side."""
+    if isinstance(tex, dict):
+        tex = tex.get("side") or tex.get("north") or tex.get("*") or tex.get("up") or next(iter(tex.values()), None)
+        if isinstance(tex, dict):   # material instance: {"texture": "name", ...}
+            tex = tex.get("texture")
+    return tex if isinstance(tex, str) else None
+
+
+def _in_menu(description: dict) -> bool:
+    """Is this item or block in the game's creative menu? What a pack hides there (parts of the sky whale, beams,
+    the picture inside a gate) is technical and nothing to hand out."""
+    menu = description.get("menu_category")
+    return isinstance(menu, dict) and str(menu.get("category", "none")) != "none"
+
+
 def custom_items(packs: list[dict]) -> dict[str, dict]:
-    """Own items of these packs: "mcfs:waypoint" -> {name, png} (picture from the resource packs, if any)."""
+    """Own items and blocks of these packs: "mcfs:waypoint" -> {name, png, stack, menu} (picture from the resource packs, if
+    any). A block has its name in the resource pack's de_DE.lang and its picture from its material (or blocks.json)."""
     textures: dict[str, Path] = {}
+    names: dict[str, str] = {}
+    terrain: dict[str, Path] = {}
+    block_keys: dict[str, str] = {}
     for rp in (p for p in packs if p["kind"] == "resource"):
+        names.update(_lang(rp["path"]))
+        pngs, keys = _terrain(rp["path"])
+        terrain.update(pngs)
+        block_keys.update(keys)
         try:
             data = _json(rp["path"] / "textures" / "item_texture.json").get("texture_data", {})
         except (OSError, ValueError, AttributeError):
@@ -87,9 +157,24 @@ def custom_items(packs: list[dict]) -> dict[str, dict]:
                 name = comp.get("minecraft:display_name", {}).get("value") or ident
                 icon = comp.get("minecraft:icon")
                 icon = icon.get("texture") if isinstance(icon, dict) else icon
+                stack = comp.get("minecraft:max_stack_size", 64)
+                stack = stack.get("value", 64) if isinstance(stack, dict) else stack
+                menu = _in_menu(item["description"])
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue
-            items[ident] = {"name": str(name), "png": textures.get(str(icon)) if icon else None}
+            items[ident] = {"name": str(name), "png": textures.get(str(icon)) if icon else None,
+                            "stack": stack if isinstance(stack, int) and 1 <= stack <= 64 else 64, "menu": menu}
+        for f in sorted((bp["path"] / "blocks").glob("*.json")) if (bp["path"] / "blocks").is_dir() else []:
+            try:
+                block = _json(f)["minecraft:block"]
+                ident = str(block["description"]["identifier"])
+                key = _side(block.get("components", {}).get("minecraft:material_instances")) or block_keys.get(ident)
+                menu = _in_menu(block["description"])
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                continue
+            if ident not in items:   # a block can be crafted and placed like an item
+                items[ident] = {"name": names.get(f"tile.{ident}.name") or ident, "png": terrain.get(key) if key else None,
+                                "stack": 64, "menu": menu}
     return items
 
 
@@ -259,6 +344,21 @@ class PacksService:
         return {"features": [{k: v for k, v in self._with_recipes(f).items() if k in keep}
                              for f in features if f["state"] in ("on", "pending_off")]}
 
+    def giftable(self) -> dict[str, dict]:
+        """Own items and blocks the admin may hand out (tab "Spenden"): of features that run, and only what stands
+        in the game's creative menu. "mcfs:waypoint" -> {name, png, stack}."""
+        out: dict[str, dict] = {}
+        try:
+            features = self._features()
+        except (OSError, ValueError):
+            return out
+        for f in features:
+            if f["state"] in ("on", "pending_off"):
+                for ident, item in custom_items(f["_packs"]).items():
+                    if item["menu"] and OWN_ID_RE.fullmatch(ident):
+                        out.setdefault(ident, item)
+        return out
+
     def icon_path(self, name: str) -> Path:
         """Picture of an own item of a running feature ("mcfs.waypoint" = mcfs:waypoint)."""
         if not ITEM_ICON_RE.fullmatch(name):
@@ -344,6 +444,12 @@ class PacksService:
             raise PortalError(f"Pack-Liste konnte nicht geschrieben werden: {e}", 500)
         self.changed[feature] = time.time()
         self._save_state()
+        if feature in ON_SWITCH:
+            try:
+                if self.a.console_available():
+                    ON_SWITCH[feature](self.a, enabled)
+            except Exception:  # the switch itself worked; the restart ends the pack anyway
+                log.exception("could not tell %s that it was switched %s", feature, "on" if enabled else "off")
         self.audit.write("PACK_ON" if enabled else "PACK_OFF", "SUCCESS", user, feature=f["name"])
         log.info("%s %s by %s (backup %s)", feature, "on" if enabled else "off", user, backup)
 

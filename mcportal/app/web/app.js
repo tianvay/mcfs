@@ -18,7 +18,7 @@ const AUDIT_TEXT = {
   WHITELIST_ADD: "Whitelist: hinzugefügt", WHITELIST_REMOVE: "Whitelist: entfernt", LOGIN: "Admin-Anmeldung",
   OPERATOR_GRANT: "Operator-Rechte vergeben", OPERATOR_REVOKE: "Operator-Rechte entzogen",
   UPDATE: "Server-Update", GAMEMODE_SURVIVAL: "Spielmodus auf Überleben gesetzt", MAP: "Karte gezeichnet", EVENT: "Event", WORLD_WEATHER: "Wetter", WORLD_TIME: "Tageszeit", EVENT_UNDO: "Event rückgängig",
-  DONATE: "Gespendet", STERNTALER: "Sterntaler", PACK_ON: "Funktion eingeschaltet", PACK_OFF: "Funktion ausgeschaltet",
+  DONATE: "Gespendet", STERNTALER: "Sterntaler", PACK_ON: "Funktion eingeschaltet", PACK_OFF: "Funktion ausgeschaltet", SKY_RESET: "Himmelswelt zurückgesetzt",
   HOLIDAY_RESET: "Türchen zurückgesetzt", DAILY_ADMIN: "Tagesaufgabe verwaltet",
 };
 
@@ -155,6 +155,7 @@ function showTab(name) {
   if (changed) window.scrollTo(0, 0);
   if (name === "home") { if (admin) loadEvents(); loadHomeLines(); }  // the event list is for the admin only
   if (name === "events") loadEvents();
+  if (name === "world" && admin) loadWorldSky();
   if (name === "allow" && admin) loadAllowlist();
   if (name === "stats") loadStats();
   if (name === "map") loadMap();
@@ -182,7 +183,26 @@ document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("clic
 $("#tile-login").addEventListener("click", () => login());
 
 /** the small live lines on the tiles that need their own request */
+// "Neu: die Himmelswelt" - for everybody, while that pack runs and until this browser has hidden it
+const SKY_PACK = "mcportal_skybound";
+const SKY_HIDDEN = "mcfs-sky-hint";
+async function skyHomeCard() {
+  const card = $("#home-sky");
+  let hidden = false;
+  try { hidden = localStorage.getItem(SKY_HIDDEN) === "off"; } catch { /* no storage: show it */ }
+  if (hidden) { card.hidden = true; return; }
+  try {
+    const data = await api("GET", "/api/features");
+    card.hidden = !data.features.some((f) => f.id === SKY_PACK);
+  } catch { card.hidden = true; }
+}
+$("#home-sky-close").addEventListener("click", () => {
+  try { localStorage.setItem(SKY_HIDDEN, "off"); } catch { /* then only for now */ }
+  $("#home-sky").hidden = true;
+});
+
 function loadHomeLines() {
+  skyHomeCard();
   talerHomeLine();
   adventHomeLine();
   dailyHomeLine();
@@ -562,12 +582,12 @@ function achievementDetails(unlocked, ach) {
   const tierText = (e) => (e.tiers > 1 ? ` (Stufe ${e.tier}/${e.tiers})` : "");
   const list = el("ul", { className: "ach-list" }, ...unlocked.map((u) => el("li", {},
     el("span", { className: "ach-name", textContent: `🏆 ${u.name}${tierText(u)}` }),
-    el("span", { className: "ach-desc", textContent: `${u.desc} · ${fmtDate(u.at)}` }))));
+    el("span", { className: "ach-desc", textContent: `${u.desc} · ${fmtDate(u.at)}${u.title ? ` · Titel: ${u.title}` : ""}` }))));
   const locked = el("details", { className: "stat-details ach-open" },
     el("summary", { textContent: `Noch nicht erreicht (${open.length})` }),
     el("ul", { className: "ach-list locked" }, ...open.map((e) => el("li", {},
       el("span", { className: "ach-name", textContent: `🔒 ${e.name}${tierText(e)}` }),
-      el("span", { className: "ach-desc", textContent: e.desc })))));
+      el("span", { className: "ach-desc", textContent: `${e.desc}${e.title ? ` · Titel: ${e.title}` : ""}` })))));
   return el("details", { className: "stat-details" },
     el("summary", { textContent: `🏆 Erfolge (${unlocked.length} von ${ach.total})` }),
     unlocked.length ? list : el("p", { className: "empty", textContent: "Noch keine Erfolge – das kommt noch!" }),
@@ -647,6 +667,63 @@ function recentAchievements(ach) {
       el("span", { className: "ach-desc", textContent: `${r.desc} · ${fmtDate(r.at)}` })))));
 }
 
+// For the admin: every achievement by topic, what it takes, which title it gives, and who has reached which tier.
+function achievementOverview(ach) {
+  if (!admin || !ach.total) return "";
+  const who = new Map();  // "id:tier" -> [{player, at}]
+  const gone = [];        // reached once, but the pack that brought the achievement is off
+  for (const [player, items] of Object.entries(ach.players || {})) {
+    for (const u of items) {
+      if (!who.has(u.key)) who.set(u.key, []);
+      who.get(u.key).push({ player, at: u.at });
+      if (!u.known) gone.push({ player, ...u });
+    }
+  }
+  const groups = new Map(); // topic -> achievement id -> its tiers
+  for (const e of ach.catalog) {
+    if (!groups.has(e.group)) groups.set(e.group, new Map());
+    const g = groups.get(e.group);
+    if (!g.has(e.id)) g.set(e.id, []);
+    g.get(e.id).push(e);
+  }
+  const tierRow = (e) => {
+    const got = (who.get(`${e.id}:${e.tier}`) || []).sort((a, b) => a.at - b.at);
+    return el("li", { className: got.length ? "" : "nobody" },
+      el("div", { className: "ach-ov-head" },
+        el("span", { className: "ach-name", textContent: e.name }),
+        e.tiers > 1 ? el("span", { className: "ach-ov-tier", textContent: `Stufe ${e.tier}/${e.tiers}` }) : "",
+        e.title ? el("span", { className: "ach-ov-title", textContent: `Titel: ${e.title}` }) : ""),
+      el("span", { className: "ach-desc", textContent: e.desc }),
+      el("div", { className: "ach-ov-who" }, ...(got.length
+        ? got.map((g) => el("span", { className: "chip", textContent: `${g.player} · ${fmtDate(g.at)}` }))
+        : [el("span", { className: "ach-desc", textContent: "noch niemand" })])));
+  };
+  const sections = [...groups].map(([group, byId]) => {
+    const tiers = [...byId.values()].flat();
+    const reached = tiers.filter((e) => who.has(`${e.id}:${e.tier}`)).length;
+    return el("details", { className: "stat-details" },
+      el("summary", { textContent: `${group} (${reached} von ${tiers.length} Stufen erreicht)` }),
+      el("ul", { className: "ach-list ach-ov" }, ...tiers.map(tierRow)));
+  });
+  if (gone.length) {
+    sections.push(el("details", { className: "stat-details" },
+      el("summary", { textContent: `Nicht mehr im Katalog (${gone.length})` }),
+      el("p", { className: "note small", textContent: "Früher erreicht; das Paket, das diese Erfolge mitbringt, läuft gerade nicht." }),
+      el("ul", { className: "ach-list ach-ov" }, ...gone.map((u) => el("li", {},
+        el("span", { className: "ach-name", textContent: u.name }),
+        el("div", { className: "ach-ov-who" }, el("span", { className: "chip", textContent: `${u.player} · ${fmtDate(u.at)}` })))))));
+  }
+  const worn = Object.entries(ach.titles || {});
+  const titled = ach.catalog.filter((e) => e.title).length;
+  return el("div", { className: "stat-player ach-overview" },
+    el("h3", {}, el("span", { textContent: "🏆 Alle Erfolge" }), el("small", { textContent: "nur für Admins sichtbar" })),
+    el("p", { className: "note small", textContent: `${ach.total} Stufen in ${groups.size} Themen, ${titled} davon mit Titel. `
+      + "Spieler wählen ihren Titel im Spiel mit /titel." }),
+    worn.length ? el("div", { className: "ach-ov-who worn" }, el("span", { className: "ach-desc", textContent: "Getragene Titel:" }),
+      ...worn.map(([player, title]) => el("span", { className: "chip", textContent: `${player}: ${title}` }))) : "",
+    ...sections);
+}
+
 async function loadStats() {
   let data;
   let ach;
@@ -669,10 +746,11 @@ async function loadStats() {
   }
   const list = $("#stats-list");
   if (!data.players.length) {
-    list.replaceChildren(el("p", { className: "empty", textContent: "Noch nichts gezählt." }));
+    list.replaceChildren(achievementOverview(ach), el("p", { className: "empty", textContent: "Noch nichts gezählt." }));
     return;
   }
-  list.replaceChildren(recentAchievements(ach), ...data.players.map((p) => playerCard(p, ach, wps, taler, daily)));
+  list.replaceChildren(achievementOverview(ach), recentAchievements(ach),
+    ...data.players.map((p) => playerCard(p, ach, wps, taler, daily)));
   // keep opened sections open across live refreshes (summary text without the changing counts)
   list.querySelectorAll(".stat-player").forEach((card) => {
     const who = card.querySelector("h3 span")?.textContent || "";

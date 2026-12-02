@@ -71,6 +71,12 @@ class BedrockAdapter:
     def holiday_reset_live(self, holiday: str, door: int, name: str) -> None:
         console.send(self.fifo, commands.holiday_reset(holiday, door, name))
 
+    def skybound_reset_live(self, mode: str) -> None:
+        console.send(self.fifo, commands.skybound_reset(mode))
+
+    def achievement_titles_live(self, on: bool) -> None:
+        console.send(self.fifo, commands.achievement_titles(on))
+
     def daily_state_live(self) -> None:
         console.send(self.fifo, commands.daily_state())
 

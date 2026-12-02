@@ -1,6 +1,6 @@
 # Funktionen ein- und ausschalten (Änderung M17)
 
-Stand: 2026-12-01 (Himmelswelt ergänzt) · Portal: Tab „Funktionen“ · `app/services/packs.py`
+Stand: 2026-12-02 (Himmelswelt: zerbrochener Regenbogen, Regenbogenelytra, Erfolge, Himmelsbrief, Tagesaufgabe ergänzt; eigene Gegenstände im Tab „Spenden“, Himmelswelt zurücksetzen) · Portal: Tab „Funktionen“ · `app/services/packs.py`
 
 Jede Erweiterung des Servers lässt sich im Portal einzeln abschalten. Wer alles abschaltet, spielt reines
 Minecraft (Vanilla). Statistik und Erfolge können dabei an bleiben, sie bringen keine eigenen Gegenstände mit.
@@ -18,7 +18,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Funktion | Packs | Eigene Inhalte | Beim Ausschalten |
 |---|---|---|---|
 | Statistik | `mcportal_stats` | – | Portal sammelt keine neuen Zahlen; die alten bleiben sichtbar |
-| Erfolge | `mcportal_achievements` | – | keine neuen Erfolge; die alten bleiben |
+| Erfolge | `mcportal_achievements` | Befehl `/titel` | keine neuen Erfolge; die alten bleiben. Titel vor den Namen verschwinden schon mit dem Klick, das Portal sagt es dem Pack selbst ([Erfolge](05-erfolge.md#titel)) |
 | Wegpunkte | `mcportal_waypoints` + Grafik | Wegpunkt-Item | **Items werden gelöscht** (s. u.), `/warp` geht nicht mehr |
 | Events | `mcportal_events` + Grafik | Bosse, Hexen | laufende Events enden, Bosse verschwinden; Events-Tab gesperrt |
 | Spawnfackel | `mcportal_spawntorch` + Grafik | Spawnfackel-Item | **Items werden gelöscht** |
@@ -26,7 +26,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Sterntaler | `mcportal_shop` + Grafik | vier Werkzeuge, Taucherhelm | **Werkzeuge und Taucherhelme werden gelöscht**, keine neuen Sterntaler, kein `/shop`; Kontostände bleiben in der Welt |
 | Feiertage | `mcportal_holidays` | – | kein Adventskalender; geöffnete Türchen bleiben in der Welt |
 | Tagesaufgaben | `mcportal_daily` | – | keine Aufgaben; Serien und Stände bleiben in der Welt |
-| Himmelswelt | `mcportal_skybound` + Grafik | 38 Blöcke (darunter Himmelstor-Stein), sechs Fundstücke, Himmelsherz, Himmelsfunke, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, Fundstücke und Himmelsherzen werden gelöscht**; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
+| Himmelswelt | `mcportal_skybound` + Grafik | 53 Blöcke (darunter Himmelstor-Stein, die sechs Bänder des Regenbogens und die neun des abgeschalteten Himmelswals), sechs Fundstücke, Himmelsherz, Himmelsfunke, Regenbogenelytra, Himmelsbrief, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, der Regenbogen, Fundstücke, Himmelsherzen und Himmelsbriefe werden gelöscht**; Regenbogenelytren bleiben als unzerstörbare Elytren, aber mit violettem statt buntem Schimmer; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -47,6 +47,30 @@ Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abh
 - Die Rezepte liest das Portal aus `recipes/*.json` der Behavior Packs in der Welt (geformt und ungeformt), die
   Namen und Bilder der eigenen Items aus `items/*.json` und `textures/item_texture.json` der Grafik-Packs. Neue
   Rezepte erscheinen also von selbst.
+- Eigene **Blöcke** (etwa der Himmelstor-Stein) heißen im Portal wie im Spiel: Der Name kommt aus `texts/de_DE.lang`
+  des Grafik-Packs (`tile.<id>.name`), das Bild aus der Textur des Blocks (`minecraft:material_instances`, sonst
+  `blocks.json`) über `textures/terrain_texture.json`.
+- Der Satz unter dem Namen einer Funktion ist die `description` aus dem `manifest.json` des Behavior Packs.
+
+### Himmelswelt von vorn
+
+Das Zurücksetzen der Himmelswelt steht nicht hier, sondern im Tab **„Welt“** (zwei Schalter und „Ausführen“), solange
+die Funktion läuft: [Himmelswelt](26-himmelswelt.md#von-vorn-beginnen).
+
+### Eigene Gegenstände verschenken (Tab „Spenden“)
+
+Im Tab „Spenden“ steht neben den Minecraft-Gegenständen die Gruppe **„Eigene“**: alle eigenen Gegenstände und
+Blöcke der Funktionen, die gerade laufen – mit Namen und Bild wie bei den Rezepten.
+
+- **Was dabei ist:** nur, was im Kreativ-Menü des Spiels steht (`menu_category` nicht `none`). Technische Blöcke
+  bleiben draußen: die Bänder des Regenbogens, Teile des Himmelswals, Lichtstrahlen, das Bild im Himmelstor, und seit Himmelswelt 2.9.2 auch
+  die Sockel, die leuchtenden Säulen, der Altar und die Blöcke, an denen es die Fundstücke gibt.
+- **Sicherung wie bisher:** Das Portal gibt nur Kennungen weiter, die es selbst kennt – aus Mojangs Liste oder aus
+  einem Pack, das läuft (`PacksService.giftable()`), nie frei getippten Text. Wird eine Funktion ausgeschaltet,
+  sind ihre Gegenstände nach dem Neustart nicht mehr zu verschenken.
+- **Shop-Gegenstände** (Bergbrecher, Magnet-Amulett …) lassen sich so am Sterntaler-Preis vorbei verschenken. Das
+  ist gewollt: Es entscheidet der Admin.
+- Ein neues Pack braucht dafür nichts zu tun; seine Gegenstände erscheinen von selbst.
 - Bilder der Minecraft-Zutaten und ihre (englischen) Namen kommen wie im Tab „Spenden“ aus Mojangs Repository
   (`/api/donate/icons/…`). Bilder der eigenen Items liefert `/api/features/icons/<ns>.<item>.png`, aber nur für
   Funktionen, die laufen, und nur Dateien innerhalb des Pack-Ordners. Fehlt ein Bild, steht der Name im Feld.
@@ -67,7 +91,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_spawntorch` | `mcportal_spawntorch_rp` | Bild der Spawnfackel |
 | `mcportal_blueprint` | `mcportal_blueprint_rp` | Bilder der Blaupausen |
 | `mcportal_shop` | `mcportal_shop_rp` | Bilder der Gegenstände; Modell und Nebel des Taucherhelms (Shop 1.3.0 braucht Grafik 1.1.0) |
-| `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Namen, Dunst der sechs Reiche |
+| `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, der fahle und der farbige Dunst der Reiche, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Regenbogen-Schimmer der Regenbogenelytra (ersetzt dafür die Elytra-Definition des Spiels), Namen, Dunst der sechs Reiche |
 
 - Das **Portal** schaltet sie deshalb immer als eine Funktion. Ein Grafik-Pack allein hat keinen Schalter.
 - **Von Hand** (`world-pack.sh … rollback`): erst das Verhaltenspack zurückrollen, dann das Grafik-Pack. Ein
@@ -84,12 +108,15 @@ es fehlt nur der Teil, der vom Partner kommt:
 |---|---|---|---|
 | Sterntaler (`mcportal_shop`) | Events | `mcfs:event_news` | keine neuen Sterntaler aus Events; `/shop` und Kontostände bleiben |
 | Erfolge (`mcportal_achievements`) | Events | `mcfs:event_news` | keine Event-Erfolge; alle anderen Erfolge gehen weiter |
+| Himmelswelt (`mcportal_skybound`) | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge der Himmelswelt; sie zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Himmelswelt kennt das Erfolgs-Pack diese Erfolge nicht, alle anderen gehen weiter |
 | Feiertage (`mcportal_holidays`) | Sterntaler **ab 1.1.0** | `mcfs:holiday_news` | Türchen ohne Sterntaler, die Gegenstände kommen trotzdem |
 | Tagesaufgaben (`mcportal_daily`) | Sterntaler **ab 1.2.0** | `mcfs:daily_news` | Aufgaben ohne Sterntaler |
+| Tagesaufgaben (`mcportal_daily`) **ab 1.1.0** | Himmelswelt (nur die Dimension) | sieht beim Start nach, ob es `mcfs:skybound` gibt | die Aufgabe „100 Blöcke in der Himmelswelt“ wird nicht gezogen, sonst nichts. Wer sie am Tag des Ausschaltens schon hat, kann sie tauschen |
 | Tagesaufgaben (`mcportal_daily`) | Events (nur Zählen) | Wesen-IDs der Bosse | besiegte Bosse kommen nicht vor, sonst nichts |
 
 Die Versionsgrenzen gelten in eine Richtung: Ein älterer Shop hört die Nachrichten einfach nicht. Darum beim
 Installieren **zuerst den Shop** aktualisieren (`NO_RESTART=1`), dann das Pack, das ihm Nachrichten schickt.
+Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der Himmelswelt nicht.
 
 ### Im Portal
 

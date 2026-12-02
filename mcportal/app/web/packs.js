@@ -102,6 +102,58 @@ function renderPacks(data) {
   }));
 }
 
+// ---------- the sky world from the beginning (admin, tab "Welt") ----------
+
+const SKY_FEATURE = "mcportal_skybound";
+const SKY_PARTS = {
+  story: "Alle Säulen schlafen wieder, der Himmel ist wieder fahl und der Regenbogen verschwindet. "
+    + "Die Fundstücke können neu geholt werden.",
+  world: "⚠ Alle Inseln werden geleert und neu gesetzt: Was Spieler dort oben gebaut oder in Truhen gelegt haben, ist "
+    + "danach weg. Wer gerade oben ist, wird zurückgeholt. Das dauert etwa 20 Minuten; betreten kann man die Welt "
+    + "schon nach wenigen Sekunden wieder.",
+};
+
+/** The card is there only while the sky world runs. */
+async function loadWorldSky() {
+  const card = $("#world-sky");
+  try {
+    const data = await api("GET", "/api/features");
+    card.hidden = !data.features.some((f) => f.id === SKY_FEATURE);
+  } catch { card.hidden = true; }
+}
+
+function skyChosen() {
+  const story = $("#sky-story").checked, islands = $("#sky-world").checked;
+  return story && islands ? "all" : story ? "story" : islands ? "world" : null;
+}
+
+function skySwitched() {
+  $("#sky-run").disabled = !skyChosen();
+}
+
+async function skyRun() {
+  const mode = skyChosen();
+  if (!mode) return;
+  const parts = [];
+  if (mode !== "world") parts.push(`Geschichte neu starten: ${SKY_PARTS.story}`);
+  if (mode !== "story") parts.push(`Inseln neu aufbauen: ${SKY_PARTS.world}`);
+  parts.push("Erfolge, Titel, Fundstücke und Regenbogenelytren der Spieler bleiben.");
+  if (!(await dialog(`Himmelswelt zurücksetzen?\n\n${parts.join("\n\n")}`))) return;
+  $("#sky-run").disabled = true;
+  try {
+    await api("POST", "/api/skybound/reset", { mode });
+    $("#sky-story").checked = false;
+    $("#sky-world").checked = false;
+    toast(mode === "story" ? "Die Geschichte der Himmelswelt beginnt von vorn" : "Die Inseln der Himmelswelt werden neu aufgebaut (etwa 20 Minuten)");
+  } catch (e) { toast(e.message, true); }
+  skySwitched();
+}
+
+// this file is loaded before app.js, so without its $ helper here
+document.getElementById("sky-story").addEventListener("change", skySwitched);
+document.getElementById("sky-world").addEventListener("change", skySwitched);
+document.getElementById("sky-run").addEventListener("click", skyRun);
+
 function packWarning(f) {
   const lines = [`„${f.name}“ ausschalten?`];
   if (f.items) {
