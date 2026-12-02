@@ -16,6 +16,7 @@ import { startElytra } from "./elytra_game.js";
 import { startAch } from "./ach_game.js";
 import { startNews } from "./news_game.js";
 import { startRainbow } from "./rainbow_game.js";
+import { startFauna } from "./fauna_game.js";
 import { COLOURS, coloursIn, fogOf } from "./rainbow.js";
 import { BEAM_TOP, BLOCKS, CLOUD_Y, FALLBACK, REALMS, REGION, genRegionJob, islandColumn, makeWorld, realmAt, regions, spawnPoint } from "./gen.js";
 
@@ -633,6 +634,7 @@ async function sleepAll() {
 //   scriptevent mcfs:skybound reset story|world|all       story: pillars asleep, sky pale, rainbow gone; world: islands anew; all: both
 //   scriptevent mcfs:skybound clear x0 y0 z0 x1 y1 z1     fill a box with air (one region at most)
 //   scriptevent mcfs:skybound ach <player>                what this pack has counted for the achievements of a player
+//   scriptevent mcfs:skybound fauna [on|off | herd <kind> <player> | clear]   the creatures: how many are loaded; fauna_game.js
 //   scriptevent mcfs:skybound whale [run on|off | goto <pose> | redraw | stride <n>]   the whale: state; move without players
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   if (ev.id !== "mcfs:skybound") return;
@@ -660,10 +662,12 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       r.elytra = elytra.probe();
       r.news = news.probe();
       r.rainbow = rainbow.probe();
+      r.fauna = fauna.probe();
       try { areas.removeTickingArea("skybound_test"); } catch { /* fine */ }
       return log(r);
     }
     if (what === "whale") return whale ? whale.admin(n) : log({ whale: "off" });
+    if (what === "fauna") return fauna.admin(n);
     if (what === "ach") return log({ ach: ach.dump(n.join(" ")) });
     if (what === "gates") return log({ gates: gates().map((g) => `${g.d.replace("minecraft:", "")} ${g.x},${g.y},${g.z} ${g.axis}${g.home ? " home" : ""}`) });
     if (what === "wake") { // light a pillar without a keepsake (for testing): wake <realm id> | all
@@ -720,6 +724,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
 const news = startNews({ log, errText }); // how players learn of the sky world: letter, colours in the night sky
 const rainbow = startRainbow({ log, errText, sky, loadArea, getLand, lit, DIM, ready: () => !building && built >= REGIONS.length });
 const ach = startAch({ log, errText });
+const fauna = startFauna({ log, errText, sky, getLand, DIM, SEED, ready: () => !building && built >= REGIONS.length });
 const elytra = startElytra({ log, errText, made: (player) => ach.flag(player, "elytra"), flown: (player, blocks) => ach.add(player, "flown", blocks) });
 const whale = WHALE ? startWhale({ log, errText, sky, loadArea, getLand, lit, count, DIM, SEED, ready: () => !building && built >= REGIONS.length }) : null;
 

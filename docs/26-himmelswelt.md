@@ -72,6 +72,34 @@ Regeln und Maße: `scripts/rainbow.js`, im Spiel `scripts/rainbow_game.js`. Die 
 
 So war er bis 2.9.4, und so käme er mit `WHALE = true` zurück:
 
+## Wesen (Probelauf, nur Branch `test`, 3.1.0)
+
+Stand 2026-12-02: nur auf der Test-VM, **nicht** auf dem Familienserver. Der Probelauf klärt, ob eigene Wesen
+(Modell, Animation, Verhalten, Erscheinen) tragen, bevor die Uhrwerkstadt darauf baut.
+
+| Wesen | Art | Wo vor allem | Was es tut |
+| --- | --- | --- | --- |
+| **Wolkenschaf** | friedlich | Himmelswiesen, Wolkenbänke, Kirschgärten | läuft umher, folgt Weizen, flieht bei Schlägen, lässt 0–1 weiße Wolle |
+| **Himmelshirsch** | neutral, zähmbar | Wiesen, Herbsthain, Sturmklippen | wild: stößt zurück, wenn man ihn schlägt (1 Herz), beruhigt sich nach 8 Sekunden; mit Äpfeln zähmen, dann reiten (ohne Sattel), bleibt für immer und wehrt sich nie |
+| **Glimmfalter** | friedlich, fliegt | Kristallriff, Kirschgärten, Ruinen | schwebt 1–4 Blöcke über dem Boden, kommt zu Leuchtbeeren; Flügelränder leuchten im Dunkeln |
+
+- **Obergrenze:** höchstens 6 Wesen im Umkreis von 48 Blöcken um einen Spieler, 24 in der ganzen Himmelswelt
+  (`scripts/fauna.js`). Alle zehn Sekunden füllt `scripts/fauna_game.js` die Umgebung der Spieler auf, 20–40 Blöcke
+  entfernt, auf freiem Inselboden. Ist niemand oben, läuft nichts.
+- **Verschwinden:** Weiter als 64 Blöcke von jedem Spieler entfernt nimmt das Spiel sie selbst weg
+  (`minecraft:despawn`), ohne Script. Gezähmte Hirsche bleiben (`minecraft:persistent`).
+- **Spawnregel des Spiels:** `spawn_rules/mcfs_wolkenschaf.json` ist der Versuch, ob das Spiel in einem eigenen Biom
+  einer eigenen Dimension von selbst Wesen setzt. Ergebnis auf der VM: **ja** (neun Schafe in einer Minute, im Log
+  unter `fauna.other`). Vor dem Familienserver entscheiden: Regel oder Script, nicht beides.
+- **Dateien:** `entities/`, `loot_tables/`, `spawn_rules/` (Verhalten); `entity/`, `models/entity/`,
+  `textures/entity/`, `animations/`, `render_controllers/mcfs_fauna…` (Grafik). Erzeugt von
+  `tools/make_sky_fauna.py` (Modelle, Texturen) und `tools/make_sky_fauna_defs.py` (alles andere).
+- **Konsole:** `scriptevent mcfs:skybound fauna` (Zählung), `fauna on|off`, `fauna herd <art> <spieler>`, `fauna clear`.
+- **Selbst gesehen (VM, 2026-12-02):** alle drei werden gezeichnet, laufen und fliegen; Reiten per Konsole
+  (`event entity … mcfs:on_tame`, `ride … start_riding`) und Steuern mit W gehen. **Nicht geprüft:** Zähmen mit
+  Äpfeln und Aufsitzen per Rechtsklick, Leuchten bei Nacht, Last auf dem Laptop.
+- **Rückweg:** Packs 3.0.3 von `main` wieder einspielen; übrige Wesen mit `kill @e[family=mcfs_sky]` entfernen.
+
 ## Die Regenbogenelytra
 
 | Was | Wie |

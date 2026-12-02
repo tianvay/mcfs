@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:glimmfalter",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_glimmfalter"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.glimmfalter"
+      },
+      "animations": {
+        "fly": "animation.mcfs.falter.fly"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#5c3ea8",
+        "overlay_color": "#e2ffee"
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.mcfs.fauna.walk": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5)",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5))",
+            0,
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5))",
+            0,
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.fauna.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hirsch.look": {
+      "loop": true,
+      "bones": {
+        "neck": {
+          "rotation": [
+            0,
+            "query.target_y_rotation * 0.7",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation * 0.3",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.falter.fly": {
+      "loop": true,
+      "bones": {
+        "wing_l": {
+          "rotation": [
+            0,
+            0,
+            "Math.sin(query.life_time * 900.0) * 42.0 + 12.0"
+          ]
+        },
+        "wing_r": {
+          "rotation": [
+            0,
+            0,
+            "-(Math.sin(query.life_time * 900.0) * 42.0) - 12.0"
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "Math.sin(query.life_time * 180.0) * 0.8",
+            0
+          ]
+        }
+      }
+    }
+  }
+}
