@@ -5,7 +5,7 @@ import { test } from "node:test";
 import {
   armorCounters, CATALOG, deathCounters, evaluate, EVENT_CATEGORIES, EVENT_WAVES, eventCounters, flatCatalog, invasionKill, isDiamondOre, isOre,
   isSapling,
-  killCounters,
+  killCounters, cleanEntry, extCounters, forget, register, nameWith, titleOf, titlesFor, titleStyleOf, rainbowText,
 } from "../scripts/catalog.js";
 
 test("catalog is consistent", () => {
@@ -163,4 +163,85 @@ test("wave 4: creepers and witches, mob category in two tiers", () => {
   assert.deepEqual(first({ chaos_creepers: 10 }), ["Knallhart"]);
   assert.deepEqual(first({ charged_creepers: 1 }), ["Entschärft"]);
   assert.deepEqual(first({ covens: 1 }), ["Hexenmeister"]);
+});
+
+test("achievements of another pack: checked, under its own name only, gone when it is forgotten", () => {
+  const entry = { id: "demo_first", group: "Demo", counter: "demo_first", tiers: [{ at: 1, name: "Demo eins", desc: "Zum Testen" }, { at: 5, name: "Demo fünf", desc: "Zum Testen" }] };
+  const before = flatCatalog().length;
+  assert.deepEqual(cleanEntry("demo", { ...entry, extra: 1 }), entry, "copied, nothing else taken along");
+  for (const bad of [
+    { ...entry, id: "kills" }, { ...entry, counter: "kills" }, { ...entry, id: "other_first" }, { ...entry, group: "" },
+    { ...entry, tiers: [] }, { ...entry, tiers: [{ at: 5, name: "a", desc: "b" }, { at: 5, name: "c", desc: "d" }] },
+    { ...entry, tiers: [{ at: "1", name: "a", desc: "b" }] }, { ...entry, tiers: [{ at: 1, name: "a" }] }, null, "x",
+  ]) assert.equal(register("demo", bad), false, JSON.stringify(bad));
+  assert.equal(register("Demo!", entry), false, "the name of the pack: small letters only");
+  assert.equal(flatCatalog().length, before);
+
+  assert.ok(register("demo", entry));
+  assert.ok(register("demo", entry), "again: replaced, not doubled");
+  assert.equal(flatCatalog().length, before + 2);
+  assert.deepEqual(flatCatalog().at(-1), { id: "demo_first", tier: 2, tiers: 2, group: "Demo", name: "Demo fünf", desc: "Zum Testen" });
+
+  const counters = { kills: 3, demo_first: 2 };
+  assert.deepEqual(extCounters("demo", counters, { demo_first: 5, kills: 99, demo_other: 1, time: 1e9 }), { demo_first: 5 });
+  assert.equal(extCounters("demo", counters, { demo_first: 2 }), null);
+  assert.equal(extCounters("nobody", counters, { demo_first: 9 }), null);
+  const unlocked = {};
+  assert.deepEqual(evaluate({ demo_first: 5 }, unlocked).map((a) => a.name), ["Demo eins", "Demo fünf"]);
+
+  assert.ok(forget("demo"));
+  assert.equal(flatCatalog().length, before);
+  assert.deepEqual(evaluate({ demo_first: 99 }, {}), [], "its achievements are not known any more");
+  assert.deepEqual(unlocked, { demo_first: 2 }, "what was reached stays reached");
+});
+
+test("titles: a few special tiers give one, and a player may wear only what they reached", () => {
+  const titled = flatCatalog().filter((e) => e.title);
+  assert.ok(titled.length >= 10 && titled.length <= 25, `${titled.length} titles`);
+  assert.equal(new Set(titled.map((e) => e.title)).size, titled.length, "no title twice");
+  for (const e of titled) assert.ok(e.title.length <= 24 && !e.title.includes("§"), e.title);
+
+  assert.equal(titleOf("kill_dragon:1"), "Drachenbezwinger");
+  assert.equal(titleOf("kills:1"), null, "the first tier of many has none");
+  assert.equal(titleOf("nothing:1"), null);
+  assert.equal(titleOf(undefined), null);
+  assert.deepEqual(titlesFor({}), []);
+  assert.deepEqual(titlesFor({ kills: 2, kill_dragon: 1 }).map((t) => t.title), ["Drachenbezwinger"]);
+  assert.deepEqual(titlesFor({ kills: 3, kill_dragon: 1 }).map((t) => t.key), ["kills:3", "kill_dragon:1"]);
+  assert.equal(evaluate({ kill_dragon: 1 }, {})[0].title, "Drachenbezwinger");
+  assert.equal(evaluate({ kills: 10 }, {})[0].title, undefined);
+
+  assert.equal(nameWith("Steve", "Urgestein"), "§6[Urgestein]§r Steve");
+  assert.equal(nameWith("Steve", null), "Steve");
+});
+
+test("titles of another pack: taken along, and gone with it", () => {
+  const entry = { id: "demo_x", group: "Demo", counter: "demo_x", tiers: [{ at: 1, name: "Demo-Titel", desc: "Zum Testen", title: "Testperson" }] };
+  assert.equal(register("demo", { ...entry, tiers: [{ ...entry.tiers[0], title: "§4Rot" }] }), false, "no colours in a title");
+  assert.equal(register("demo", { ...entry, tiers: [{ ...entry.tiers[0], title: "x".repeat(25) }] }), false);
+  assert.ok(register("demo", entry));
+  assert.equal(titleOf("demo_x:1"), "Testperson");
+  assert.deepEqual(titlesFor({ demo_x: 1 }), [{ key: "demo_x:1", title: "Testperson", name: "Demo-Titel" }]);
+  forget("demo");
+  assert.equal(titleOf("demo_x:1"), null, "the name is plain again while that pack is off");
+});
+
+test("a title in the colours of the rainbow: only where a tier asks for it", () => {
+  assert.equal(rainbowText("abc"), "§ca§6b§ec");
+  assert.equal(rainbowText("Regenbogenhüter").replace(/§./g, ""), "Regenbogenhüter");
+  assert.equal(nameWith("Steve", "Hüter", "rainbow"), "§6[§cH§6ü§et§ae§br§6]§r Steve");
+  assert.equal(nameWith("Steve", "Urgestein", null), "§6[Urgestein]§r Steve");
+  assert.equal(nameWith("Steve", null, "rainbow"), "Steve");
+  const entry = { id: "demo_r", group: "Demo", counter: "demo_r", tiers: [
+    { at: 1, name: "Demo bunt", desc: "Zum Testen", title: "Bunt", titleStyle: "rainbow" },
+    { at: 2, name: "Demo schlicht", desc: "Zum Testen", title: "Schlicht", titleStyle: "blink" },
+    { at: 3, name: "Demo ohne", desc: "Zum Testen", titleStyle: "rainbow" }] };
+  assert.ok(register("demo", entry));
+  assert.equal(titleStyleOf("demo_r:1"), "rainbow");
+  assert.equal(titleStyleOf("demo_r:2"), null, "an unknown style is dropped");
+  assert.equal(titleStyleOf("demo_r:3"), null, "no title, no style");
+  assert.equal(titleStyleOf("kill_dragon:1"), null);
+  assert.deepEqual(titlesFor({ demo_r: 2 }).map((t) => t.style), ["rainbow", undefined]);
+  assert.equal(evaluate({ demo_r: 1 }, {})[0].titleStyle, "rainbow");
+  forget("demo");
 });

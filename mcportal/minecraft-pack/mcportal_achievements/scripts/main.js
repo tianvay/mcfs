@@ -8,16 +8,26 @@
 // Event achievements (1.1.0, 1.2.0) come from the events pack via system.sendScriptEvent("mcfs:event_news", json):
 // started / ended (with participants) / state (running types) / lightning_survived / kill / bounty /
 // meteor_hit / star / treasure_found / curse_broken (1.3.0) / coven_defeated (1.4.0).
-// Uses only the stable @minecraft/server API - no experiments in the world.
+// Achievements of other packs (1.5.0): a pack brings its own and counts for them itself, via
+// system.sendScriptEvent("mcfs:ach_ext", json) - {v:1, source, forget:true} / {v:1, source, add:<catalog entry>} /
+// {v:1, source, set:{player, counters}}. At its start this pack calls for them with "mcfs:ach_hello". The catalog
+// line is written again whenever it changed. Neither pack needs the other (catalog.js, docs/05-erfolge.md).
+// Titles (1.6.0): some tiers give a title. The player wears one in front of the name (name tag), chooses with /titel,
+// and the portal reads who wears what: [mcportal-ach] {"v":1,"titles":{"Steve":"Drachenbezwinger"}} ("" = none).
+// Uses only the stable APIs (@minecraft/server, @minecraft/server-ui) - no experiments in the world.
 // console.warn on purpose: the server runs with content-log-level=warning.
-import { EntityInitializationCause, EquipmentSlot, Player, ScriptEventSource, system, world } from "@minecraft/server";
 import {
-  armorCounters, deathCounters, evaluate, eventCounters, flatCatalog, invasionKill, isDiamondOre, isOre, isSapling,
-  killCounters,
+  CommandPermissionLevel, CustomCommandStatus, EntityInitializationCause, EquipmentSlot, Player, ScriptEventSource, system, world,
+} from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+import {
+  armorCounters, deathCounters, evaluate, eventCounters, extCounters, flatCatalog, forget, invasionKill, isDiamondOre,
+  isOre, isSapling, isSource, killCounters, nameWith, register, titleOf, titleStyleOf, titleText, titlesFor,
 } from "./catalog.js";
 
 const TAG = "[mcportal-ach]";
-const KEY = "mcfs_ach:"; // + player name -> JSON {c: counters, u: unlocked tiers}
+const KEY = "mcfs_ach:"; // + player name -> JSON {c: counters, u: unlocked tiers, t: the title worn ("id:tier", "" = none)}
+const FORM_RETRIES = 15;
 const SAMPLE_TICKS = 20; // 1 s
 const SAVE_TICKS = 20 * 10; // 10 s
 const MAX_STEP = 60;
@@ -48,14 +58,14 @@ function load(name) {
     } catch (e) {
       console.warn(`${TAG} {"v":1,"error":${JSON.stringify(`load ${name}: ${e}`)}}`);
     }
-    s = { c: data.c ?? {}, u: data.u ?? {}, dirty: false };
+    s = { c: data.c ?? {}, u: data.u ?? {}, t: data.t, dirty: false };
     state.set(name, s);
   }
   return s;
 }
 
 function save(name, s) {
-  world.setDynamicProperty(KEY + name, JSON.stringify({ c: s.c, u: s.u }));
+  world.setDynamicProperty(KEY + name, JSON.stringify({ c: s.c, u: s.u, t: s.t }));
   s.dirty = false;
 }
 
@@ -95,8 +105,15 @@ function setByName(name, values) {
 function check(player, s) {
   const fresh = evaluate(s.c, s.u);
   if (!fresh.length) return;
+  // the first title is put on right away; later ones are chosen with /titel
+  const titled = fresh.filter((a) => a.title);
+  if (titled.length && s.t === undefined) s.t = `${titled[0].id}:${titled[0].tier}`;
   save(player.name, s);
   for (const a of fresh) announce(player, a);
+  for (const a of titled) {
+    try { player.sendMessage(`§6[Titel] §fNeuer Titel: ${titleText(a.title, a.titleStyle)}§f. Mit §e/titel§f wählst du, welchen du trägst.`); } catch { /* left */ }
+  }
+  if (titled.length) wear(player, s);
   const unlocked = fresh.map((a) => ({ player: player.name, id: a.id, tier: a.tier, name: a.name }));
   console.warn(`${TAG} ${JSON.stringify({ v: 1, unlocked })}`);
 }
@@ -112,6 +129,79 @@ function announce(player, a) {
   } catch { /* ignore */ }
   world.sendMessage(`§6[Erfolg] §f${player.name} hat §e»${a.name}«§f erreicht §7– ${a.desc}`);
 }
+
+// ---------- titles ----------
+
+const shown = new Map(); // name -> title the portal knows about
+// The portal switches this pack off (tab "Funktionen"): from that click on nobody wears a title any more, although
+// the scripts run until the next restart. Not stored - if the pack is switched on again, they are back with it.
+let titlesOff = false;
+
+/** Puts the chosen title in front of the player's name (or takes it away) and tells the portal. */
+function wear(player, s) {
+  const title = s.t && !titlesOff ? titleOf(s.t) : null;
+  try {
+    const tag = nameWith(player.name, title, title ? titleStyleOf(s.t) : null);
+    if (player.nameTag !== tag) player.nameTag = tag;
+  } catch { /* player may have left */ }
+  if (shown.get(player.name) !== (title ?? "")) {
+    shown.set(player.name, title ?? "");
+    console.warn(`${TAG} ${JSON.stringify({ v: 1, titles: { [player.name]: title ?? "" } })}`);
+  }
+}
+
+function showForm(form, player, retries, then) {
+  form.show(player).then((res) => {
+    if (res.canceled) {
+      if (res.cancelationReason === "UserBusy" && retries > 0) {
+        system.runTimeout(() => { if (player.isValid) showForm(form, player, retries - 1, then); }, 20);
+      }
+      return;
+    }
+    then(res);
+  }).catch(() => { /* player left */ });
+}
+
+function chooseTitle(player) {
+  if (!player.isValid) return;
+  if (titlesOff) return player.sendMessage("§6[Titel] §fDie Titel sind gerade ausgeschaltet.");
+  const s = load(player.name);
+  const mine = titlesFor(s.u);
+  if (!mine.length) {
+    return player.sendMessage("§6[Titel] §fDu hast noch keinen Titel. Besondere Erfolge bringen einen mit.");
+  }
+  const form = new ActionFormData().title("Titel")
+    .body("Welchen Titel möchtest du vor deinem Namen tragen?");
+  for (const t of mine) {
+    const worn = t.key === s.t;
+    form.button(`${t.style === "rainbow" ? titleText(t.title, t.style) : `${worn ? "§2" : ""}${t.title}`}${worn ? " §2✔" : ""}\n§8Erfolg: ${t.name}`);
+  }
+  form.button(`${s.t ? "" : "§2"}Kein Titel`);
+  showForm(form, player, FORM_RETRIES, (res) => {
+    const pick = mine[res.selection];
+    s.t = pick ? pick.key : "";
+    save(player.name, s);
+    wear(player, s);
+    player.sendMessage(pick ? `§6[Titel] §fDu trägst jetzt: ${titleText(pick.title, pick.style)}` : "§6[Titel] §fDu trägst keinen Titel mehr.");
+  });
+}
+
+system.beforeEvents.startup.subscribe((ev) => {
+  ev.customCommandRegistry.registerCommand({
+    name: "mcfs:titel",
+    description: "Titel: wähle, welchen deiner freigespielten Titel du trägst",
+    permissionLevel: CommandPermissionLevel.Any,
+  }, (origin) => {
+    const player = origin.sourceEntity;
+    if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Nur für Spieler." };
+    system.run(() => chooseTitle(player)); // command callbacks run read-only
+    return { status: CustomCommandStatus.Success };
+  });
+});
+
+world.afterEvents.playerSpawn.subscribe((ev) => {
+  if (ev.initialSpawn) wear(ev.player, load(ev.player.name));
+});
 
 // ---------- events ----------
 
@@ -244,16 +334,59 @@ function sample() {
   }
 }
 
+// ---------- achievements of other packs ----------
+
+let catalogChanged = false;
+
+function extension(message) {
+  let n;
+  try {
+    n = JSON.parse(message);
+  } catch {
+    return;
+  }
+  if (n?.v !== 1 || !isSource(n.source)) return;
+  if (n.forget && forget(n.source)) catalogChanged = true;
+  if (n.add) {
+    if (register(n.source, n.add)) catalogChanged = true;
+    else console.warn(`${TAG} ${JSON.stringify({ v: 1, error: `achievement of ${n.source} not usable: ${String(n.add?.id).slice(0, 60)}` })}`);
+  }
+  if (n.set && typeof n.set.player === "string") {
+    const values = extCounters(n.source, load(n.set.player).c, n.set.counters);
+    if (values) setByName(n.set.player, values);
+  }
+}
+
+// the catalog for the portal again, once what other packs bring has settled
+system.runInterval(() => {
+  if (!catalogChanged) return;
+  catalogChanged = false;
+  console.warn(`${TAG} ${JSON.stringify({ v: 1, catalog: flatCatalog() })}`);
+  for (const p of world.getAllPlayers()) {
+    const s = load(p.name);
+    check(p, s);
+    wear(p, s); // a title of that pack is known now (or not any more)
+  }
+}, 40);
+
 // ---------- news from the events pack ----------
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   // only the events pack (script = Server source); /scriptevent by a player can't fake it
   if (ev.sourceType !== ScriptEventSource.Server) return;
+  if (ev.id === "mcfs:ach_ext") return extension(ev.message);
+  if (ev.id === "mcfs:ach" && /^titles (on|off)$/.test(ev.message.trim())) {
+    // the portal, when this pack is switched off or on again: plain names at once, or the titles back
+    titlesOff = ev.message.trim() === "titles off";
+    for (const p of world.getAllPlayers()) wear(p, load(p.name));
+    console.warn(`${TAG} ${JSON.stringify({ v: 1, titles_off: titlesOff })}`);
+    return;
+  }
   if (ev.id === "mcfs:ach" && ev.message.startsWith("dump ")) {
     // console: show one player's counters and unlocked tiers (troubleshooting)
     const name = ev.message.slice(5).trim();
     const s = load(name);
-    console.warn(`${TAG} ${JSON.stringify({ v: 1, dump: { name, c: s.c, u: s.u } })}`);
+    console.warn(`${TAG} ${JSON.stringify({ v: 1, dump: { name, c: s.c, u: s.u, t: s.t, titles: titlesFor(s.u).map((t) => t.title) } })}`);
     return;
   }
   if (ev.id !== "mcfs:event_news") return;
@@ -308,4 +441,6 @@ system.runInterval(saveDirty, SAVE_TICKS);
 system.run(() => {
   console.warn(`${TAG} ${JSON.stringify({ v: 1, catalog: flatCatalog() })}`);
   console.warn(`${TAG} {"v":1,"started":true}`);
+  system.sendScriptEvent("mcfs:ach_hello", "1"); // packs with achievements of their own send them now
+  for (const p of world.getAllPlayers()) wear(p, load(p.name)); // after a reload of the scripts
 });

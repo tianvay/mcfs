@@ -2,23 +2,24 @@
 // so it can be unit-tested with Node: node --test tests/catalog.test.mjs
 //
 // Every achievement watches one counter; tiers unlock one after another.
+// A tier can carry a title (1.6.0): who reached it may wear the title in front of their name (main.js, /titel).
 // Counters are filled by main.js (units: blocks, seconds, pieces).
 
 const KM = 1000; // blocks
 const HOUR = 3600; // seconds
 
-/** @type {{id: string, group: string, counter: string, tiers: {at: number, name: string, desc: string}[]}[]} */
+/** @type {{id: string, group: string, counter: string, tiers: {at: number, name: string, desc: string, title?: string}[]}[]} */
 export const CATALOG = [
   // ---- Bergbau
   { id: "ores", group: "Bergbau", counter: "ores", tiers: [
     { at: 100, name: "Kumpel", desc: "100 Erze abgebaut" },
     { at: 1000, name: "Bergarbeiter", desc: "1.000 Erze abgebaut" },
-    { at: 10000, name: "Glück auf!", desc: "10.000 Erze abgebaut" },
+    { at: 10000, name: "Glück auf!", desc: "10.000 Erze abgebaut", title: "Stollenprofi" },
   ] },
   { id: "diamonds", group: "Bergbau", counter: "diamonds", tiers: [
     { at: 1, name: "Diamant!", desc: "Den ersten Diamanten gefunden" },
     { at: 50, name: "Diamantenfieber", desc: "50 Diamanten gefunden" },
-    { at: 250, name: "Ungeschliffen reich", desc: "250 Diamanten gefunden" },
+    { at: 250, name: "Ungeschliffen reich", desc: "250 Diamanten gefunden", title: "Diamantenfieber" },
   ] },
   { id: "debris", group: "Bergbau", counter: "debris", tiers: [
     { at: 1, name: "Schrott vom Feinsten", desc: "Antiken Schrott abgebaut" },
@@ -36,11 +37,11 @@ export const CATALOG = [
   { id: "saplings", group: "Natur", counter: "saplings", tiers: [
     { at: 10, name: "Grüner Daumen", desc: "10 Bäume gepflanzt" },
     { at: 100, name: "Förster", desc: "100 Bäume gepflanzt" },
-    { at: 1000, name: "Der Wald ruft", desc: "1.000 Bäume gepflanzt" },
+    { at: 1000, name: "Der Wald ruft", desc: "1.000 Bäume gepflanzt", title: "Waldgeist" },
   ] },
   { id: "bred", group: "Natur", counter: "bred", tiers: [
     { at: 10, name: "Tierfreund", desc: "10 Tiere gezüchtet" },
-    { at: 100, name: "Arche Noah", desc: "100 Tiere gezüchtet" },
+    { at: 100, name: "Arche Noah", desc: "100 Tiere gezüchtet", title: "Arche Noah" },
   ] },
   { id: "bred_cow", group: "Natur", counter: "bred_cow", tiers: [
     { at: 25, name: "Muh-ltitalent", desc: "25 Kühe gezüchtet" },
@@ -50,7 +51,7 @@ export const CATALOG = [
   { id: "kills", group: "Kampf", counter: "kills", tiers: [
     { at: 10, name: "Nachtwächter", desc: "10 Monster besiegt" },
     { at: 100, name: "Monsterjäger", desc: "100 Monster besiegt" },
-    { at: 1000, name: "Albtraum der Albträume", desc: "1.000 Monster besiegt" },
+    { at: 1000, name: "Albtraum der Albträume", desc: "1.000 Monster besiegt", title: "Monsterschreck" },
   ] },
   { id: "kills_zombie", group: "Kampf", counter: "kills_zombie", tiers: [
     { at: 100, name: "Hirn-los glücklich", desc: "100 Zombies besiegt" },
@@ -62,17 +63,17 @@ export const CATALOG = [
     { at: 50, name: "Sssss-chluss jetzt!", desc: "50 Creeper besiegt" },
   ] },
   { id: "kill_dragon", group: "Kampf", counter: "kill_dragon", tiers: [
-    { at: 1, name: "Drachentöter", desc: "Den Enderdrachen besiegt" },
+    { at: 1, name: "Drachentöter", desc: "Den Enderdrachen besiegt", title: "Drachenbezwinger" },
   ] },
   { id: "kill_wither", group: "Kampf", counter: "kill_wither", tiers: [
-    { at: 1, name: "Wither-sprochen!", desc: "Den Wither besiegt" },
+    { at: 1, name: "Wither-sprochen!", desc: "Den Wither besiegt", title: "Witherbann" },
   ] },
 
   // ---- Missgeschicke
   { id: "deaths", group: "Missgeschicke", counter: "deaths", tiers: [
     { at: 1, name: "Anfängerfehler", desc: "Zum ersten Mal gestorben" },
     { at: 10, name: "Wiederholungstäter", desc: "10-mal gestorben" },
-    { at: 100, name: "Respawn-Routine", desc: "100-mal gestorben" },
+    { at: 100, name: "Respawn-Routine", desc: "100-mal gestorben", title: "Stehaufmännchen" },
   ] },
   { id: "death_creeper", group: "Missgeschicke", counter: "death_creeper", tiers: [
     { at: 1, name: "Sssssurprise!", desc: "Von einem Creeper erwischt worden" },
@@ -96,10 +97,10 @@ export const CATALOG = [
   ] },
   { id: "walk", group: "Reisen", counter: "walk", tiers: [
     { at: 10 * KM, name: "Wandervogel", desc: "10 km zu Fuß unterwegs" },
-    { at: 100 * KM, name: "Ultramarathon", desc: "100 km zu Fuß unterwegs" },
+    { at: 100 * KM, name: "Ultramarathon", desc: "100 km zu Fuß unterwegs", title: "Ultramarathon" },
   ] },
   { id: "elytra", group: "Reisen", counter: "elytra", tiers: [
-    { at: 10 * KM, name: "Überflieger", desc: "10 km mit der Elytra geflogen" },
+    { at: 10 * KM, name: "Überflieger", desc: "10 km mit der Elytra geflogen", title: "Überflieger" },
   ] },
   { id: "boat", group: "Reisen", counter: "boat", tiers: [
     { at: 5 * KM, name: "Leinen los!", desc: "5 km mit dem Boot gefahren" },
@@ -108,7 +109,7 @@ export const CATALOG = [
   // ---- Essen
   { id: "food", group: "Essen", counter: "food", tiers: [
     { at: 50, name: "Snackpause", desc: "50-mal gegessen" },
-    { at: 500, name: "Vielfraß", desc: "500-mal gegessen" },
+    { at: 500, name: "Vielfraß", desc: "500-mal gegessen", title: "Vielfraß" },
   ] },
   { id: "golden_apple", group: "Essen", counter: "eat_golden_apple", tiers: [
     { at: 1, name: "Goldener Biss", desc: "Einen Goldenen Apfel gegessen" },
@@ -120,7 +121,7 @@ export const CATALOG = [
   // ---- Bauen
   { id: "placed", group: "Bauen", counter: "placed", tiers: [
     { at: 1000, name: "Häuslebauer", desc: "1.000 Blöcke gesetzt" },
-    { at: 10000, name: "Stein auf Stein", desc: "10.000 Blöcke gesetzt" },
+    { at: 10000, name: "Stein auf Stein", desc: "10.000 Blöcke gesetzt", title: "Baumeister" },
   ] },
   { id: "dirt", group: "Bauen", counter: "dirt_placed", tiers: [
     { at: 500, name: "Erdverbunden", desc: "500 Erdblöcke verbaut" },
@@ -129,7 +130,7 @@ export const CATALOG = [
   // ---- Dabeisein
   { id: "time", group: "Dabeisein", counter: "time", tiers: [
     { at: 10 * HOUR, name: "Stammgast", desc: "10 Stunden gespielt" },
-    { at: 100 * HOUR, name: "Hier wohn ich jetzt", desc: "100 Stunden gespielt" },
+    { at: 100 * HOUR, name: "Hier wohn ich jetzt", desc: "100 Stunden gespielt", title: "Urgestein" },
   ] },
   { id: "xp", group: "Dabeisein", counter: "xp", tiers: [
     { at: 5000, name: "Erfahrungsschatz", desc: "5.000 Erfahrungspunkte gesammelt" },
@@ -139,7 +140,7 @@ export const CATALOG = [
   { id: "events", group: "Events", counter: "events", tiers: [
     { at: 5, name: "Mittendrin statt nur dabei", desc: "5 Events mitgemacht" },
     { at: 20, name: "Eventhopper", desc: "20 Events mitgemacht" },
-    { at: 50, name: "Partylöwe", desc: "50 Events mitgemacht" },
+    { at: 50, name: "Partylöwe", desc: "50 Events mitgemacht", title: "Partylöwe" },
   ] },
   // one achievement per wave of events, so a reached one never changes when new events come
   { id: "seen_wave1", group: "Events", counter: "seen_wave1", tiers: [
@@ -170,7 +171,7 @@ export const CATALOG = [
   // community: the first meta achievement (the others come with the third event package)
   { id: "together", group: "Events", counter: "together", tiers: [
     { at: 1, name: "Gemeinsam stark", desc: "Ein Event mit mindestens 3 Mitspielern gemeinsam erlebt" },
-    { at: 10, name: "Unzertrennlich", desc: "10 Events mit mindestens 3 Mitspielern gemeinsam erlebt" },
+    { at: 10, name: "Unzertrennlich", desc: "10 Events mit mindestens 3 Mitspielern gemeinsam erlebt", title: "Unzertrennlich" },
   ] },
   // wave 3: the world changes (events pack 1.3.0)
   { id: "seen_wave3", group: "Events", counter: "seen_wave3", tiers: [
@@ -197,7 +198,7 @@ export const CATALOG = [
   ] },
   { id: "cat_mobs", group: "Events", counter: "cat_mobs", tiers: [
     { at: 4, name: "Nachtwache", desc: "4 verschiedene Mob-Events mitgemacht" },
-    { at: 6, name: "Herr der Nacht", desc: "Alle 6 Mob-Events mitgemacht (Blutmond, Invasion, Kopfgeld, Spuk, Creeper, Hexen)" },
+    { at: 6, name: "Herr der Nacht", desc: "Alle 6 Mob-Events mitgemacht (Blutmond, Invasion, Kopfgeld, Spuk, Creeper, Hexen)", title: "Schrecken der Nacht" },
   ] },
   // wave 4: creepers and witches (events pack 1.4.0)
   { id: "seen_wave4", group: "Events", counter: "seen_wave4", tiers: [
@@ -210,7 +211,7 @@ export const CATALOG = [
     { at: 1, name: "Entschärft", desc: "Einen geladenen Creeper besiegt, bevor er explodierte" },
   ] },
   { id: "coven", group: "Events", counter: "covens", tiers: [
-    { at: 1, name: "Hexenmeister", desc: "Dabei gewesen, als ein Hexenzirkel gesprengt wurde" },
+    { at: 1, name: "Hexenmeister", desc: "Dabei gewesen, als ein Hexenzirkel gesprengt wurde", title: "Hexenschreck" },
   ] },
 ];
 
@@ -268,12 +269,13 @@ export function invasionKill(counters) {
  */
 export function evaluate(counters, unlocked) {
   const fresh = [];
-  for (const a of CATALOG) {
+  for (const a of everything()) {
     const value = counters[a.counter] ?? 0;
     let done = unlocked[a.id] ?? 0;
     while (done < a.tiers.length && value >= a.tiers[done].at) {
       const t = a.tiers[done];
-      fresh.push({ id: a.id, tier: done + 1, name: t.name, desc: t.desc });
+      fresh.push({ id: a.id, tier: done + 1, name: t.name, desc: t.desc, ...(t.title ? { title: t.title } : {}),
+        ...(t.titleStyle ? { titleStyle: t.titleStyle } : {}) });
       done += 1;
     }
     if (done) unlocked[a.id] = done;
@@ -283,9 +285,111 @@ export function evaluate(counters, unlocked) {
 
 /** Flat list for the portal: one entry per tier. */
 export function flatCatalog() {
-  return CATALOG.flatMap((a) => a.tiers.map((t, i) => ({
+  return everything().flatMap((a) => a.tiers.map((t, i) => ({
     id: a.id, tier: i + 1, tiers: a.tiers.length, group: a.group, name: t.name, desc: t.desc,
+    ...(t.title ? { title: t.title } : {}),
   })));
+}
+
+// ---- titles
+
+/** The title a tier gives ("id:tier"), or null - also when the pack that brought the achievement is not there. */
+export function titleOf(key) {
+  const [id, tier] = String(key ?? "").split(":");
+  return everything().find((a) => a.id === id)?.tiers[Number(tier) - 1]?.title ?? null;
+}
+
+/**
+ * The titles a player may wear, in catalog order.
+ * @param {Record<string, number>} unlocked  id -> number of tiers unlocked
+ * @returns {{key: string, title: string, name: string, style?: string}[]}
+ */
+export function titlesFor(unlocked) {
+  const out = [];
+  for (const a of everything()) {
+    a.tiers.slice(0, unlocked[a.id] ?? 0).forEach((t, i) => {
+      if (t.title) out.push({ key: `${a.id}:${i + 1}`, title: t.title, name: t.name, ...(t.titleStyle ? { style: t.titleStyle } : {}) });
+    });
+  }
+  return out;
+}
+
+/** How the title of a tier is drawn ("id:tier"): "rainbow" or null (plain gold). */
+export function titleStyleOf(key) {
+  const [id, tier] = String(key ?? "").split(":");
+  return everything().find((a) => a.id === id)?.tiers[Number(tier) - 1]?.titleStyle ?? null;
+}
+
+const RAINBOW = ["c", "6", "e", "a", "b", "9", "d"];
+/** A word in the colours of the rainbow, letter by letter (1.6.3; like the name of the rainbow elytra). */
+export const rainbowText = (text) => [...text].map((ch, i) => `§${RAINBOW[i % RAINBOW.length]}${ch}`).join("");
+
+/** A title as it is shown: gold, or in the colours of the rainbow. */
+export const titleText = (title, style) => (style === "rainbow" ? rainbowText(title) : `§6${title}`);
+
+/** The name over a player's head and in the player list: with the title in front, or plain. */
+export function nameWith(name, title, style = null) {
+  if (!title) return name;
+  return style === "rainbow" ? `§6[${rainbowText(title)}§6]§r ${name}` : `§6[${title}]§r ${name}`;
+}
+
+// ---- achievements of other packs (1.5.0)
+// Another pack can bring its own achievements and count for them itself (main.js: script event "mcfs:ach_ext").
+// They exist only while that pack runs, and this pack needs to know nothing about it. Everything a pack brings
+// carries its name in front: ids and counters of the source "skybound" begin with "skybound_".
+
+const EXTRA = new Map(); // source -> entries, like CATALOG
+const MAX_PER_SOURCE = 40;
+const isText = (s, max) => typeof s === "string" && s.trim().length > 0 && s.length <= max;
+
+export const isSource = (source) => typeof source === "string" && /^[a-z]{3,16}$/.test(source);
+const everything = () => (EXTRA.size ? [...CATALOG, ...[...EXTRA.values()].flat()] : CATALOG);
+
+/** An entry another pack sent, checked and copied - or null if it is not usable. */
+export function cleanEntry(source, e) {
+  if (!isSource(source) || !e || typeof e !== "object") return null;
+  const mine = (s) => typeof s === "string" && s.startsWith(`${source}_`) && /^[a-z0-9_]{5,48}$/.test(s);
+  if (!mine(e.id) || !mine(e.counter) || !isText(e.group, 24) || !Array.isArray(e.tiers)) return null;
+  if (e.tiers.length < 1 || e.tiers.length > 6) return null;
+  let before = 0;
+  const tiers = [];
+  for (const t of e.tiers) {
+    if (!t || !Number.isFinite(t.at) || t.at <= before || !isText(t.name, 48) || !isText(t.desc, 160)) return null;
+    if (t.title !== undefined && (!isText(t.title, 24) || t.title.includes("§"))) return null;
+    before = t.at;
+    tiers.push({ at: t.at, name: t.name, desc: t.desc, ...(t.title ? { title: t.title } : {}),
+      ...(t.title && t.titleStyle === "rainbow" ? { titleStyle: "rainbow" } : {}) });
+  }
+  return { id: e.id, group: e.group, counter: e.counter, tiers };
+}
+
+/** Takes an achievement of another pack into the catalog (one with the same id is replaced). */
+export function register(source, entry) {
+  const e = cleanEntry(source, entry);
+  if (!e) return false;
+  const list = (EXTRA.get(source) ?? []).filter((x) => x.id !== e.id);
+  if (list.length >= MAX_PER_SOURCE) return false;
+  EXTRA.set(source, [...list, e]);
+  return true;
+}
+
+/** Forgets what a pack brought (it sends everything again). */
+export function forget(source) {
+  return EXTRA.delete(source);
+}
+
+/**
+ * Counter values another pack reports for a player: only its own counters of achievements it has registered, and
+ * a counter never goes down.
+ * @returns {Record<string, number>|null} counter -> new value, null if nothing changes
+ */
+export function extCounters(source, counters, values) {
+  const known = new Set((EXTRA.get(source) ?? []).map((e) => e.counter));
+  const out = {};
+  for (const [name, v] of Object.entries(values ?? {})) {
+    if (known.has(name) && Number.isFinite(v) && v > (counters[name] ?? 0)) out[name] = v;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 // ---- classification of game ids into counters (pure, also tested)
