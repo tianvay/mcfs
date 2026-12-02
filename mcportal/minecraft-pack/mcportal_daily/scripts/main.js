@@ -465,6 +465,9 @@ system.beforeEvents.startup.subscribe((ev) => {
 system.run(() => {
   // exactly this form: world-pack.sh and setup.sh wait for it
   console.warn(`${TAG} {"v":1,"started":true}`);
+  // Is there a sky world (pack mcportal_skybound)? Then its task is in the draw; without it nobody gets that task.
+  try { if (world.getDimension(T.SKY_DIM)) T.WORLD.skyworld = 1; } catch { /* no such dimension in this world */ }
+  report("world", { skyworld: !!T.WORLD.skyworld });
   report("catalog", { tasks: T.catalog(), rewards: T.REWARDS, tiers: T.TIERS, prefix: T.PROP_PREFIX });
   reportState();
 });

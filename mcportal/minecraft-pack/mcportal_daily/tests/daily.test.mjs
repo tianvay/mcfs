@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { berlinDate, isoDate } from "../scripts/calendar.js";
 import {
   advance, catalog, complete, ensureDay, parseControl, pick, readPlayer, reroll, REWARDS, reward, swap, task, TASKS,
-  TIERS, writePlayer,
+  TIERS, WORLD, writePlayer,
 } from "../scripts/tasks.js";
 
 const days = (n, from = "2026-12-01") => {
@@ -60,7 +60,23 @@ test("choosing: Nether and diamond only after the first visit / the first iron o
   const all = seen({ iron: 1, nether: 1 });
   assert.ok(all.has("nether") && all.has("diamond"));
   // in 200 days every allowed task comes at least once
-  for (const t of TASKS) assert.ok(all.has(t.id), t.id);
+  for (const t of TASKS) if (t.needs !== "skyworld") assert.ok(all.has(t.id), t.id);
+});
+
+test("choosing: the task of the sky world only while that world exists (pack mcportal_skybound)", () => {
+  const seen = () => new Set(days(200).flatMap((iso) => pick("Steve", iso, { iron: 1, nether: 1 })));
+  assert.ok(!seen().has("sky"), "without the sky world nobody gets it");
+  WORLD.skyworld = 1;
+  try {
+    assert.ok(seen().has("sky"));
+    const rec = readPlayer(undefined);
+    rec.d = "2026-12-05"; rec.t = [{ id: "sky", p: 0, ok: 0 }];
+    const walk = (dim, blocks) => advance(rec, { kind: "dist", mode: "walk", dim, blocks });
+    walk("minecraft:overworld", 500);
+    assert.equal(rec.t[0].p, 0, "only steps up there count");
+    walk("mcfs:skybound", 60);
+    assert.deepEqual(walk("mcfs:skybound", 60).done, [0]);
+  } finally { delete WORLD.skyworld; }
 });
 
 test("counting: each task counts only its own events", () => {

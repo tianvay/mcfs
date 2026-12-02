@@ -39,6 +39,12 @@ const NOT_WOOD = mc("pumpkin_stem", "melon_stem", "mushroom_stem");
 const WALK_MODES = new Set(["walk", "swim", "boat", "minecart", "horse", "ride", "elytra"]); // not "fly"
 const RIDE_MODES = new Set(["boat", "horse"]);
 
+// The sky world of the pack mcportal_skybound. Its task is offered only while that dimension exists in the world
+// (main.js looks and sets WORLD.skyworld) - the daily tasks do not need that pack.
+export const SKY_DIM = "mcfs:skybound";
+/** What the world offers right now, next to what a player has earned (flags): unlocks tasks with `needs`. */
+export const WORLD = {};
+
 const isWood = (id) => /^minecraft:(?!stripped_)[a-z_]+_(log|stem)$/.test(id) && !NOT_WOOD.has(id);
 const isSapling = (id) => id.endsWith("_sapling") || id === "minecraft:mangrove_propagule";
 
@@ -81,6 +87,8 @@ export const TASKS = [
     count: (e) => +(e.kind === "shear" && e.id === "minecraft:sheep") },
   { id: "walk", tier: "medium", theme: "travel", goal: 1000, text: "1000 Blöcke zurücklegen",
     count: (e) => (e.kind === "dist" && WALK_MODES.has(e.mode) ? e.blocks : 0) },
+  { id: "sky", tier: "medium", theme: "travel", goal: 100, text: "100 Blöcke in der Himmelswelt zurücklegen", needs: "skyworld",
+    count: (e) => (e.kind === "dist" && e.dim === SKY_DIM && WALK_MODES.has(e.mode) ? e.blocks : 0) },
   { id: "biomes", tier: "medium", theme: "travel", goal: 3, text: "3 verschiedene Biome besuchen", distinct: true,
     count: (e) => +(e.kind === "biome") },
   { id: "xp", tier: "medium", theme: "xp", goal: 30, text: "30 Erfahrungspunkte sammeln",
@@ -153,7 +161,7 @@ function random(seed) {
  * first yesterday's tasks (`soft`) are allowed again, then any theme. null only if the tier has no allowed task at all.
  */
 function pickOne(rnd, tier, flags, exclude, themes, soft) {
-  const allowed = TASKS.filter((t) => t.tier === tier && (!t.needs || flags[t.needs]) && !exclude.has(t.id));
+  const allowed = TASKS.filter((t) => t.tier === tier && (!t.needs || flags[t.needs] || WORLD[t.needs]) && !exclude.has(t.id));
   const tries = [
     allowed.filter((t) => !soft.has(t.id) && !themes.has(t.theme)),
     allowed.filter((t) => !themes.has(t.theme)),

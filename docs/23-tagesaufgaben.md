@@ -4,6 +4,10 @@ Stand: 2026-11-29 · **installiert 29.11. 14:35** (Shop 1.2.0 + Tagesaufgaben 1.
 erster Spieler hat seine Aufgaben im Chat gesehen) · neues Pack `mcportal_daily`
 1.0.0 (Verhalten), dazu Sterntaler-Shop 1.1.0 → 1.2.0 · Portal: Kachel und Seite „Tagesaufgaben“
 
+> **Seit 1.1.0 (2.12.2026):** Aufgabe `sky` „100 Blöcke in der Himmelswelt zurücklegen“ – nur im Topf, solange die
+> Welt die Dimension `mcfs:skybound` hat (Pack [Himmelswelt](26-himmelswelt.md)). Das Pack sieht beim Start nach
+> und meldet `{"event":"world","skyworld":true|false}`; ohne Himmelswelt bekommt niemand die Aufgabe.
+>
 > **Abhängigkeiten:** keine festen. Für die Sterntaler braucht es den Sterntaler-Shop **ab 1.2.0** (beim Installieren
 > zuerst den Shop), ohne ihn gibt es die Aufgaben ohne Sterntaler. Besiegte Event-Bosse zählen nur mit Events-Pack.
 > Übersicht: [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
@@ -93,6 +97,7 @@ Erfolge-Pack), damit es die Belohnung sofort im Spiel geben kann und ohne Portal
 | `redstone` | 10 Redstone-Erz abbauen | schwer | Abbauen | Redstone-Erz (auch leuchtend), Tiefenschiefer-Redstone-Erz |
 | `ride` | 300 Blöcke mit Boot oder Pferd | schwer | Unterwegs | Abstand mit Boot, Pferd, Esel, Maultier |
 | `diamond` | 1 Diamant-Erz abbauen | schwer | Abbauen | Diamant-Erz, Tiefenschiefer-Diamant-Erz · **erst nach dem ersten Eisen-Erz** |
+| `sky` | 100 Blöcke in der Himmelswelt zurücklegen | mittel | Unterwegs | Abstand in `mcfs:skybound` · **nur wenn es die Himmelswelt gibt** (seit 1.1.0) |
 | `nether` | 200 Blöcke im Nether zurücklegen | schwer | Unterwegs | Abstand in `minecraft:nether` · **erst nach dem ersten Besuch im Nether** |
 
 Das sind 8 leichte, 11 mittlere und 7 schwere Aufgaben, genug Abwechslung für ein paar Wochen. Besiegte Event-Bosse
