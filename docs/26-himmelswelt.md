@@ -1,7 +1,7 @@
 # Himmelswelt (Änderung M27)
 
 Stand: 2026-12-02 · Packs `mcportal_skybound` 3.0.3 (Verhalten) + `mcportal_skybound_rp` 3.0.3 (Grafik) ·
-im Spiel: Himmelstor, `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
+im Spiel: Himmelstor, `/skybound` · **seit 2.12.2026 auf dem Familienserver** (Aufbau der 826 Regionen dort in 34,7 Minuten)
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
 > die Texturen der eigenen Blöcke und Gegenstände, die Namen und der Dunst der Reiche. Andere Packs braucht es
@@ -109,7 +109,7 @@ Elytra, die zufällig bei 7 steht, wird auf 8 gesetzt.
 | **Farben am Nachthimmel** | Nachts liest man in der Oberwelt ab und zu „Hoch am Nachthimmel flackert kurz etwas Buntes auf …“, mit einem leisen Klang. Etwa ein- bis dreimal pro Nacht, nur für Spieler, die noch nicht oben waren. |
 | **Amethyst summt** | Wer zum ersten Mal einen Amethystsplitter im Inventar hat, liest einmal: Der Splitter summt und zieht nach oben, im Himmelsbrief steht, warum. |
 | **Tagesaufgabe** | „100 Blöcke in der Himmelswelt zurücklegen“ (mittel, Unterwegs) ist im Topf der [Tagesaufgaben](23-tagesaufgaben.md), solange es die Himmelswelt gibt. |
-| **Portal** | Auf der Startseite steht für alle die Karte „Neu: die Himmelswelt“ mit dem Bild eines zerbrochenen Regenbogens über einer Insel und einem Knopf zu den Rezepten. Jeder Besucher kann sie ausblenden (gilt für seinen Browser). |
+| **Portal** | Auf der Startseite steht für alle die Karte „Neu: die Himmelswelt“ mit einem breiten Kopfbild (die echte Startinsel aus dem Generator, darüber der zerbrochene Regenbogen mit herabfallenden Stücken; `tools/skybound_card.mjs` zeichnet es) und einem Knopf zu den Rezepten. Jeder Besucher kann sie ausblenden (gilt für seinen Browser). |
 | **Erfolg** | „Über den Wolken“ steht im Portal als noch nicht erreicht. |
 
 Brief, Flackern und Summen hören für einen Spieler auf, sobald er einmal in der Himmelswelt stand (`sky:been` am

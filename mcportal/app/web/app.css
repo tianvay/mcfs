@@ -472,12 +472,13 @@ dialog input { width: 100%; margin-bottom: 12px; }
 .switch span { display: grid; gap: 2px; }
 .switch small { color: var(--muted); }
 .sky-run-row { display: flex; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--line); }
-.sky-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; border-color: var(--accent); }
-.sky-hint img { flex: 0 1 200px; width: 200px; max-width: 100%; height: auto; border-radius: 8px; image-rendering: pixelated; }
-.sky-hint-text { flex: 1 1 240px; display: grid; gap: 6px; }
-.sky-hint-text strong { font-size: 1.05rem; }
+/* the card "Neu: die Himmelswelt": a wide picture on top (tools/skybound_card.mjs), the text below */
+.sky-hint { padding: 0; overflow: hidden; border-color: var(--accent); }
+.sky-hint img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; image-rendering: pixelated; }
+.sky-hint-text { display: grid; gap: 6px; padding: 14px 16px 16px; }
+.sky-hint-text strong { font-size: 1.1rem; }
 .sky-hint-text span { font-size: .92rem; color: var(--muted); }
-.sky-hint-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.sky-hint-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .update-hint { display: flex; align-items: center; gap: 12px; justify-content: space-between;
   background: var(--warn-bg); color: var(--warn); border-color: var(--warn); font-weight: 600; }
 .facts.plain { margin-bottom: 8px; }

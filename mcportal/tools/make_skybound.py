@@ -473,37 +473,6 @@ def pale(colour, grey=(112, 118, 130), much=0.92):
     return "#" + "".join(f"{clamp(c[i] + (grey[i] - c[i]) * much):02x}" for i in range(3))
 
 
-def portal_card():
-    """The picture of the portal's card "Neu: die Himmelswelt": a broken rainbow over a floating island."""
-    w, h = 168, 92
-    img = Image.new("RGB", (w, h))
-    for x in range(w):
-        for y in range(h):
-            t = y / h
-            img.putpixel((x, y), tuple(clamp(v) for v in (150 - 40 * t, 160 - 30 * t, 186 - 20 * t)))
-    cx, cy = 84, 78
-    for x in range(w):
-        for y in range(cy):
-            d = math.hypot(x - cx, (y - cy) * 1.1)
-            band = int((66 - d) // 4)
-            ang = math.atan2(cy - y, x - cx)
-            broken = 1.05 < ang < 1.5 or 2.15 < ang < 2.35 or (0.5 < ang < 0.62)     # where it broke
-            if 0 <= band < 6 and not broken:
-                c = hue(RAINBOW[band][3], soft=0.15)
-                img.putpixel((x, y), tuple(clamp(v) for v in c))
-    for x in range(40, 129):                                                   # the island
-        top = 70 + int(2 * math.sin(x / 7))
-        depth = int(16 * (1 - ((x - 84) / 46) ** 2) ** 0.6)
-        for y in range(top, top + depth + 3):
-            img.putpixel((x, min(h - 1, y)), (96, 150, 86) if y < top + 2 else (92, 102, 126) if (x + y) % 5 else (70, 80, 104))
-    for x0, y0, n in ((6, 60, 30), (120, 84, 44), (20, 86, 26)):               # clouds
-        for x in range(x0, x0 + n):
-            for y in range(y0, y0 + 4 + (x % 3)):
-                if 0 <= x < w and 0 <= y < h:
-                    img.putpixel((x, y), (236, 238, 246))
-    return img.resize((w * 2, h * 2), Image.NEAREST)
-
-
 def letter_icon():
     """The sky letter: a pale envelope with a violet seal and a little wing."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -846,7 +815,6 @@ def main():
     for i, img in enumerate(pictures):
         big = img.resize((96, 96), Image.NEAREST)
         sheet.paste(big, (8 + (i % cols) * 104, 8 + (i // cols) * 104), big)
-    portal_card().save(PACKS.parent / "app/web/sky-rainbow.png")
     return sheet, len(blocks), len(things)
 
 
