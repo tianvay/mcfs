@@ -182,14 +182,20 @@ prepare_packs() {
     [[ -d "$d" && ! -d "$d/db" && "${d%/}" != "$WORLD" ]] && { rm -rf "$d"; info "nie gestartete Vorbereitung entfernt: $(basename "$d")"; }
   done
   as_mc mkdir -p "$WORLD/behavior_packs" "$WORLD/resource_packs"
-  local bp="[]" rp="[]" kind pack dst uuid version entry
-  while read -r kind pack; do
+  local bp="[]" rp="[]" kind pack state dst uuid version entry
+  while read -r kind pack state; do
     dst="$WORLD/${kind}_packs/$pack"
     rm -rf "$dst"
     as_mc mkdir "$dst"
     (cd "$PACKS_SRC/$pack" && tar --exclude=./tests --exclude=./tools -cf - .) | as_mc tar --no-same-owner -xf - -C "$dst"
     as_mc sed -i "s/@SERVER_API@/$SERVER_API/" "$dst/manifest.json"
     uuid="$(manifest "$dst/manifest.json" uuid)"; version="$(manifest "$dst/manifest.json" version)"
+    if [[ $state == off ]]; then
+      # "off" in packs.list (own dimensions): the files are there, the world does not load them. Switched on in the
+      # portal, tab Funktionen - it enters the pack in the world's list, as for any pack switched off there.
+      info "$kind  $pack $version – installiert, ausgeschaltet (einschalten: Portal → Funktionen)"
+      continue
+    fi
     entry="$(python3 -I -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1]) + [{"pack_id": sys.argv[2], "version": [int(x) for x in sys.argv[3].split(".")]}]))' \
       "$([[ $kind == behavior ]] && echo "$bp" || echo "$rp")" "$uuid" "$version")"
     if [[ $kind == behavior ]]; then bp="$entry"; else rp="$entry"; fi

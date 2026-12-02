@@ -159,7 +159,12 @@ folgt dann der Uhr des Geräts). Die gespeicherten Daten im Portal bleiben in je
 - **`deploy/world-pack.sh apply`** aktualisiert bei einem ausgeschalteten Pack nur die Dateien. Es bleibt aus,
   ohne Neustart. Einschalten geht dann im Portal.
 - Ein **Update-Rollback** stellt die Welt mitsamt ACLs wieder her (`tar --acls`).
-- Neue Server (`setup.sh --install`) starten mit **allen** Funktionen an (`provision/packs.list`).
+- Neue Server (`setup.sh --install`) starten mit allen Funktionen an (`provision/packs.list`), **außer den eigenen
+  Dimensionen**. Die Himmelswelt (und später jede weitere Dimension) steht in `packs.list` mit dem dritten Wort
+  `off`: Sie ist **bereits installiert, muss aber erst aktiviert werden** – hier im Tab „Funktionen“, Schalter
+  „Himmelswelt“, dann der angebotene Neustart. Grund: Eine Dimension lässt sich nicht rückstandslos wieder aus einer
+  Welt nehmen (Ausschalten lässt sie und alles Gebaute in der Welt liegen), und ihr Aufbau belastet den Server
+  eine halbe Stunde im Hintergrund. Ein Server, auf dem sie schon läuft, behält sie bei Updates eingeschaltet.
 
 ## Geprüft
 

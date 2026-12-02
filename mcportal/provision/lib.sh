@@ -37,14 +37,15 @@ manifest() {
   python3 -I -c 'import json,sys; h=json.load(open(sys.argv[1]))["header"]; print(h[sys.argv[2]] if sys.argv[2] != "version" else ".".join(map(str, h["version"])))' "$1" "$2"
 }
 
-# pack_lines: "<kind> <pack>" for every entry in packs.list, checked
+# pack_lines: "<kind> <pack> <on|off>" for every entry in packs.list, checked.
+# off = the pack is copied into a new world but not entered in its pack list: installed, switched on in the portal.
 pack_lines() {
-  local kind pack n=0
-  while read -r kind pack; do
+  local kind pack state n=0
+  while read -r kind pack state; do
     [[ -z "$kind" || "$kind" == \#* ]] && continue
-    [[ "$kind" =~ ^(behavior|resource)$ && "$pack" =~ ^[a-z0-9_]+$ && -f "$PACKS_SRC/$pack/manifest.json" ]] \
-      || fail "packs.list: ungültige Zeile '$kind $pack'"
-    printf '%s %s\n' "$kind" "$pack"
+    [[ "$kind" =~ ^(behavior|resource)$ && "$pack" =~ ^[a-z0-9_]+$ && "$state" =~ ^(off)?$ && -f "$PACKS_SRC/$pack/manifest.json" ]] \
+      || fail "packs.list: ungültige Zeile '$kind $pack $state'"
+    printf '%s %s %s\n' "$kind" "$pack" "${state:-on}"
     n=$((n + 1))
   done < "$HERE/packs.list"
   (( n > 0 )) || fail "packs.list ist leer"

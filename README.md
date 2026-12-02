@@ -32,7 +32,11 @@ Das Script fragt nach **Servername**, **Weltname**, **Seed** und der **Höchstza
 Vorschlag: „Family and Friends“, „FAF“, ein zufälliger Seed und 10 Spieler. Am Ende fragt es nach dem **Admin-Passwort** fürs Portal.
 
 Danach läuft der neueste Bedrock-Server als Benutzer `minecraft` mit allen Packs (Statistik, Wegpunkte, Events,
-Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben, Himmelswelt), dazu das Portal unter `http://<IP des Servers>:8080`. Beide starten beim
+Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben), dazu das Portal unter `http://<IP des Servers>:8080`.
+**Eigene Dimensionen wie die Himmelswelt sind bereits installiert, aber ausgeschaltet:** Wer sie möchte, schaltet
+sie im Portal im Tab „Funktionen“ mit einem Klick ein (Admin-Anmeldung, danach Neustart über das Portal). Erst dann
+legt der Server die Dimension an und baut sie im Hintergrund auf. Das lässt sich nicht rückstandslos zurücknehmen,
+deshalb entscheidet das jeder selbst. Beide Dienste starten beim
 Hochfahren von selbst. Im Portal lassen sich die Erweiterungen einzeln abschalten (Tab „Funktionen“), bis hin
 zu reinem Vanilla-Minecraft mit Statistik und Erfolgen.
 

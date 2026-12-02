@@ -126,6 +126,12 @@ apply)
   SWITCHED_OFF=0
   [[ -d "$DST" ]] && ! grep -qs "$PACK_UUID" "$WBP" && SWITCHED_OFF=1
   [[ $SWITCHED_OFF == 1 ]] && info "im Portal ausgeschaltet – wird nur aktualisiert und bleibt aus"
+  # new to this world and "off" in provision/packs.list (own dimensions): it arrives switched off, as on a fresh
+  # installation. ENABLE=1 enters it at once (test servers).
+  if [[ ! -d "$DST" && "${ENABLE:-0}" != 1 ]] && grep -Eqs "^(behavior|resource)[[:space:]]+$PACK[[:space:]]+off[[:space:]]*$" "$SRC/provision/packs.list"; then
+    SWITCHED_OFF=1
+    info "neu in dieser Welt und in packs.list als „off“ geführt – wird installiert und bleibt aus (sofort einschalten: ENABLE=1)"
+  fi
 
   step "2/4 Sicherung"
   BK="$BACKUPS/$(date +%Y-%m-%d_%H-%M-%S)_pre_$PACK"
@@ -142,7 +148,7 @@ apply)
   sed -i "s/@SERVER_API@/$SERVER_API/" "$DST/manifest.json"
   own "$DST"
   if [[ $SWITCHED_OFF == 1 ]]; then
-    printf '\n\033[1;32mAktualisiert, bleibt ausgeschaltet.\033[0m Einschalten: Portal → Funktionen (dann neu starten).\n'
+    printf '\n\033[1;32mEingesetzt, bleibt ausgeschaltet.\033[0m Einschalten: Portal → Funktionen (dann neu starten).\n'
     exit 0
   fi
   set_world_entry "$PACK_VERSION"

@@ -100,7 +100,9 @@ def parse_packs_list(text: str) -> list[tuple[str, str]]:
     out = []
     for line in text.splitlines():
         parts = line.split()
-        if len(parts) == 2 and parts[0] in ("behavior", "resource") and PACK_RE.fullmatch(parts[1]):
+        # a third word "off": installed but not switched on in a new world (provision/lib.sh) - checked like the others
+        if len(parts) in (2, 3) and parts[0] in ("behavior", "resource") and PACK_RE.fullmatch(parts[1]) \
+                and parts[2:] in ([], ["off"]):
             out.append((parts[0], parts[1]))
     return out[:MAX_PACKS]
 

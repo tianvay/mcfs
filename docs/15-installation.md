@@ -73,8 +73,9 @@ Einen Probestart mit Kopie wie bei `--prepare` gibt es hier nicht. Es läuft noc
 müsste. Der echte Start wird genauso geprüft.
 
 **Packs** (welche nur zusammen gehen und welche aufeinander aufbauen:
-[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Himmelswelt (Verhalten) sowie
-Wegpunkte-, Events-, Spawnfackel-, Blaupause-, Sterntaler- und Himmelswelt-Grafik. Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
+[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben sowie
+Wegpunkte-, Events-, Spawnfackel-, Blaupause- und Sterntaler-Grafik laufen vom ersten Start an. Die Himmelswelt
+(Verhalten und Grafik) ist **installiert, aber ausgeschaltet** und wird im Portal eingeschaltet (siehe unten). Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
 auf dem echten Server.
 Neue Welten starten mit automatischen Events **alle 90 Minuten gemeinsamer Spielzeit** (Standard im Events-Pack).
 Ändern lässt sich das danach im Portal, Tab „Events“ (Schieberegler 1–4 Stunden, M18). Die Installation braucht
@@ -92,7 +93,15 @@ deutscher Zeit, die Zeitzone des Servers spielt keine Rolle. Keine Spielregel, k
 Systempaket, kein Grafik-Pack.
 
 **Himmelswelt (M27, [Himmelswelt](26-himmelswelt.md)):** die Packs `mcportal_skybound` und `mcportal_skybound_rp`
-kommen über `packs.list` mit. Der erste Start baut die eigene Dimension im Hintergrund auf (auf 2 Kernen etwa zwölf
+kommen über `packs.list` mit, **aber ausgeschaltet** (drittes Wort `off`): Die Dateien liegen in der Welt, in
+`world_behavior_packs.json` und `world_resource_packs.json` stehen sie nicht. **Wer die Himmelswelt möchte, schaltet
+sie im Portal ein: Tab „Funktionen“ → Himmelswelt → Schalter, dann der Neustart, den das Portal anbietet.** Das gilt
+für jede eigene Dimension (später auch die Uhrwerkstadt): Eine Dimension lässt sich nicht rückstandslos wieder aus
+einer Welt nehmen, und ihr Aufbau beschäftigt den Server eine halbe Stunde im Hintergrund. `verify.sh` meldet solche
+Packs als Hinweis „installiert, ausgeschaltet“, nicht als Fehler. Ein Server, auf dem die Himmelswelt schon läuft,
+behält sie bei jedem Update eingeschaltet. `deploy/world-pack.sh <pack> apply` setzt ein solches Pack in einer Welt,
+die es noch nicht hat, ebenfalls ausgeschaltet ein (`ENABLE=1` davor schaltet es sofort ein).
+Der erste Start nach dem Einschalten baut die eigene Dimension im Hintergrund auf (auf 2 Kernen etwa zwölf
 Minuten, betretbar nach zehn Sekunden). Mehr braucht es nicht: Dunst, Säulen und der Regenbogen über der Startinsel kommen vom Script. Rezept und Flügel der Regenbogenelytra stecken in den beiden Packs; die Erfolge der Himmelswelt zeigt das Erfolgs-Pack (ab 1.5.0, in `packs.list` enthalten). Das Erfolgs-Pack braucht seit 1.6.0 `@minecraft/server-ui` (für `/titel`), die Himmelswelt seit 2.9.0 (für den Himmelsbrief), wie schon die Wegpunkte und der Shop. Neue Spieler bekommen den Himmelsbrief von selbst; das Portal zeigt die Karte „Neu: die Himmelswelt“. Hinein führt ein Himmelstor, das die Spieler in der Oberwelt bauen; Operatoren können `/skybound` nutzen. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
 Experimente-Schalter.
 

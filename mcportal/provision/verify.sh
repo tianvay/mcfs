@@ -94,15 +94,18 @@ INVOCATION="$(systemctl show -p InvocationID --value "$UNIT")"
 LOG=""
 [[ -n "$INVOCATION" ]] && LOG="$(journalctl -q -o cat --no-pager _SYSTEMD_INVOCATION_ID="$INVOCATION" 2>/dev/null || true)"
 [[ -n "$LOG" ]] || bad "kein Log des laufenden Servers lesbar (journalctl)"
-while read -r kind pack; do
+while read -r kind pack state; do
   src="$PACKS_SRC/$pack/manifest.json" dst="$WORLD/${kind}_packs/$pack/manifest.json"
   want="$(manifest "$src" version)"
   if [[ ! -f "$dst" ]]; then bad "$pack fehlt in der Welt"; continue; fi
   have="$(manifest "$dst" version)"
   if [[ "$have" != "$want" ]]; then bad "$pack: Welt $have, Repo $want"; continue; fi
   if ! grep -q "$(manifest "$src" uuid)" "$WORLD/world_${kind}_packs.json" 2>/dev/null; then
-    # switched off on purpose in the portal (tab Funktionen, M17): the folder is there, the entry is not
-    note "$pack $have ausgeschaltet (Portal: Funktionen)"; continue
+    # switched off on purpose in the portal (tab Funktionen, M17), or "off" in packs.list and never switched on:
+    # the folder is there, the entry is not
+    if [[ $state == off ]]; then note "$pack $have installiert, ausgeschaltet (so ausgeliefert; einschalten: Portal → Funktionen)"
+    else note "$pack $have ausgeschaltet (Portal: Funktionen)"; fi
+    continue
   fi
   if [[ "$kind" == behavior ]]; then
     missing=""

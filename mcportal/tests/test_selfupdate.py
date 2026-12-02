@@ -207,6 +207,15 @@ class SelfUpdateTest(unittest.TestCase):
     def test_packs_list_lines(self):
         self.assertEqual(parse_packs_list("behavior a_b\nresource c\nother d\nbehavior Bad-Name\nbehavior x y\n\n# c"),
                          [("behavior", "a_b"), ("resource", "c")])
+        # "off": installed, but switched on in the portal - the update check looks at it like at any other pack
+        self.assertEqual(parse_packs_list("behavior sky off\nresource sky_rp off\nbehavior x on\nbehavior y off z"),
+                         [("behavior", "sky"), ("resource", "sky_rp")])
+
+    def test_own_dimensions_come_switched_off(self):
+        text = (Path(__file__).resolve().parents[1] / "provision" / "packs.list").read_text(encoding="utf-8")
+        off = {parts[1] for parts in (line.split() for line in text.splitlines()) if len(parts) == 3 and parts[2] == "off"}
+        self.assertEqual(off, {"mcportal_skybound", "mcportal_skybound_rp"})
+        self.assertEqual(len(parse_packs_list(text)), sum(1 for l in text.splitlines() if l.split()[:1] and l.split()[0] in ("behavior", "resource")))
 
     def test_fetch_only_talks_to_github(self):
         for url in ("http://api.github.com/x", "https://example.org/x", "file:///etc/passwd",

@@ -3,6 +3,11 @@
 Stand: 2026-12-02 · Packs `mcportal_skybound` 3.0.3 (Verhalten) + `mcportal_skybound_rp` 3.0.3 (Grafik) ·
 im Spiel: Himmelstor, `/skybound` · **seit 2.12.2026 auf dem Familienserver** (Aufbau der 826 Regionen dort in 34,7 Minuten)
 
+> **Erst aktivieren:** Auf einem neu installierten Server ist die Himmelswelt **bereits installiert, aber
+> ausgeschaltet**. Einschalten: Portal → Tab „Funktionen“ → „Himmelswelt“ → Schalter, dann der angebotene Neustart.
+> Erst dann entsteht die Dimension. Sie lässt sich danach nicht mehr rückstandslos aus der Welt nehmen
+> ([Installation](15-installation.md), [Funktionen schalten](16-funktionen-schalten.md#zusammenspiel-mit-den-scripts)).
+>
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
 > die Texturen der eigenen Blöcke und Gegenstände, die Namen und der Dunst der Reiche. Andere Packs braucht es
 > nicht, und kein anderes Pack baut darauf auf. Flüge mit der Regenbogenelytra zählen die Statistik, die Erfolge
