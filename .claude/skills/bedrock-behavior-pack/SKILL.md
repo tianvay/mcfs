@@ -165,3 +165,54 @@ the service fills missing fields for data stored by older versions).
   Generator: `mcportal/tools/make_bosses.py` (from Mojang's bedrock-samples). The BP then needs a `data` module.
 - Spawn events: `dim.spawnEntity(id, loc, { spawnEvent: "minecraft:as_adult" })` - the old `"id<event>"`
   notation throws in 2.x.
+
+## Learned with the sky world (M27, December 2026)
+
+Looks, colours and anything "does it feel right" are checked in the game - see the skill `mcfs-test-vm`.
+
+**Blocks and worlds**
+- `fillBlocks` with a `blockFilter` on `minecraft:air` silently sets nothing in sub-chunks that were never used.
+  Filters on own block types work. To fill only free air, look at each block (`getBlock().isAir`).
+- A structure that only a script may build or remove gets its own block types (hidden: `menu_category` "none",
+  not breakable). Then "set into air only, remove only what is mine" is one filter, and nothing a player built is
+  ever touched.
+- What a script heals or checks is only what is loaded. After a long build, load the place explicitly once
+  (ticking area, wait until `getBlock` answers) instead of trusting that an interval will get to it.
+- A structure of thousands of blocks that moves (a step a second) cost 45 ms a step on the VM. That is too much for
+  the family laptop. Build things once; show progress with state (fog, a block that changes), not with motion.
+- Fog per player: `fog @s push <id> <tag>` / `fog @s remove <tag>`, definitions in the resource pack's `fogs/`.
+  Costs nothing. Two states of a place must differ strongly - pastel against light grey was invisible at noon.
+
+**Items**
+- A custom item cannot glide (no glider component in 1.26.66). What must behave like an elytra IS a real
+  `minecraft:elytra` with a mark: the recipe gives a custom item with its own icon, the script swaps it in the
+  inventory. `ItemDurabilityComponent.unbreakable` exists; a dynamic property on the stack is the mark for scripts.
+- The resource pack cannot read dynamic properties. To draw one elytra differently, replace the game's attachable
+  (same identifier, own render controller) and decide per frame by wear:
+  `query.max_durability - query.remaining_durability == N || query.armor_damage_slot(1) == N`. A second attachable
+  with `"item": {"minecraft:elytra": "<condition>"}` did NOT take effect. Compare the copy with
+  `definitions/attachables/` of the server after a Bedrock update.
+- Swapping the base texture shows; the enchantment glint with another texture is too faint to carry a look.
+- A recipe that nothing unlocks: `"unlock": [{"item": "<its own result>"}]`, and `player.runCommand("recipe give @s <id>")`
+  when the story gives it away.
+
+**Players**
+- `player.nameTag` is what OTHER players see above the head. The player never sees their own, and chat shows the
+  plain name. It is set again at every spawn; when the portal switches such a pack off, the portal tells the running
+  pack to take the tags away (`ON_SWITCH` in `app/services/packs.py`).
+- `world.afterEvents.itemUse` fires for plain custom items - enough for "use the letter" (also subscribe
+  `playerInteractWithBlock` for a use on a block, with a short debounce).
+
+**Packs working together without needing each other**
+- A pack that brings content for another one registers it by message and counts itself; the other pack only shows
+  and stores (achievements: `mcfs:ach_ext`, called for with `mcfs:ach_hello` at its start - docs/05-erfolge.md).
+  One message per entry: a script event carries little text. Counters are absolute and never go down, so a missed
+  message heals itself.
+- "Is that pack there?" without a message: `world.getDimension("<its dimension>")` in a try/catch (daily tasks).
+- Whatever a portal user can switch must work with one click in the portal - never "first send this to the console".
+
+**The portal knows own blocks now**
+- Names of own blocks come from the resource pack's `texts/de_DE.lang`, pictures from the block's material
+  (`custom_items` in `app/services/packs.py`). What is in the creative menu can be handed out in the tab "Spenden";
+  blocks of game mechanics get `menu_category` "none" so they cannot.
+
