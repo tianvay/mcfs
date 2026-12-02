@@ -99,7 +99,12 @@ Stand 2026-12-02: nur auf der Test-VM, **nicht** auf dem Familienserver. Der Pro
 - **Selbst gesehen (VM, 2026-12-02):** alle drei werden gezeichnet, laufen und fliegen; Reiten per Konsole
   (`event entity … mcfs:on_tame`, `ride … start_riding`) und Steuern mit W gehen. Vom Nutzer im Spiel bestätigt: Locken und Zähmen mit Äpfeln, Aufsitzen per Rechtsklick,
   Leuchten bei Nacht, wilder Hirsch stößt zurück und beruhigt sich (etwas später als nach 8 Sekunden).
-  **Nicht geprüft:** Last auf dem Laptop.
+  Nach dem Entfernen der Spawnregel (3.1.1): in 100 Sekunden nichts von selbst erschienen, Bestand stabil.
+- **Last (VM, 2026-12-02, eine Messung über je 60 s):** Server mit einem Spieler auf der Startinsel 6,2 % eines
+  Kerns, mit 24 Wesen um ihn herum 7,7 % – also rund 1,5 Prozentpunkte für die volle Obergrenze. Hochgerechnet auf
+  den Laptop (Faktoren 2 bis 3,7) etwa 3 bis 6 Prozentpunkte, solange jemand oben ist; sonst nichts. Gemessen mit
+  `.claude/skills/mcfs-test-vm/scripts/vm-measure-fauna.sh`. **Nicht gemessen:** der Laptop selbst und was das
+  Zeichnen auf den Geräten der Kinder kostet.
 - **Rückweg:** Packs 3.0.3 von `main` wieder einspielen; übrige Wesen mit `kill @e[family=mcfs_sky]` entfernen.
 
 ## Die Regenbogenelytra

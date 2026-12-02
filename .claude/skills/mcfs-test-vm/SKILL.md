@@ -55,6 +55,14 @@ Things that cost time once:
 - A long job on the VM (a rebuild of the sky world takes 17 minutes): start it, then wait with one background
   command that ends when the log says "done", and tell the user when that will be. Never poll in the foreground.
 
+- What something costs while somebody plays: compare the CPU time of `bedrock_server` (`/proc/<pid>/stat`) over a
+  minute without and with it, the player standing still. `scripts/vm-measure-fauna.sh <player>` does that for the
+  creatures of the sky world (copy it to the VM, run it there); it is the pattern for other measurements.
+- Own creatures (M27, 3.1.x): spawn rules do work in the biome of an own dimension, but know neither a fixed limit
+  nor the realms - a script fills the surroundings of the players instead. `summon` from the console only works in
+  loaded chunks (`execute as <player> at @s run summon …`). Taming and mounting need a right click, which you
+  cannot send: `event entity @e[type=…] <tame event>` and `ride <player> start_riding @e[type=…,c=1]` stand in.
+
 ## 3. Look at it in the game (computer use)
 
 Read the `computer-use` skill first. Then:
