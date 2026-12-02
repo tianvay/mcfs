@@ -96,8 +96,9 @@ Stand 2026-12-02: nur auf der Test-VM, **nicht** auf dem Familienserver. Der Pro
   `tools/make_sky_fauna.py` (Modelle, Texturen) und `tools/make_sky_fauna_defs.py` (alles andere).
 - **Konsole:** `scriptevent mcfs:skybound fauna` (Zählung), `fauna on|off`, `fauna herd <art> <spieler>`, `fauna clear`.
 - **Selbst gesehen (VM, 2026-12-02):** alle drei werden gezeichnet, laufen und fliegen; Reiten per Konsole
-  (`event entity … mcfs:on_tame`, `ride … start_riding`) und Steuern mit W gehen. **Nicht geprüft:** Zähmen mit
-  Äpfeln und Aufsitzen per Rechtsklick, Leuchten bei Nacht, Last auf dem Laptop.
+  (`event entity … mcfs:on_tame`, `ride … start_riding`) und Steuern mit W gehen. Vom Nutzer im Spiel bestätigt: Locken und Zähmen mit Äpfeln, Aufsitzen per Rechtsklick,
+  Leuchten bei Nacht, wilder Hirsch stößt zurück und beruhigt sich (etwas später als nach 8 Sekunden).
+  **Nicht geprüft:** Last auf dem Laptop.
 - **Rückweg:** Packs 3.0.3 von `main` wieder einspielen; übrige Wesen mit `kill @e[family=mcfs_sky]` entfernen.
 
 ## Die Regenbogenelytra
