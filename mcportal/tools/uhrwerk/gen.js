@@ -1,408 +1,273 @@
-// MCFS Uhrwerkstadt (working title) - generator of the clockwork city, FIRST DRAFT to look at before anything is built.
+// Clockwork city (working number M28, second own dimension) - the plan of the city.
+// makeCity(seed) lays everything out (plates, streets, railway, lots) but paints nothing; genRegion() paints one region
+// of 64 x 64 columns and returns it as boxes, so the game can build region by region and stop anywhere.
+// Pure: no @minecraft/server. Looks: parts.js and landmarks.js. Pictures: ../uhrwerk_preview.mjs.
 //
-// Pure module: no @minecraft/server imports, so it runs in Node (tools/uhrwerk_preview.mjs, gen.test.mjs) and later
-// in the game. It lives under tools/ until the pack and its names are settled - then it moves into the pack as
-// scripts/gen.js, like the generator of the sky world, whose conventions it follows:
-// boxes [x0, y0, z0, x1, y1, z1, blockIndex], later boxes replace earlier ones, regions of 64 x 64 columns.
-//
-// The city is a clock face: the Great Clock Tower in the middle, six quarters around it like the hours (each takes
-// two hours, clockwise from twelve), streets like hands from the tower to the stations of the ring railway. All of
-// it stands on stilts above a sea of steam.
-//
-// What is worked out: plates, stilts, tower, railway, stations with a tube of the pneumatic post, the weather works
-// and the canal quarter. The other four quarters have houses in their colours and a placeholder for the landmark.
-// NOT yet: rail states (curves, powered rails), lifts, interiors, the blocks that change when a part is set in.
+// The city from above is a clock face: the tower in the middle, six quarters where 1, 3, 5, 7, 9 and 11 would be.
+// Streets and rails of Minecraft only run straight or diagonal, so the "hands" to 1, 5, 7 and 11 leave the square
+// diagonally and turn north or south at the quarter.
+import {
+  REGION, WORLD_RADIUS, L0, RAIL, Buf, rng, seg, toSeg, frame, chain, dirOf, DIRV, E, S, W, N,
+  BRICK, STONE, TUFFB, TUFF, CALC, BLACK, DBRICK, MUD, T_ORANGE, T_WHITE, T_PURPLE, SPRUCE, DOAK, CU, CU_CUT, CU_EXP, CU_WEA, CU_OXI,
+  GLASS, TINTED, WOOL_RED, WOOL_YEL, WOOL_CYAN, DIAL, LANTERN, SLAB,
+} from "./core.js";
+import * as P from "./parts.js";
+import * as LM from "./landmarks.js";
 
-// ---- blocks ----------------------------------------------------------------------------------------------------------
-// "mcfs:" are blocks the pack will draw itself; they do not exist yet.
+export { BLOCKS, KIND, REGION, WORLD_RADIUS, L0, RAIL, SEA_Y, Y0, H } from "./core.js";
+export const CENTRE_R = 150, SQUARE_R = 56, GALLERY = [62, 88], Q_DIST = 520, Q_R = 170, STATION_IN = 120;
 
-export const BLOCKS = [];
-const b = (id) => BLOCKS.push(id) - 1;
-const AIR = b("minecraft:air"), STEAM = b("mcfs:steam"),
-  DECK = b("minecraft:polished_deepslate"), DEEP = b("minecraft:deepslate_bricks"), STONE = b("minecraft:stone_bricks"),
-  BRICK = b("minecraft:bricks"), MUD = b("minecraft:mud_bricks"), BLACK = b("minecraft:polished_blackstone_bricks"),
-  BASALT = b("minecraft:smooth_basalt"), CALCITE = b("minecraft:calcite"),
-  CU = b("minecraft:waxed_copper_block"), CU_CUT = b("minecraft:waxed_cut_copper"), CU_EXP = b("minecraft:waxed_exposed_cut_copper"),
-  CU_WEA = b("minecraft:waxed_weathered_cut_copper"), CU_OXI = b("minecraft:waxed_oxidized_cut_copper"),
-  GRATE = b("minecraft:waxed_copper_grate"), BULB = b("minecraft:waxed_copper_bulb"),
-  BRASS = b("mcfs:brass_plate"), RIVET = b("mcfs:rivet_plate"), DIAL = b("mcfs:dial"), HAND = b("mcfs:clock_hand"),
-  GEAR = b("mcfs:gear"), SOCKET = b("mcfs:clock_socket"), SOURCE = b("mcfs:clock_part"), TUBE = b("mcfs:post_tube"),
-  TINTED = b("minecraft:tinted_glass"), GLASS = b("minecraft:glass"), SKY_GLASS = b("minecraft:light_blue_stained_glass"),
-  GLOW = b("minecraft:sea_lantern"), PLANKS = b("minecraft:spruce_planks"), DARK_PLANKS = b("minecraft:dark_oak_planks"),
-  WOOL = b("minecraft:white_wool"), WATER = b("minecraft:water"), RAIL = b("minecraft:rail"), IRON = b("minecraft:iron_block"),
-  BARS = b("minecraft:iron_bars"), GOLD = b("minecraft:gold_block"), ROD = b("minecraft:lightning_rod"),
-  ORANGE = b("minecraft:orange_terracotta"), PURPLE = b("minecraft:purple_terracotta"), LEAVES = b("minecraft:azalea_leaves");
-
-export const REGION = 64;         // columns per region side
-export const WORLD_RADIUS = 448;  // 7 regions; the steam ends a little before, haze hides the edge
-export const SEA_Y = 40, SEA_R = 430;
-export const PLATE_Y = 100;       // top block of the city plates; feet stand on PLATE_Y + 1
-export const CENTRE_R = 56;       // the square around the tower
-export const QUARTER_DIST = 260, QUARTER_R = 96;
-export const STATION_DIST = 160;  // the ring railway and its six stations
-
-/**
- * The quarters, clockwise from twelve. wall: two materials of the houses, roof, floor: the plate between the houses.
- * detail: worked out in this draft, or houses and a placeholder only.
- */
+// The quarters clockwise from one o'clock. part: the piece of the clock that lies there. plaza: room the landmark takes.
 export const QUARTERS = [
-  { id: "wetterwerk", name: "Wetterwerk", part: "Sturmfeder", wall: [STONE, DEEP], roof: CU_WEA, floor: DECK, detail: true },
-  { id: "giesserei", name: "Gießerei", part: "Großes Zahnrad", wall: [BLACK, BASALT], roof: CU, floor: BLACK, detail: false },
-  { id: "kanal", name: "Kanalviertel", part: "Ankerhemmung", wall: [BRICK, MUD], roof: CU_OXI, floor: STONE, detail: true },
-  { id: "glashaus", name: "Glashaus-Garten", part: "Uhrglas", wall: [CALCITE, GLASS], roof: SKY_GLASS, floor: STONE, detail: false },
-  { id: "hafen", name: "Luftschiffhafen", part: "Zeiger", wall: [PLANKS, DARK_PLANKS], roof: CU_EXP, floor: DECK, detail: false },
-  { id: "erfinder", name: "Erfinderviertel", part: "Pendel", wall: [PURPLE, BRICK], roof: BRASS, floor: STONE, detail: false },
+  { id: "wetterwerk", name: "Wetterwerk", part: "Sturmfeder", x: 260, z: -450, dir: N, plaza: 46 },
+  { id: "giesserei", name: "Gießerei", part: "Großes Zahnrad", x: 520, z: 0, dir: E, plaza: 42 },
+  { id: "kanal", name: "Kanalviertel", part: "Ankerhemmung", x: 260, z: 450, dir: S, plaza: 26 },
+  { id: "glashaus", name: "Glashaus-Garten", part: "Uhrglas", x: -260, z: 450, dir: S, plaza: 30 },
+  { id: "hafen", name: "Luftschiffhafen", part: "Zeiger", x: -520, z: 0, dir: W, plaza: 22 },
+  { id: "erfinder", name: "Erfinderviertel", part: "Pendel", x: -260, z: -450, dir: N, plaza: 26 },
 ];
 
-// ---- helpers ---------------------------------------------------------------------------------------------------------
+// How the houses of a district look. Index 0 is the old town around the tower, 1..6 the quarters.
+const STYLES = [
+  { walls: [BRICK, STONE, TUFFB], bases: [STONE, DBRICK], trim: CU_CUT, roofs: ["tile", "cut"], roofBlock: CU_CUT, awn: [WOOL_RED, WOOL_YEL], kinds: { town: 0.85, tower: 0.15 }, floors: [3, 5] },
+  { walls: [STONE, CALC, TUFF], bases: [STONE], trim: CU_WEA, roofs: ["wea", "stone"], roofBlock: CU_WEA, awn: [WOOL_CYAN], kinds: { town: 0.8, tower: 0.2 }, floors: [2, 4] },
+  { walls: [BLACK, BRICK], bases: [BLACK, DBRICK], trim: CU_EXP, roofs: ["exp", "brick"], roofBlock: CU_EXP, awn: [WOOL_RED], kinds: { town: 0.55, hall: 0.4, tower: 0.05 }, floors: [2, 3] },
+  { walls: [BRICK, MUD, T_ORANGE], bases: [STONE, MUD], trim: CU_OXI, roofs: ["oxi", "brick"], roofBlock: CU_OXI, awn: [WOOL_YEL, WOOL_CYAN], kinds: { town: 0.95, tower: 0.05 }, floors: [2, 4] },
+  { walls: [CALC, T_WHITE], bases: [CALC, STONE], trim: CU_OXI, roofs: ["oxi", "cut"], roofBlock: CU_OXI, awn: [WOOL_YEL], kinds: { town: 0.45, green: 0.55 }, floors: [2, 3] },
+  { walls: [SPRUCE, TUFFB, DOAK], bases: [TUFFB, STONE], trim: CU_CUT, roofs: ["oak", "cut"], roofBlock: CU_CUT, awn: [WOOL_RED, WOOL_CYAN], kinds: { town: 0.8, hall: 0.15, tower: 0.05 }, floors: [2, 3] },
+  { walls: [T_PURPLE, MUD, TUFFB], bases: [TUFFB, MUD], trim: CU, roofs: ["cut", "tile"], roofBlock: CU_EXP, awn: [WOOL_YEL], kinds: { town: 0.6, tower: 0.4 }, floors: [2, 4] },
+];
 
-function hash(x, z, seed) {
-  let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(seed | 0, 2147483647)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
-function noise(x, z, seed) {
-  const x0 = Math.floor(x), z0 = Math.floor(z), s = (t) => t * t * (3 - 2 * t);
-  const fx = s(x - x0), fz = s(z - z0);
-  const a = hash(x0, z0, seed), c = hash(x0 + 1, z0, seed), d = hash(x0, z0 + 1, seed), e = hash(x0 + 1, z0 + 1, seed);
-  return a + (c - a) * fx + (d - a) * fz + (a - c - d + e) * fx * fz;
-}
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const rad = (deg) => deg * Math.PI / 180;
+const polar = (cx, cz, deg, r) => ({ x: Math.round(cx + r * Math.sin(rad(deg))), z: Math.round(cz - r * Math.cos(rad(deg))) });
+const pt = ([x, z]) => ({ x, z });
 
-/** A point on the clock face: degrees clockwise from twelve (north, -z), distance from the middle. */
-export function onDial(deg, r) {
-  const a = deg * Math.PI / 180;
-  return { x: Math.round(r * Math.sin(a)) + 0, z: Math.round(-r * Math.cos(a)) + 0 }; // + 0: no -0
-}
-export const quarterAngle = (i) => 30 + i * 60;
-export const quarterCentre = (i) => onDial(quarterAngle(i), QUARTER_DIST);
-export const stationOf = (i) => onDial(quarterAngle(i), STATION_DIST);
-
-/** Columns from a to b in the eight directions rails can run: straight, diagonal, straight. */
-export function railPath(a, c) {
-  const dx = c.x - a.x, dz = c.z - a.z, sx = Math.sign(dx), sz = Math.sign(dz);
-  const diag = Math.min(Math.abs(dx), Math.abs(dz)), straight = Math.abs(Math.abs(dx) - Math.abs(dz));
-  const alongX = Math.abs(dx) > Math.abs(dz), first = Math.floor(straight / 2);
-  const cells = [{ x: a.x, z: a.z }];
-  let x = a.x, z = a.z;
-  const go = (n, mx, mz) => { for (let i = 0; i < n; i++) { x += mx; z += mz; cells.push({ x, z }); } };
-  go(first, alongX ? sx : 0, alongX ? 0 : sz);
-  go(diag, sx, sz);
-  go(straight - first, alongX ? sx : 0, alongX ? 0 : sz);
-  return cells;
-}
-
-const KEY = (x, z) => (x + 2048) * 4096 + (z + 2048);
-
-// ---- the city --------------------------------------------------------------------------------------------------------
-
-/** The whole city: all boxes, where things are (meta), and the boxes sorted into regions. Same seed, same city. */
 export function makeCity(seed = 1) {
-  const ops = [];
-  const meta = { stations: [], tubes: [], sockets: [], sources: [], landmarks: [], lifts: [], homeGate: null, spawn: null, houses: 0 };
-  const box = (x0, y0, z0, x1, y1, z1, bl) => ops.push([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1), bl]);
-  const one = (x, y, z, bl) => ops.push([x, y, z, x, y, z, bl]);
-  /** Every column of the rectangle gets the block pick(x, z) gives (or none for -1), joined to boxes along z. */
-  const shape = (x0, z0, x1, z1, y0, y1, pick) => {
-    for (let x = x0; x <= x1; x++) {
-      let from = 0, cur = -1;
-      for (let z = z0; z <= z1 + 1; z++) {
-        const bl = z <= z1 ? pick(x, z) : -1;
-        if (bl === cur) continue;
-        if (cur >= 0) ops.push([x, y0, from, x, y1, z - 1, cur]);
-        cur = bl; from = z;
-      }
+  const rnd = rng(seed * 7919 + 13), features = [];
+  const meta = { spawn: { x: 0, y: L0 + 1, z: 34 }, homeGate: { x: 0, y: L0 + 1, z: 44 }, stations: [], tubes: [], sockets: [], sources: [], landmarks: [], checks: [], rails: [], houses: 0, lots: 0 };
+  const city = { seed, features, meta, index: new Map() };
+  const add = (layer, [x0, z0, x1, z1], draw) => features.push({ layer, x0: Math.floor(x0), z0: Math.floor(z0), x1: Math.ceil(x1), z1: Math.ceil(z1), draw });
+  const box = (s, m) => [Math.min(s.ax, s.bx) - m, Math.min(s.az, s.bz) - m, Math.max(s.ax, s.bx) + m, Math.max(s.az, s.bz) + m];
+  const check = (what, x, y, z, near = 1) => meta.checks.push({ what, x, y, z, near });
+
+  // --- plates ---------------------------------------------------------------------------------------------------------
+  const shapes = [seg(0, 0, 0, 0, { r: CENTRE_R })];
+  const Q = QUARTERS.map((q, i) => ({ ...q, i, F: frame(q.x, q.z, q.dir) }));
+  for (const q of Q) shapes.push(seg(q.x, q.z, q.x, q.z, { r: Q_R }));
+  const PIERS = [-70, 0, 70];
+  for (const u of PIERS) { const [ax, az] = Q[4].F.p(u, 150), [bx, bz] = Q[4].F.p(u, 205); shapes.push(seg(ax, az, bx, bz, { r: 8 })); }
+  for (const q of Q) { // the way from the tower: where it starts, bends, ends; a resting place half way; the station
+    const [fx, fz] = DIRV[q.dir], sx = Math.sign(q.x), sz = Math.sign(q.z), diag = q.z !== 0;
+    q.bend = diag ? { x: q.x, z: sz * Math.abs(q.x) } : null;
+    q.avenue = [diag ? { x: sx * 41, z: sz * 41 } : { x: sx * 58, z: 0 }, ...(diag ? [q.bend] : []), { x: q.x - fx * q.plaza, z: q.z - fz * q.plaza }];
+    q.rest = diag ? { x: sx * 184, z: sz * 184, px: -sz * 6.5, pz: sx * 6.5 } : { x: sx * 250, z: 0, px: 0, pz: 9 };
+    shapes.push(seg(q.rest.x, q.rest.z, q.rest.x, q.rest.z, { r: 13 }));
+    q.S = { x: q.x - fx * STATION_IN, z: q.z - fz * STATION_IN }; q.SF = frame(q.S.x, q.S.z, q.dir);
+    q.railStart = diag ? { x: sx * 54, z: sz * 54 } : { x: sx * 76, z: 0 };
+  }
+  for (const s of shapes) s.box = box(s, s.r);
+  city.onPlate = (x, z, m = 0) => {
+    for (const s of shapes) if (x >= s.box[0] && x <= s.box[2] && z >= s.box[1] && z <= s.box[3] && toSeg(x, z, s).d <= s.r - m) return true;
+    return false;
+  };
+  const district = (x, z) => { if (Math.hypot(x, z) <= CENTRE_R + 20) return 0; let best = 0, bd = 1e9; for (const q of Q) { const d = Math.hypot(x - q.x, z - q.z); if (d < bd) { bd = d; best = q.i + 1; } } return best; };
+
+  // --- the railway ------------------------------------------------------------------------------------------------------
+  const right = (dir) => [-DIRV[dir][1], DIRV[dir][0]];
+  const link = (A, dA, B2, dB) => { // from A heading dA to B2 arriving with dB: straight on, one diagonal, straight in
+    if (dA[0] === dB[0] && dA[1] === dB[1]) return [];
+    const dx = B2.x - A.x, dz = B2.z - A.z, a = dx * dA[0] + dz * dA[1], c = dx * dB[0] + dz * dB[1], k = Math.min(a, c) - 40;
+    return [{ x: A.x + dA[0] * (a - k), z: A.z + dA[1] * (a - k) }, { x: B2.x - dB[0] * (c - k), z: B2.z - dB[1] * (c - k) }];
+  };
+  const ringPts = [];
+  for (const q of Q) {
+    const next = Q[(q.i + 1) % 6], A = pt(q.SF.p(-24, 0)), B2 = pt(q.SF.p(24, 0)), A2 = pt(next.SF.p(-24, 0));
+    ringPts.push(A, B2, ...link(B2, right(q.dir), A2, right(next.dir)));
+  }
+  const ringCells = chain([...ringPts, ringPts[0]]); ringCells.pop();
+  const lines = [{ id: "ring", name: "Ringbahn", pts: [...ringPts, ringPts[0]], cells: ringCells, closed: true }];
+  for (const q of Q) { const pts = [q.railStart, ...(q.bend ? [q.bend] : []), pt(q.SF.p(0, -7))]; lines.push({ id: `zeiger${q.i}`, name: `Zeigerbahn ${q.name}`, pts, cells: chain(pts), closed: false, quarter: q.i }); }
+  meta.rails = lines.map(({ id, name, cells, closed, quarter }) => ({ id, name, cells, closed, quarter }));
+
+  // --- streets ----------------------------------------------------------------------------------------------------------
+  const streets = [];
+  const street = (pts, cls) => { if (pts.length > 1) streets.push({ pts, cls, sid: streets.length, pieces: [], total: 0 }); };
+  const circle = (cx, cz, r, from = 0, to = 360, jit = 0) => {
+    const n = Math.max(8, Math.round((to - from) / 360 * r * 0.35)), out = [];
+    for (let i = 0; i <= n; i++) out.push(polar(cx, cz, from + (to - from) * i / n, r + (jit && i && i < n ? (rnd() - 0.5) * 2 * jit : 0)));
+    if (to - from === 360) out[n] = out[0];
+    return out;
+  };
+  street(circle(0, 0, 104), "street"); street(circle(0, 0, 141), "lane");
+  for (let a = 0; a < 360; a += 60) street([polar(0, 0, a, 108), polar(0, 0, a, 139)], "lane");
+  const cut = (lo, hi, holes) => { // [lo, hi] without the holes, short rests dropped
+    let parts = [[lo, hi]];
+    for (const [a, c] of holes) parts = parts.flatMap(([p0, p1]) => (c <= p0 || a >= p1 ? [[p0, p1]] : [[p0, Math.min(a, p1)], [Math.max(c, p0), p1]]));
+    return parts.filter(([p0, p1]) => p1 - p0 >= 16);
+  };
+  const radial = (q, rings, n, jit = 0) => {
+    const g = (Math.atan2(-DIRV[q.dir][0], DIRV[q.dir][1]) * 180 / Math.PI + 360) % 360; // where the gate lies, seen from the middle
+    for (const r of rings) street(r > 90 && r < 146 ? circle(q.x, q.z, r, g + 20, g + 340, jit) : circle(q.x, q.z, r, 0, 360, jit), "street");
+    for (let k = 1; k < n; k++) {
+      const a = g + k * 360 / n, pts = [];
+      for (let j = 0; j <= 3; j++) pts.push(polar(q.x, q.z, a + (jit && j && j < 3 ? (rnd() - 0.5) * jit * 1.6 : 0), q.plaza + 3 + (150 - q.plaza - 3) * j / 3));
+      street(pts, k % 2 ? "lane" : "street");
     }
   };
-  const disc = (cx, cz, r, y0, y1, bl, R = Math.ceil(r)) => shape(cx - R, cz - R, cx + R, cz + R, y0, y1, (x, z) => (Math.hypot(x - cx, z - cz) <= r ? bl : -1));
-  const band = (cx, cz, r0, r1, y0, y1, bl, R = Math.ceil(r1)) => shape(cx - R, cz - R, cx + R, cz + R, y0, y1, (x, z) => { const d = Math.hypot(x - cx, z - cz); return d >= r0 && d <= r1 ? bl : -1; });
-  const pillar = (x, z, y0, y1, bl, bandBl) => {
-    box(x - 1, y0, z - 1, x + 1, y1, z + 1, bl);
-    if (bandBl !== undefined) for (let y = y0 + 8; y < y1 - 2; y += 14) box(x - 1, y, z - 1, x + 1, y + 1, z + 1, bandBl);
+  const grid = (q, pitch, shift) => {
+    const lim = 150, hole = (off, r) => (Math.abs(off) < r ? [[-Math.sqrt(r * r - off * off), Math.sqrt(r * r - off * off)]] : []);
+    for (let k = -4; k <= 4; k++) {
+      const off = shift + k * pitch, cls = k % 2 ? "lane" : "street";
+      if (Math.abs(off) > lim - 24) continue;
+      const half = Math.sqrt(lim * lim - off * off);
+      for (const [lo, hi] of cut(-half, half, [...hole(off, q.plaza + 9), ...(off > -146 && off < -94 ? [[-34, 34]] : [])])) street([pt(q.F.p(Math.round(lo), off)), pt(q.F.p(Math.round(hi), off))], cls);
+      for (const [lo, hi] of cut(-half, half, [...hole(off, q.plaza + 9), ...(Math.abs(off) < 9 ? [[-lim, 0]] : Math.abs(off) < 34 ? [[-146, -94]] : [])])) street([pt(q.F.p(off, Math.round(lo))), pt(q.F.p(off, Math.round(hi)))], cls);
+    }
   };
+  const canals = [];
+  for (const q of Q) {
+    street(q.avenue, "avenue");
+    street(circle(q.x, q.z, 153), "lane");
+    if (q.id === "wetterwerk") radial(q, [72, 112], 8);
+    if (q.id === "giesserei") grid(q, 48, 0);
+    if (q.id === "kanal") {
+      grid(q, 46, 23);
+      const w = (pts) => { for (let i = 1; i < pts.length; i++) canals.push(seg(pts[i - 1].x, pts[i - 1].z, pts[i].x, pts[i].z)); };
+      w([pt(q.F.p(-148, 0)), pt(q.F.p(-18, 0))]); w([pt(q.F.p(18, 0)), pt(q.F.p(148, 0))]); w([pt(q.F.p(0, 18)), pt(q.F.p(0, 148))]); w(circle(q.x, q.z, 92));
+      canals.push(seg(q.x, q.z, q.x, q.z, { basin: 21 }));
+    }
+    if (q.id === "glashaus") radial(q, [82], 8);
+    if (q.id === "hafen") { grid(q, 52, 0); for (const u of PIERS) street([pt(q.F.p(u, u ? 134 : 150)), pt(q.F.p(u, 201))], "lane"); }
+    if (q.id === "erfinder") radial(q, [64, 108], 9, 5);
+  }
 
-  // -- steam sea: one layer, with soft heaps
-  shape(-SEA_R, -SEA_R, SEA_R, SEA_R, SEA_Y, SEA_Y, (x, z) => (Math.hypot(x, z) <= SEA_R ? STEAM : -1));
-  shape(-SEA_R, -SEA_R, SEA_R, SEA_R, SEA_Y + 1, SEA_Y + 1, (x, z) => (Math.hypot(x, z) <= SEA_R - 4 && noise(x * 0.045, z * 0.045, seed + 3) > 0.63 ? STEAM : -1));
-  shape(-SEA_R, -SEA_R, SEA_R, SEA_R, SEA_Y + 2, SEA_Y + 2, (x, z) => (Math.hypot(x, z) <= SEA_R - 8 && noise(x * 0.045, z * 0.045, seed + 3) > 0.74 ? STEAM : -1));
+  // --- everything that takes room, findable by place ----------------------------------------------------------------------
+  const cells = new Map(), items = [];
+  const reg = (s) => { items.push(s); const [x0, z0, x1, z1] = box(s, s.R + 2); for (let cx = Math.floor(x0) >> 5; cx <= Math.ceil(x1) >> 5; cx++) for (let cz = Math.floor(z0) >> 5; cz <= Math.ceil(z1) >> 5; cz++) { const k = cx * 4096 + cz; (cells.get(k) ?? cells.set(k, []).get(k)).push(s); } };
+  const near = (x, z) => cells.get((x >> 5) * 4096 + (z >> 5)) ?? [];
+  for (const st of streets) for (let i = 1; i < st.pts.length; i++) {
+    const a = st.pts[i - 1], c = st.pts[i], len = Math.hypot(c.x - a.x, c.z - a.z), n = Math.max(1, Math.ceil(len / 40));
+    for (let j = 0; j < n; j++) {
+      const s = seg(a.x + (c.x - a.x) * j / n, a.z + (c.z - a.z) * j / n, a.x + (c.x - a.x) * (j + 1) / n, a.z + (c.z - a.z) * (j + 1) / n, { cls: st.cls, sid: st.sid, t0: st.total, R: P.reach(st.cls), road: true });
+      st.pieces.push(s); st.total += s.len; reg(s);
+    }
+  }
+  for (const l of lines) for (let i = 1; i < l.pts.length; i++) reg(seg(l.pts[i - 1].x, l.pts[i - 1].z, l.pts[i].x, l.pts[i].z, { R: 3.5, sid: -2, road: false }));
+  for (const c of canals) reg({ ...c, R: (c.basin ?? 3.5) + 1, sid: -3, road: true });
+  city.inRoad = (x, z, skip) => { for (const s of near(x, z)) if (s.road && s.sid !== skip && toSeg(x, z, s).d <= s.R) return true; return false; };
+  const clearOf = (x, z) => { for (const s of near(x, z)) if (toSeg(x, z, s).d <= s.R + 0.5) return false; return true; };
+  const zones = [{ x: 0, z: 0, r: 98 }, ...Q.map((q) => ({ x: q.x, z: q.z, r: q.plaza + 2 }))], rects = Q.map((q) => q.SF.bounds(-27, -17, 27, 17));
+  city.blocked = (x, z) => zones.some((o) => Math.hypot(x - o.x, z - o.z) <= o.r) || rects.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+  const floors = Q.map((q) => q.SF.bounds(-24, -14, 24, 6));
+  city.bare = (x, z) => { const r = Math.hypot(x, z); return (r >= GALLERY[0] && r <= GALLERY[1]) || floors.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1); };
 
-  // -- railway: six hand streets from the square to the stations, the ring from station to station
-  const roads = new Map(); // column -> true, everything a road deck covers (the walls of the plates leave it open)
-  const track = (cells, half, lamps) => {
-    const cols = new Map();
-    for (const c of cells) for (let dx = -half; dx <= half; dx++) for (let dz = -half; dz <= half; dz++) cols.set(KEY(c.x + dx, c.z + dz), [c.x + dx, c.z + dz]);
-    for (const [k, [x, z]] of cols) { roads.set(k, true); box(x, PLATE_Y - 1, z, x, PLATE_Y, z, cols.has(KEY(x + 1, z)) && cols.has(KEY(x - 1, z)) && cols.has(KEY(x, z + 1)) && cols.has(KEY(x, z - 1)) ? DECK : CU_CUT); }
-    cells.forEach((c, n) => {
-      one(c.x, PLATE_Y + 1, c.z, RAIL);
-      if (n % 16 === 8) pillar(c.x, c.z, SEA_Y - 2, PLATE_Y - 2, DEEP, CU_WEA);
-      if (lamps && n % 12 === 6) { box(c.x + half, PLATE_Y + 1, c.z + half, c.x + half, PLATE_Y + 3, c.z + half, BARS); one(c.x + half, PLATE_Y + 4, c.z + half, BULB); }
+  // --- lots: houses stand along the streets, door to the pavement ---------------------------------------------------------
+  const lots = [], lotCells = new Map();
+  const lotsNear = (b4) => { const out = new Set(); for (let cx = b4[0] >> 5; cx <= b4[2] >> 5; cx++) for (let cz = b4[1] >> 5; cz <= b4[3] >> 5; cz++) for (const l of lotCells.get(cx * 4096 + cz) ?? []) out.add(l); return out; };
+  const fits = (b4) => {
+    for (let x = b4[0]; x <= b4[2]; x++) for (let z = b4[1]; z <= b4[3]; z++) {
+      if (x !== b4[0] && x !== b4[2] && z !== b4[1] && z !== b4[3] && ((x + z) & 3)) continue; // the edge, and a few inside
+      if (!city.onPlate(x, z, 5) || city.blocked(x, z) || !clearOf(x, z)) return false;
+    }
+    for (const l of lotsNear(b4)) if (b4[0] <= l.b4[2] && b4[2] >= l.b4[0] && b4[1] <= l.b4[3] && b4[3] >= l.b4[1]) return false;
+    return true;
+  };
+  const claim = (lot) => { lots.push(lot); for (let cx = lot.b4[0] >> 5; cx <= lot.b4[2] >> 5; cx++) for (let cz = lot.b4[1] >> 5; cz <= lot.b4[3] >> 5; cz++) { const k = cx * 4096 + cz; (lotCells.get(k) ?? lotCells.set(k, []).get(k)).push(lot); } };
+  const pick = (list) => list[Math.floor(rnd() * list.length)];
+  const posAt = (st, T) => { for (const s of st.pieces) if (T <= s.t0 + s.len) return { x: s.ax + s.ux * (T - s.t0), z: s.az + s.uz * (T - s.t0), ux: s.ux, uz: s.uz }; const s = st.pieces[st.pieces.length - 1]; return { x: s.bx, z: s.bz, ux: s.ux, uz: s.uz }; };
+  for (const cls of ["avenue", "street", "lane"]) for (const st of streets) {
+    if (st.cls !== cls) continue;
+    for (const side of [-1, 1]) for (let T = 4; T < st.total - 4;) {
+      const mid = posAt(st, T + 4), sty = STYLES[district(Math.round(mid.x), Math.round(mid.z))];
+      let kind = "town", roll = rnd(); for (const [k, w] of Object.entries(sty.kinds)) { if (roll < w) { kind = k; break; } roll -= w; }
+      const a = kind === "hall" ? 8 + 2 * Math.floor(rnd() * 2) : kind === "tower" ? 3 : kind === "green" ? 4 + Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3);
+      const d = kind === "hall" ? 14 + Math.floor(rnd() * 5) : kind === "tower" ? 7 : kind === "green" ? 10 + Math.floor(rnd() * 7) : 8 + Math.floor(rnd() * 5);
+      const pos = posAt(st, T + a), nx = -pos.uz * side, nz = pos.ux * side, dir = dirOf(nx, nz);
+      let lot = null;
+      for (let off = 0; off <= 3 && !lot; off++) {
+        const L = P.reach(cls) + 1.5 + off, F = frame(Math.round(pos.x + nx * L), Math.round(pos.z + nz * L), dir), b4 = F.bounds(-a, -1, a, d - 1);
+        if (fits(b4)) lot = { kind, F, a, d, b4 };
+      }
+      if (!lot) { T += 3; continue; }
+      const [f0, f1] = sty.floors, floorsN = kind === "tower" ? 5 + Math.floor(rnd() * 4) : f0 + Math.floor(rnd() * (f1 - f0 + 1));
+      Object.assign(lot, {
+        floors: floorsN, door: 0, shop: kind === "town" && cls !== "lane" && rnd() < 0.55, bay: rnd() < 0.3, pipe: rnd() < 0.35, smoke: rnd() < 0.35, green: rnd() < 0.3,
+        roof: kind === "tower" ? "dome" : rnd() < 0.7 ? "gable" : "flat", chimney: 14 + Math.floor(rnd() * 11), lit: Array.from({ length: 9 }, () => rnd() < 0.6),
+        st: { wall: pick(sty.walls), base: pick(sty.bases), trim: sty.trim, floor: rnd() < 0.5 ? SPRUCE : DOAK, glass: rnd() < 0.25 ? TINTED : GLASS, roof: pick(sty.roofs), roofBlock: sty.roofBlock, awning: pick(sty.awn) },
+      });
+      claim(lot); meta.houses++;
+      const [dx, dz] = lot.F.p(0, -1); check("door", dx, L0 + 1, dz, 0);
+      T += 2 * a + 1 + (rnd() < 0.3 ? 1 + Math.floor(rnd() * 3) : 0);
+    }
+  }
+  for (const s of [shapes[0], ...Q.map((q) => shapes[q.i + 1])]) for (let n = 0; n < s.r * s.r / 70; n++) { // yards: tanks where room is left
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (s.r - 8), x = Math.round(s.ax + r * Math.cos(a)), z = Math.round(s.az + r * Math.sin(a)), b4 = [x - 3, z - 3, x + 3, z + 3];
+    const h = 3 + Math.floor(rnd() * 4);
+    if (fits(b4)) claim({ kind: "tank", x, z, h, b4 });
+  }
+  meta.lots = lots.length;
+
+  // --- features, bottom layer first ------------------------------------------------------------------------------------------
+  for (const s of shapes) { const wide = { ...s, r: s.r + 44 }; add(0, box(s, wide.r), (b) => P.sea(b, wide)); add(1, box(s, s.r), (b) => P.plate(b, s, city)); }
+  const overSea = (s) => !city.onPlate(Math.round((s.ax + s.bx) / 2), Math.round((s.az + s.bz) / 2), 30);
+  for (const s of items) if (s.sid !== -3 && overSea(s)) { const wide = { ...s, r: 34 }; add(0, box(s, 34), (b) => P.sea(b, wide)); }
+  for (const c of canals) { const s = { ...c, R: c.basin ?? 3.5 }; add(2, box(s, s.R), (b) => LM.canal(b, s)); }
+  for (const st of streets) for (const s of st.pieces) {
+    add(3, box(s, s.R + 1), (b) => P.pavement(b, s, city)); add(3.5, box(s, s.R), (b) => P.walkway(b, s)); add(4, box(s, s.R), (b) => P.carriageway(b, s)); add(6, box(s, s.R + 2), (b) => P.furniture(b, s, city));
+  }
+  add(5, [-SQUARE_R, -SQUARE_R, SQUARE_R, SQUARE_R], (b) => LM.square(b, SQUARE_R));
+  const PAINT = { town: P.house, tower: P.house, hall: P.hall, green: P.greenhouse, tank: P.tank };
+  for (const lot of lots) add(7, [lot.b4[0] - 2, lot.b4[1] - 2, lot.b4[2] + 2, lot.b4[3] + 2], (b) => PAINT[lot.kind](b, lot));
+  add(8, [-13, -13, 13, 13], LM.tower);
+  add(8, [-GALLERY[1] - 9, -GALLERY[1] - 9, GALLERY[1] + 9, GALLERY[1] + 9], (b) => P.gallery(b, city, GALLERY[0], GALLERY[1]));
+  const big = (q, r, draw) => add(8, [q.x - r, q.z - r, q.x + r, q.z + r], (b) => draw(b, q.F));
+  big(Q[0], 46, LM.weatherWorks); big(Q[1], 40, LM.foundry); big(Q[2], 24, LM.bellBoat); big(Q[3], 24, LM.glassDome); big(Q[4], 8, LM.harbourLight); big(Q[5], 10, LM.pendulumTower);
+  for (const u0 of [-88, 88]) add(8, Q[4].F.bounds(u0 - 18, 160, u0 + 18, 232), (b) => LM.airship(b, Q[4].F, u0, 186));
+  for (const q of Q) {
+    add(8, q.SF.bounds(-26, -15, 26, 16), (b) => P.station(b, q.SF));
+    add(8, [q.rest.x - 12, q.rest.z - 12, q.rest.x + 12, q.rest.z + 12], (b) => { // a small clock and a bench on each side of the resting place
+      for (const s of [-1, 1]) { const x = Math.round(q.rest.x + s * q.rest.px), z = Math.round(q.rest.z + s * q.rest.pz); b.col(x, z, L0 + 1, L0 + 3, CU_CUT); b.set(x, L0 + 4, z, DIAL); b.set(x, L0 + 5, z, LANTERN); b.set(x + 1, L0 + 1, z, SLAB); b.set(x - 1, L0 + 1, z, SLAB); }
     });
-  };
-  for (let i = 0; i < 6; i++) {
-    const st = stationOf(i), from = onDial(quarterAngle(i), CENTRE_R - 6);
-    track(railPath(from, st), 3, true);
-    track(railPath(st, stationOf((i + 1) % 6)), 2, false);
+  }
+  for (const l of lines) for (let i = 0; i < l.cells.length; i += 32) {
+    const i1 = Math.min(l.cells.length, i + 32), part = l.cells.slice(i, i1), xs = part.map((c) => c[0]), zs = part.map((c) => c[1]);
+    add(9, [Math.min(...xs) - 3, Math.min(...zs) - 3, Math.max(...xs) + 3, Math.max(...zs) + 3], (b) => P.viaduct(b, l, i, i1, city));
+  }
+  features.sort((a, c) => a.layer - c.layer);
+  for (const [n, f] of features.entries()) for (let rx = Math.floor(f.x0 / REGION); rx <= Math.floor(f.x1 / REGION); rx++) for (let rz = Math.floor(f.z0 / REGION); rz <= Math.floor(f.z1 / REGION); rz++) {
+    const k = `${rx},${rz}`; (city.index.get(k) ?? city.index.set(k, []).get(k)).push(n);
   }
 
-  // -- the square with the Great Clock Tower
-  disc(0, 0, CENTRE_R, PLATE_Y - 3, PLATE_Y - 1, DEEP);
-  shape(-CENTRE_R, -CENTRE_R, CENTRE_R, CENTRE_R, PLATE_Y, PLATE_Y, (x, z) => {
-    const d = Math.hypot(x, z);
-    if (d > CENTRE_R) return -1;
-    if (Math.abs(d - 24) < 1 || Math.abs(d - 48) < 1) return BRASS;
-    if (d > 40 && d < 54) { // twelve hour marks, as on a dial
-      const a = (Math.atan2(x, -z) * 180 / Math.PI + 360) % 30;
-      if (Math.min(a, 30 - a) * Math.PI / 180 * d < 1) return BRASS;
-    }
-    return DECK;
-  });
-  shape(-CENTRE_R, -CENTRE_R, CENTRE_R, CENTRE_R, PLATE_Y + 1, PLATE_Y + 1, (x, z) => { const d = Math.hypot(x, z); return d > CENTRE_R - 1.5 && d <= CENTRE_R && !roads.has(KEY(x, z)) ? CU_CUT : -1; });
-  for (let i = 0; i < 12; i++) { const p = onDial(i * 30 + 15, 38); pillar(p.x, p.z, SEA_Y - 2, PLATE_Y - 4, DEEP, CU_WEA); }
-  tower(box, one, shape, meta);
-  // fountain south of the tower, the gate home east of it
-  band(0, 30, 4, 5, PLATE_Y + 1, PLATE_Y + 1, STONE); disc(0, 30, 3, PLATE_Y + 1, PLATE_Y + 1, WATER); box(0, PLATE_Y + 1, 30, 0, PLATE_Y + 4, 30, CU); one(0, PLATE_Y + 5, 30, WATER);
-  meta.homeGate = { x: 30, y: PLATE_Y + 1, z: 0 };
-  meta.spawn = { x: 0.5, y: PLATE_Y + 1, z: 20.5 };
-
-  // -- stations: a roof on four posts, the tube of the pneumatic post beside the track
-  for (let i = 0; i < 6; i++) {
-    const s = stationOf(i);
-    disc(s.x, s.z, 9, PLATE_Y - 1, PLATE_Y, DECK);
-    for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) box(s.x + dx, PLATE_Y + 1, s.z + dz, s.x + dx, PLATE_Y + 5, s.z + dz, CU_CUT);
-    disc(s.x, s.z, 9, PLATE_Y + 6, PLATE_Y + 6, CU_OXI); disc(s.x, s.z, 5, PLATE_Y + 7, PLATE_Y + 7, CU_OXI);
-    one(s.x, PLATE_Y + 1, s.z, RAIL);
-    pillar(s.x, s.z, SEA_Y - 2, PLATE_Y - 2, DEEP, CU_WEA);
-    const t = { x: s.x + 5, y: PLATE_Y + 1, z: s.z };
-    box(t.x - 1, t.y, t.z - 1, t.x + 1, t.y + 3, t.z + 1, CU); box(t.x, t.y, t.z, t.x, t.y + 2, t.z, TUBE); box(t.x - 1, t.y, t.z, t.x - 1, t.y + 1, t.z, AIR);
-    meta.stations.push({ quarter: i, x: s.x, y: PLATE_Y + 1, z: s.z });
-    meta.tubes.push({ quarter: i, ...t });
+  // --- what the pack needs to know, and what the walking test visits ------------------------------------------------------------
+  check("spawn", meta.spawn.x, meta.spawn.y, meta.spawn.z, 0); check("gallery", 0, RAIL, -75); check("clock room", 0, LM.TOWER_STAGE, 7);
+  for (let i = 0; i < 6; i++) { const p = polar(0, 0, 30 + i * 60, 4); meta.sockets.push({ quarter: i, x: p.x, y: LM.TOWER_STAGE, z: p.z }); check(`socket ${i}`, p.x, LM.TOWER_STAGE, p.z, 2); }
+  const SRC = [[0, -9, 17], [0, -6, 1], [0, 8, 1], [0, 0, 1], [0, -7, 1], [0, 0, 1]];
+  for (const q of Q) {
+    const [sx, sz] = q.SF.p(-10, -4), [tx, tz] = q.SF.p(-21, -12), [ox, oz] = q.F.p(SRC[q.i][0], SRC[q.i][1]);
+    meta.stations.push({ quarter: q.i, name: q.name, x: sx, y: RAIL, z: sz }); check(`station ${q.id}`, sx, RAIL, sz);
+    meta.tubes.push({ quarter: q.i, x: tx, y: RAIL, z: tz }); check(`tube ${q.id}`, tx, RAIL, tz, 2);
+    meta.sources.push({ quarter: q.i, part: q.part, x: ox, y: L0 + SRC[q.i][2], z: oz }); check(`part ${q.id}`, ox, L0 + SRC[q.i][2], oz, 2);
+    meta.landmarks.push({ id: q.id, name: q.name, x: q.x, y: L0 + 1, z: q.z });
+    check(`rest ${q.id}`, q.rest.x, L0 + 1, q.rest.z, 3);
   }
-
-  // -- the quarters
-  for (let i = 0; i < 6; i++) quarter(i, seed, { box, one, shape, disc, band, pillar, roads, meta });
-
-  // -- sorted into regions; a box that reaches across a border is cut
-  const byRegion = new Map();
-  for (const op of ops) {
-    for (let rx = Math.floor(op[0] / REGION); rx <= Math.floor(op[3] / REGION); rx++) {
-      for (let rz = Math.floor(op[2] / REGION); rz <= Math.floor(op[5] / REGION); rz++) {
-        const k = KEY(rx, rz);
-        if (!byRegion.has(k)) byRegion.set(k, []);
-        byRegion.get(k).push([Math.max(op[0], rx * REGION), op[1], Math.max(op[2], rz * REGION), Math.min(op[3], rx * REGION + REGION - 1), op[4], Math.min(op[5], rz * REGION + REGION - 1), op[6]]);
-      }
-    }
-  }
-  return { seed, ops, meta, byRegion };
+  for (const u of PIERS) { const [x, z] = Q[4].F.p(u, 200); check("pier", x, L0 + 1, z, 2); }
+  for (const st of streets) for (const p of st.pts) if (!city.blocked(p.x, p.z)) check(`street ${st.sid}`, p.x, L0 + 1, p.z, 3);
+  meta.landmarks.unshift({ id: "uhrturm", name: "Großer Uhrturm", x: 0, y: L0 + 1, z: 0 });
+  meta.streets = streets.length;
+  return city;
 }
 
-/** The Great Clock Tower: a brick shaft, the clock stage with a dial 21 blocks wide on each side, a copper roof. */
-function tower(box, one, shape, meta) {
-  const Y = PLATE_Y + 1, SHAFT = 50, STAGE = Y + SHAFT, TOP = STAGE + 22;
-  for (const [x0, z0, x1, z1] of [[-7, -7, 7, -7], [-7, 7, 7, 7], [-7, -7, -7, 7], [7, -7, 7, 7]]) box(x0, Y, z0, x1, STAGE - 1, z1, BRICK);
-  for (const [x, z] of [[-7, -7], [6, -7], [-7, 6], [6, 6]]) box(x, Y, z, x + 1, STAGE - 1, z + 1, BRASS);
-  for (let y = Y + 9; y < STAGE - 2; y += 10) for (const [x0, z0, x1, z1] of [[-8, -8, 8, -8], [-8, 8, 8, 8], [-8, -8, -8, 8], [8, -8, 8, 8]]) box(x0, y, z0, x1, y, z1, CU_CUT);
-  for (const [x0, z0, x1, z1] of [[-1, -7, 1, -7], [-1, 7, 1, 7], [-7, -1, -7, 1], [7, -1, 7, 1]]) { // gates and slits
-    box(x0, Y, z0, x1, Y + 4, z1, AIR);
-    for (const y of [Y + 14, Y + 27, Y + 40]) box((x0 + x1) / 2, y, (z0 + z1) / 2, (x0 + x1) / 2, y + 3, (z0 + z1) / 2, TINTED);
-  }
-  // the clock stage juts out; its floor carries the six sockets of the clockwork
-  box(-10, STAGE, -10, 10, STAGE, 10, BRASS);
-  for (const [x0, z0, x1, z1] of [[-10, -10, 10, -10], [-10, 10, 10, 10], [-10, -10, -10, 10], [10, -10, 10, 10]]) box(x0, STAGE + 1, z0, x1, TOP, z1, RIVET);
-  const cy = STAGE + 11; // middle of the dials
-  const hand = (u, v, deg, len) => { const a = deg * Math.PI / 180; for (let t = 0; t <= len; t++) if (Math.round(Math.sin(a) * t) === u && Math.round(Math.cos(a) * t) === v) return true; return false; };
-  const face = (u, v) => { // u to the right, v up, seen from outside
-    const d = Math.hypot(u, v);
-    if (d > 10) return -1;
-    if (d > 8.6) return BRASS;
-    if (d < 1.2 || hand(u, v, 305, 5) || hand(u, v, 60, 8)) return HAND;      // stopped at ten past ten
-    if (d > 7 && d < 8.4) { const a = (Math.atan2(u, v) * 180 / Math.PI + 360) % 30; if (Math.min(a, 30 - a) * Math.PI / 180 * d < 0.7) return CU; }
-    return DIAL;
-  };
-  for (const [fx, fz] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) {
-    for (let v = -10; v <= 10; v++) {
-      let from = 0, cur = -1;
-      for (let u = -10; u <= 11; u++) {
-        const bl = u <= 10 ? face(u, v) : -1;
-        if (bl === cur) continue;
-        if (cur >= 0) { // the run from..u-1 at height cy+v on this side
-          const a = from, c = u - 1;
-          if (fz) box(fz < 0 ? a : -a, cy + v, fz * 10, fz < 0 ? c : -c, cy + v, fz * 10, cur);
-          else box(fx * 10, cy + v, fx > 0 ? a : -a, fx * 10, cy + v, fx > 0 ? c : -c, cur);
-        }
-        cur = bl; from = u;
-      }
-    }
-  }
-  for (let i = 0; i < 6; i++) { const p = onDial(i * 60 + 30, 6); one(p.x, STAGE + 1, p.z, SOCKET); meta.sockets.push({ quarter: i, x: p.x, y: STAGE + 1, z: p.z }); }
-  for (let k = 0; k <= 10; k++) box(-10 + k, TOP + 1 + k * 2, -10 + k, 10 - k, TOP + 2 + k * 2, 10 - k, CU_OXI);
-  box(0, TOP + 23, 0, 0, TOP + 32, 0, BRASS); box(0, TOP + 33, 0, 0, TOP + 35, 0, ROD);
-  meta.lifts.push({ what: "tower", x: 0, z: 4, from: Y, to: STAGE + 1 });
-  meta.landmarks.push({ id: "uhrturm", x: 0, y: Y, z: 0, top: TOP + 35 });
-}
-
-/** One quarter: its plate on stilts, houses on a grid of lots, and its landmark in the middle. */
-function quarter(i, seed, t) {
-  const { box, one, shape, disc, band, pillar, roads, meta } = t;
-  const q = QUARTERS[i], c = quarterCentre(i), rnd = rng(seed * 7919 + i * 104729);
-  const kanal = q.id === "kanal", wetter = q.id === "wetterwerk";
-  const R = QUARTER_R, Y = PLATE_Y + 1;
-  const local = (x, z) => [x - c.x, z - c.z];
-  // the canal quarter: canals instead of the two main streets, a basin in the middle, bridges, stairs down
-  const canal = (dx, dz) => kanal && Math.hypot(dx, dz) < R - 1 && (Math.abs(dx) <= 3 || Math.abs(dz) <= 3 || Math.hypot(dx, dz) < 16);
-  const bridge = (dx, dz) => { const a = Math.max(Math.abs(dx), Math.abs(dz)); return (a >= 44 && a <= 50) || (a >= 76 && a <= 80); };
-  const stair = (dx, dz) => kanal && Math.abs(dx) >= 5 && Math.abs(dx) <= 7 && Math.abs(dz) >= 20 && Math.abs(dz) <= 33;
-  const open = (dx, dz) => (canal(dx, dz) && !bridge(dx, dz)) || stair(dx, dz);
-
-  shape(c.x - R, c.z - R, c.x + R, c.z + R, PLATE_Y - 3, PLATE_Y - 1, (x, z) => { const [dx, dz] = local(x, z); return Math.hypot(dx, dz) <= R && !open(dx, dz) ? DEEP : -1; });
-  shape(c.x - R, c.z - R, c.x + R, c.z + R, PLATE_Y, PLATE_Y, (x, z) => {
-    const [dx, dz] = local(x, z), d = Math.hypot(dx, dz);
-    if (d > R || open(dx, dz)) return -1;
-    if (Math.abs(dx) <= 4 || Math.abs(dz) <= 4) return q.floor === DECK ? STONE : DECK;   // the two main streets
-    return (dx + 8 + 1600) % 16 === 0 || (dz + 8 + 1600) % 16 === 0 ? CU_CUT : q.floor;     // seams of the lots
-  });
-  shape(c.x - R, c.z - R, c.x + R, c.z + R, Y, Y, (x, z) => { const [dx, dz] = local(x, z), d = Math.hypot(dx, dz); return d > R - 1.5 && d <= R && !roads.has(KEY(x, z)) && !open(dx, dz) ? CU_CUT : -1; });
-  for (let gx = -64; gx <= 64; gx += 32) for (let gz = -64; gz <= 64; gz += 32) {
-    if (Math.hypot(gx, gz) < R - 8 && !(kanal && (gx === 0 || gz === 0))) pillar(c.x + gx + 8, c.z + gz + 8, SEA_Y - 2, (kanal ? 82 : PLATE_Y - 3) - 1, DEEP, CU_WEA);
-  }
-
-  // houses: lots 16 apart, so lanes stay between them; nothing where the landmark, the stairs or the canals are
-  const clear = wetter ? 44 : kanal ? 20 : 22;
-  for (let lx = -74; lx <= 74; lx += 16) for (let lz = -74; lz <= 74; lz += 16) {
-    if (Math.hypot(lx, lz) > R - 14 || Math.hypot(lx, lz) < clear) continue;
-    if (wetter && Math.abs(lx) < 12 && lz > 0 && lz < 70) continue;          // the stair to the terrace
-    if (kanal && Math.abs(lx) === 10 && Math.abs(lz) === 26) continue;       // the stairs to the lower town
-    if (roads.has(KEY(c.x + lx, c.z + lz))) continue;
-    const big = rnd() < 0.15;
-    const w = big ? 3 : 3 + Math.floor(rnd() * 3), d = big ? 3 : 3 + Math.floor(rnd() * 3); // half sizes: 7 to 11 wide
-    const h = big ? 16 + Math.floor(rnd() * 11) : 5 + Math.floor(rnd() * 8);
-    house(c.x + lx, c.z + lz, w, d, h, q, rnd, Math.abs(lx) < Math.abs(lz) ? [Math.sign(-lx) || 1, 0] : [0, Math.sign(-lz) || 1], { box, one });
-    meta.houses++;
-  }
-
-  const mark = { quarter: i, id: q.id, x: c.x, y: Y, z: c.z };
-  if (wetter) weatherWorks(c, t, mark);
-  else if (kanal) canalQuarter(c, t, mark);
-  else { // placeholder until the quarter is worked out: a paved round with a post
-    band(c.x, c.z, 13, 14, PLATE_Y, PLATE_Y, BRASS);
-    box(c.x, Y, c.z, c.x, Y + 7, c.z, CU_CUT); one(c.x, Y + 8, c.z, GEAR);
-    one(c.x, Y, c.z + 2, SOURCE); meta.sources.push({ quarter: i, x: c.x, y: Y, z: c.z + 2 });
-    mark.placeholder = true;
-  }
-  meta.landmarks.push(mark);
-}
-
-/** A house: hollow walls, tinted windows floor by floor, a door with a (still dark) lamp, a stepped roof, a chimney. */
-function house(cx, cz, w, d, h, q, rnd, door, { box, one }) {
-  const Y = PLATE_Y + 1, top = Y + h - 1, [A, B] = q.wall;
-  const main = rnd() < 0.7 ? A : B, other = main === A ? B : A;
-  box(cx - w, Y, cz - d, cx + w, top, cz - d, main); box(cx - w, Y, cz + d, cx + w, top, cz + d, main);
-  box(cx - w, Y, cz - d, cx - w, top, cz + d, main); box(cx + w, Y, cz - d, cx + w, top, cz + d, main);
-  for (const [x, z] of [[cx - w, cz - d], [cx + w, cz - d], [cx - w, cz + d], [cx + w, cz + d]]) box(x, Y, z, x, top, z, other === GLASS ? CU_CUT : other);
-  for (let y = Y + 1; y + 1 <= top - 1; y += 4) { // a row of windows per floor
-    for (let x = cx - w + 2; x <= cx + w - 2; x += 2) { box(x, y, cz - d, x, y + 1, cz - d, TINTED); box(x, y, cz + d, x, y + 1, cz + d, TINTED); }
-    for (let z = cz - d + 2; z <= cz + d - 2; z += 2) { box(cx - w, y, z, cx - w, y + 1, z, TINTED); box(cx + w, y, z, cx + w, y + 1, z, TINTED); }
-  }
-  const dx = cx + door[0] * w, dz = cz + door[1] * d;
-  box(dx, Y, dz, dx, Y + 1, dz, AIR); one(dx, Y + 2, dz, BULB);
-  const steps = h > 14 ? Math.min(w, d) + 1 : 2 + Math.floor(rnd() * 2);
-  for (let k = 0; k < steps && k <= Math.min(w, d); k++) box(cx - w - 1 + k, top + 1 + k, cz - d - 1 + k, cx + w + 1 - k, top + 1 + k, cz + d + 1 - k, q.roof);
-  if (h <= 14) box(cx + w - 1, top + 1, cz + d - 1, cx + w - 1, top + steps + 2, cz + d - 1, BRICK);
-}
-
-/** Weather works: a drum the height of six floors, the storm mast with its glass ball on top, wind wheels, coils. */
-function weatherWorks(c, { box, one, shape, disc, band, meta }, mark) {
-  const Y = PLATE_Y + 1, T = PLATE_Y + 24; // T: top block of the terrace
-  band(c.x, c.z, 33, 34, Y, T - 3, STONE);
-  for (let y = Y + 5; y < T - 3; y += 6) band(c.x, c.z, 34, 35, y, y, CU_WEA);
-  disc(c.x, c.z, 35, T - 2, T, DECK);
-  band(c.x, c.z, 34, 35, T + 1, T + 1, GRATE);
-  box(c.x - 2, Y, c.z + 33, c.x + 2, Y + 4, c.z + 35, AIR);                   // gate into the hall under the terrace
-  for (let k = 0; k < 24; k++) box(c.x - 3, Y, c.z + 59 - k, c.x + 3, Y + k, c.z + 59 - k, STONE); // the great stair
-  box(c.x - 3, T + 1, c.z + 34, c.x + 3, T + 1, c.z + 36, AIR);
-  // the storm mast: narrower in five steps, banded
-  let y = T + 1;
-  for (const r of [7, 6, 5, 4, 3]) { band(c.x, c.z, r - 1, r, y, y + 16, r % 2 ? CU_WEA : IRON); band(c.x, c.z, r, r + 0.6, y + 16, y + 16, CU); y += 17; }
-  const by = y + 7; // middle of the glass ball full of lightning
-  for (let dy = -7; dy <= 7; dy++) { const r = Math.sqrt(49 - dy * dy); band(c.x, c.z, Math.max(0, r - 1.3), r, by + dy, by + dy, SKY_GLASS); }
-  box(c.x, by - 5, c.z, c.x, by + 5, c.z, GLOW); box(c.x - 4, by, c.z, c.x + 4, by, c.z, GLOW); box(c.x, by, c.z - 4, c.x, by, c.z + 4, GLOW);
-  box(c.x, by + 8, c.z, c.x, by + 11, c.z, ROD);
-  // four wind wheels that stand still, three coils
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const x = c.x + sx * 21, z = c.z + sz * 21, hub = T + 22, f = z + sz * 2;
-    box(x - 1, T + 1, z - 1, x + 1, hub, z + 1, CU_CUT);
-    box(x - 7, hub, f, x + 7, hub, f, BRASS); box(x, hub - 7, f, x, hub + 7, f, BRASS);
-    for (const [ax, ay] of [[-6, 0], [6, 0], [0, -6], [0, 6]]) box(x + ax - (ay ? 0 : 1), hub + ay - (ax ? 0 : 1), f, x + ax + (ay ? 2 : 1), hub + ay + (ax ? 2 : 1), f, WOOL);
-  }
-  for (const [dx, dz] of [[0, -25], [-25, 0], [25, 0]]) {
-    box(c.x + dx, T + 1, c.z + dz, c.x + dx, T + 10, c.z + dz, CU);
-    for (const yy of [T + 4, T + 7]) { box(c.x + dx - 1, yy, c.z + dz - 1, c.x + dx + 1, yy, c.z + dz + 1, CU_EXP); one(c.x + dx, yy, c.z + dz, CU); }
-    one(c.x + dx, T + 11, c.z + dz, GLOW);
-  }
-  one(c.x, Y, c.z, SOURCE); meta.sources.push({ quarter: mark.quarter, x: c.x, y: Y, z: c.z });
-  meta.lifts.push({ what: "mast", x: c.x + 5, z: c.z, from: Y, to: T + 1 });
-  mark.top = by + 11; mark.terrace = T + 1;
-}
-
-/** Canal quarter: the lower town under the plate, canals, the great lock with the sunken bell boat, water wheels. */
-function canalQuarter(c, { box, one, shape, meta }, mark) {
-  const R = QUARTER_R, LOW = 86; // LOW: top block of the quays; the water lies two below
-  const wet = (dx, dz) => Math.abs(dx) <= 3 || Math.abs(dz) <= 3 || Math.hypot(dx, dz) < 16;
-  shape(c.x - R, c.z - R, c.x + R, c.z + R, LOW - 4, LOW - 3, (x, z) => (Math.hypot(x - c.x, z - c.z) <= R ? DEEP : -1));
-  shape(c.x - R, c.z - R, c.x + R, c.z + R, LOW - 2, LOW - 1, (x, z) => { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); return d > R ? -1 : wet(dx, dz) ? (d > R - 3 ? GRATE : WATER) : STONE; });
-  shape(c.x - R, c.z - R, c.x + R, c.z + R, LOW, LOW, (x, z) => { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); return d > R || wet(dx, dz) ? -1 : (Math.abs(dx) <= 5 || Math.abs(dz) <= 5 || d < 18 ? CU_CUT : STONE); });
-  // posts that carry the upper plate, a light under each
-  for (let gx = -80; gx <= 80; gx += 16) for (let gz = -80; gz <= 80; gz += 16) {
-    if (gx === 0 || gz === 0 || Math.hypot(gx, gz) > R - 6) continue;
-    box(c.x + gx, LOW + 1, c.z + gz, c.x + gx + 1, PLATE_Y - 4, c.z + gz + 1, CU_CUT); one(c.x + gx, PLATE_Y - 4, c.z + gz - 1, GLOW);
-  }
-  // four stairs from the quays up to the streets
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let k = 0; k < 14; k++) box(c.x + sx * 5, LOW + 1, c.z + sz * (20 + k), c.x + sx * 7, LOW + 1 + k, c.z + sz * (20 + k), STONE);
-  // the great lock: a gate across each canal where it meets the basin
-  for (const [ax, az] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-    const gx = c.x + ax * 18, gz = c.z + az * 18, px = az ? 1 : 0, pz = ax ? 1 : 0; // p: across the canal
-    for (const s of [-4, 4]) box(gx + px * s, LOW - 2, gz + pz * s, gx + px * s, PLATE_Y - 4, gz + pz * s, CU_WEA);
-    box(gx - px * 3, LOW - 2, gz - pz * 3, gx + px * 3, LOW + 4, gz + pz * 3, BARS);
-    box(gx - px * 4, PLATE_Y - 5, gz - pz * 4, gx + px * 4, PLATE_Y - 4, gz + pz * 4, CU);
-    // a water wheel further out, beside the canal
-    const wx = c.x + ax * 34 + px * 4, wz = c.z + az * 34 + pz * 4, wy = LOW + 3;
-    for (let u = -5; u <= 5; u++) for (let v = -5; v <= 5; v++) {
-      const d = Math.round(Math.hypot(u, v));
-      if (d === 5 || ((u === 0 || v === 0) && d < 5)) one(wx + ax * u, wy + v, wz + az * u, d === 5 ? PLANKS : DARK_PLANKS);
-    }
-  }
-  // the sunken bell boat in the basin: a hull lying low, the bell still above the water
-  box(c.x - 2, LOW - 2, c.z - 6, c.x + 2, LOW - 2, c.z + 6, DARK_PLANKS);
-  for (const s of [-3, 3]) box(c.x + s, LOW - 2, c.z - 5, c.x + s, LOW - 1, c.z + 5, DARK_PLANKS);
-  box(c.x - 2, LOW - 2, c.z - 7, c.x + 2, LOW - 1, c.z - 7, DARK_PLANKS); box(c.x - 2, LOW - 2, c.z + 7, c.x + 2, LOW - 1, c.z + 7, DARK_PLANKS);
-  box(c.x, LOW - 1, c.z - 2, c.x, LOW + 5, c.z - 2, PLANKS);
-  box(c.x - 1, LOW, c.z + 2, c.x + 1, LOW + 1, c.z + 3, GOLD);
-  one(c.x, LOW, c.z, SOURCE); meta.sources.push({ quarter: mark.quarter, x: c.x, y: LOW, z: c.z });
-  mark.low = LOW + 1;
-}
-
-// ---- regions ---------------------------------------------------------------------------------------------------------
-
-/** All regions of the world as [rx, rz], the one with the tower first, then by distance. */
-export function regions() {
-  const n = Math.ceil(WORLD_RADIUS / REGION), out = [];
-  for (let rx = -n; rx < n; rx++) for (let rz = -n; rz < n; rz++) {
-    const cx = Math.max(rx * REGION, Math.min(0, rx * REGION + REGION - 1)), cz = Math.max(rz * REGION, Math.min(0, rz * REGION + REGION - 1));
-    if (Math.hypot(cx, cz) <= WORLD_RADIUS) out.push([rx, rz]);
-  }
+/** The regions that hold anything, the nearest to the tower first. */
+export function regions(city) {
   const mid = (r) => Math.hypot(r[0] * REGION + REGION / 2, r[1] * REGION + REGION / 2);
-  return out.sort((a, c) => mid(a) - mid(c));
+  return [...city.index.keys()].map((k) => k.split(",").map(Number)).filter((r) => mid(r) <= WORLD_RADIUS + REGION).sort((a, c) => mid(a) - mid(c));
 }
-
-/** Boxes of one region, in the order they are placed. */
-export function genRegion(city, rx, rz) {
-  return city.byRegion.get(KEY(rx, rz)) ?? [];
+/** One region painted: a buffer (core.js: Buf). */
+export function regionBuf(city, rx, rz) {
+  const b = new Buf(rx, rz);
+  for (const n of city.index.get(`${rx},${rz}`) ?? []) city.features[n].draw(b);
+  return b;
 }
+/** One region as boxes [x0, y0, z0, x1, y1, z1, block index]. */
+export const genRegion = (city, rx, rz) => regionBuf(city, rx, rz).boxes();
+void E; void S; void W;
