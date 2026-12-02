@@ -275,6 +275,89 @@ def portal_picture(frame=0, frames=1, whale=0.07):
     return Image.merge("RGBA", (*(ch.point(lambda v: int(v * 0.86)) for ch in (r, g, b_)), alpha))
 
 
+def hide(seed, base, spread=7, spots=None, lines=None):
+    """Whale skin: soft, slightly blotchy; optional light spots (barnacles) and darker lines along it (throat grooves)."""
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            blot = ((x // 6) * 5 + (y // 5) * 3) % 3
+            g = [0, -4, 3][blot] + rnd.uniform(-spread, spread) * 0.5
+            c = [base[i] + g for i in range(3)]
+            if lines and x % 4 == 1:
+                c = [lines[i] + rnd.uniform(-3, 3) for i in range(3)]
+            elif spots and rnd.random() < 0.04:
+                c = [spots[i] for i in range(3)]
+            px(img, x, y, c)
+    return img
+
+
+def whale_glow(seed):
+    """One of the whale's lights: a bright turquoise heart in its skin."""
+    img = hide(seed, (44, 96, 120))
+    for x in range(16):
+        for y in range(16):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            if d < 6:
+                t = 1 - d / 6
+                px(img, x, y, (70 + 150 * t, 215 + 40 * t, 225 + 30 * t))
+    return img
+
+
+def whale_moss(seed):
+    """The back of the freed whale: moss and a few small flowers, as on an island."""
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            g = rnd.uniform(-14, 14) + (6 if (x // 3 + y // 4) % 2 else -4)
+            c = (84 + g * 0.6, 138 + g, 66 + g * 0.5)
+            if rnd.random() < 0.025:
+                c = rnd.choice(((236, 226, 150), (230, 170, 220), (240, 240, 245)))
+            px(img, x, y, c)
+    return img
+
+
+def whale_rot(seed, veins=False):
+    """The corruption: almost black, violet in the depth, with blisters; `veins` adds its glowing magenta veins."""
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            g = rnd.uniform(-6, 6) + (5 if (x // 5 + y // 4) % 2 else 0)
+            c = (34 + g, 20 + g * 0.6, 48 + g * 1.3)
+            if rnd.random() < 0.05:
+                c = (70, 40, 100)
+            px(img, x, y, c)
+    if veins:
+        x = rnd.randrange(5, 11)
+        for y in range(16):
+            px(img, x, y, (255, 120, 250))
+            px(img, x - 1, y, (190, 50, 200))
+            px(img, x + 1, y, (190, 50, 200))
+            if y in (4, 11):                      # a branch to each side
+                for k in range(1, 6):
+                    px(img, x + (k if y == 4 else -k), y + k // 2, (240, 90, 240))
+            if rnd.random() < 0.5:
+                x = max(3, min(12, x + rnd.choice((-1, 1))))
+    return img
+
+
+def whale_crystal(seed):
+    """Crystal of the corruption: darker and redder than the sky crystal of the reef."""
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            facet = ((x * 2 + y) // 5 + (y - x) // 6) % 4
+            t = [0.3, 0.55, 0.85, 0.45][facet] + rnd.uniform(-0.05, 0.05)
+            c = (60 + 150 * t, 14 + 60 * t, 96 + 130 * t)
+            if (x + y * 3) % 13 == 0 and rnd.random() < 0.5:
+                c = (255, 190, 255)
+            px(img, x, y, c)
+    return img
+
+
 def frame_stone(seed):
     """Sky gate stone: pale, weathered ashlar with a violet seam - made in the Overworld, so it looks like it."""
     img = stone(seed, (196, 186, 160), (150, 140, 118), (224, 216, 194))
@@ -311,6 +394,146 @@ def item(shape, colours, rainbow=False):
             c = band[1] if s == 1 else band[0] if s == 0 else (255, 250, 235)
         edge = any((x + ax, y + ay) not in inside for ax, ay in ((1, 0), (-1, 0), (0, 1), (0, -1)))
         px(img, x, y, [v * 0.55 for v in c] if edge else c)
+    return img
+
+
+def hue(h, light=1.0, soft=0.0):
+    """A colour of the rainbow: h 0..1 round the circle; `soft` mixes in white."""
+    rgb = [127.5 + 127.5 * math.cos(2 * math.pi * (h - k / 3)) for k in range(3)]
+    return [(v + (255 - v) * soft) * light for v in rgb]
+
+
+def rainbow_glint():
+    """The shimmer of the rainbow elytra: the game lets this picture drift over the wings, like the violet one of
+    enchanted things, and adds its light to them - black shows nothing. Slanted bands in all colours, in streaks.
+    It repeats without a seam in both directions."""
+    img = Image.new("RGBA", (64, 64))
+    for x in range(64):
+        for y in range(64):
+            streak = 0.5 + 0.5 * math.sin(2 * math.pi * (x * 3 - y * 2) / 64 + 1.7 * math.sin(2 * math.pi * y / 32))
+            fine = 0.5 + 0.5 * math.sin(2 * math.pi * (x + y * 5) / 16)
+            light = 0.4 + 0.5 * streak + 0.1 * fine
+            img.putpixel((x, y), tuple(clamp(v) for v in hue((x + y) / 64, light=light, soft=0.1)) + (255,))
+    return img
+
+
+ELYTRA_FRAMES = 24
+
+
+def elytra_wings(frame):
+    """The wings of the worn rainbow elytra, 64x32 like the picture of the plain one: a wing lies at 22,0 (10 wide,
+    20 high, 2 deep; top and bottom above, then side, front, side, back). Strong colours in slanted bands that move
+    on with every frame, in rows of feathers like the plain wings."""
+    img = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    shift = frame / ELYTRA_FRAMES
+
+    def colour(x, y):
+        row, step = divmod(y, 3)
+        light = 0.8 + 0.2 * y / 19
+        if step == 2 or (step == 1 and (x + row) % 4 == 0):   # the seam under a row of feathers, and its notches
+            light *= 0.72
+        return hue((x * 0.7 + y) / 26 - shift, light=light, soft=0.06)
+
+    def put(x, y, c):
+        img.putpixel((x, y), tuple(clamp(v) for v in c) + (255,))
+
+    for y in range(20):
+        for x in range(10):
+            put(24 + x, 2 + y, colour(x, y))          # front
+            put(45 - x, 2 + y, colour(x, y))          # back, mirrored
+        for x in range(2):
+            put(22 + x, 2 + y, [v * 0.7 for v in colour(0, y)])
+            put(34 + x, 2 + y, [v * 0.7 for v in colour(9, y)])
+    for x in range(10):
+        for y in range(2):
+            put(24 + x, y, [v * 0.7 for v in colour(x, 0)])     # top
+            put(34 + x, y, [v * 0.7 for v in colour(x, 19)])    # bottom
+    return img
+
+
+RAINBOW = [("rot", "Rot", "Red", 0.0), ("orange", "Orange", "Orange", 0.08), ("gelb", "Gelb", "Yellow", 0.16),
+           ("gruen", "Grün", "Green", 0.36), ("blau", "Blau", "Blue", 0.62), ("violett", "Violett", "Violet", 0.78)]
+
+
+def rainbow_block(seed, h):
+    """A band of the rainbow over the start island: one clear colour with a soft shimmer."""
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            light = 0.9 + 0.1 * math.sin((x + y * 2) / 3.0) + rnd.uniform(-0.03, 0.03)
+            px(img, x, y, hue(h, light=light, soft=0.12))
+    return img
+
+
+def pale(colour, grey=(112, 118, 130), much=0.92):
+    """The haze of a realm whose colour is missing: grey like an overcast day. Seen in the game at noon, a lighter
+    grey (141, 146, 156 at 0.78) was hard to tell from the pastel colours of the realms."""
+    c = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{clamp(c[i] + (grey[i] - c[i]) * much):02x}" for i in range(3))
+
+
+def portal_card():
+    """The picture of the portal's card "Neu: die Himmelswelt": a broken rainbow over a floating island."""
+    w, h = 168, 92
+    img = Image.new("RGB", (w, h))
+    for x in range(w):
+        for y in range(h):
+            t = y / h
+            img.putpixel((x, y), tuple(clamp(v) for v in (150 - 40 * t, 160 - 30 * t, 186 - 20 * t)))
+    cx, cy = 84, 78
+    for x in range(w):
+        for y in range(cy):
+            d = math.hypot(x - cx, (y - cy) * 1.1)
+            band = int((66 - d) // 4)
+            ang = math.atan2(cy - y, x - cx)
+            broken = 1.05 < ang < 1.5 or 2.15 < ang < 2.35 or (0.5 < ang < 0.62)     # where it broke
+            if 0 <= band < 6 and not broken:
+                c = hue(RAINBOW[band][3], soft=0.15)
+                img.putpixel((x, y), tuple(clamp(v) for v in c))
+    for x in range(40, 129):                                                   # the island
+        top = 70 + int(2 * math.sin(x / 7))
+        depth = int(16 * (1 - ((x - 84) / 46) ** 2) ** 0.6)
+        for y in range(top, top + depth + 3):
+            img.putpixel((x, min(h - 1, y)), (96, 150, 86) if y < top + 2 else (92, 102, 126) if (x + y) % 5 else (70, 80, 104))
+    for x0, y0, n in ((6, 60, 30), (120, 84, 44), (20, 86, 26)):               # clouds
+        for x in range(x0, x0 + n):
+            for y in range(y0, y0 + 4 + (x % 3)):
+                if 0 <= x < w and 0 <= y < h:
+                    img.putpixel((x, y), (236, 238, 246))
+    return img.resize((w * 2, h * 2), Image.NEAREST)
+
+
+def letter_icon():
+    """The sky letter: a pale envelope with a violet seal and a little wing."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    paper, shade, edge = (244, 238, 222), (214, 204, 184), (128, 112, 100)
+    for x in range(1, 15):
+        for y in range(4, 13):
+            border = x in (1, 14) or y in (4, 12)
+            flap = y - 4 == min(x - 1, 14 - x) and y < 9      # the two lines of the flap
+            px(img, x, y, edge if border else shade if flap or y > 10 else paper)
+    for x, y in ((7, 8), (8, 8), (7, 9), (8, 9)):
+        px(img, x, y, (150, 90, 220))
+    for x, y in ((7, 7), (8, 10), (6, 9), (9, 8)):
+        px(img, x, y, (104, 54, 170))
+    for x, y in ((11, 2), (12, 2), (13, 3), (12, 3), (10, 3)):   # a feather sticks out
+        px(img, x, y, (190, 232, 250))
+    return img
+
+
+def elytra_icon():
+    """The rainbow elytra as an item: two spread wings."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    rows = [(1, 3), (0, 5), (0, 6), (0, 7), (0, 7), (1, 7), (1, 7), (2, 7), (2, 7), (3, 7), (3, 6), (4, 6), (4, 6), (5, 6)]
+    for y, (x0, x1) in enumerate(rows, start=1):
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1) or y in (1, len(rows))
+            c = hue((x + y * 0.7) / 13, soft=0.2)
+            if (x + y) % 3 == 0:
+                c = [v * 0.85 for v in c]
+            for px_x in (x, 15 - x):   # the left wing and its mirror image
+                px(img, px_x, y, [v * 0.55 for v in c] if edge else c)
     return img
 
 
@@ -377,6 +600,29 @@ def main():
     blocks.append(("socket_herz", "Altar des Himmelsherzens", "Altar of the Sky Heart", lambda: source(60, "heart", ASLEEP), "stone", None, {"minecraft:map_color": "#4a5064"}))
     blocks.append(("source_herz", "Erwachter Altar", "Awakened Altar", lambda: source(60, "heart", GOLD), "amethyst_block", None,
                    {"minecraft:map_color": "#fad778", "minecraft:light_emission": 15}))
+    # The sky whale is made of these blocks and of nothing else (scripts/whale.js): none can be mined or blown up,
+    # and none is in the creative inventory - the script must be able to tell a whale from an island.
+    whale = [
+        ("whale_skin", "Walhaut", "Whale Skin", lambda: hide(80, (58, 74, 104), spots=(96, 112, 140)), "coral", {"minecraft:map_color": "#3a4a68"}),
+        ("whale_back", "Walrücken", "Whale Back", lambda: hide(81, (40, 52, 78), spots=(120, 130, 150)), "coral", {"minecraft:map_color": "#28344e"}),
+        ("whale_belly", "Walbauch", "Whale Belly", lambda: hide(82, (150, 168, 190), spread=5), "coral", {"minecraft:map_color": "#96a8be"}),
+        ("whale_groove", "Kehlfurche", "Throat Groove", lambda: hide(83, (132, 150, 174), spread=5, lines=(92, 108, 136)), "coral", {"minecraft:map_color": "#687a96"}),
+        ("whale_glow", "Wallicht", "Whale Light", lambda: whale_glow(84), "amethyst_block", {"minecraft:map_color": "#5af0f0", "minecraft:light_emission": 9}),
+        ("whale_moss", "Bemooster Walrücken", "Mossy Whale Back", lambda: whale_moss(85), "moss_block", {"minecraft:map_color": "#60964a"}),
+        ("whale_rot", "Verderbnis", "Corruption", lambda: whale_rot(86), "sculk", {"minecraft:map_color": "#241630"}),
+        ("whale_vein", "Ader der Verderbnis", "Vein of Corruption", lambda: whale_rot(87, veins=True), "sculk", {"minecraft:map_color": "#e646e6", "minecraft:light_emission": 8}),
+        ("whale_crystal", "Kristall der Verderbnis", "Crystal of Corruption", lambda: whale_crystal(88), "amethyst_block", {"minecraft:map_color": "#965adc", "minecraft:light_emission": 6}),
+    ]
+    # The rainbow that stands over the start island again once all six pillars are lit (scripts/rainbow.js):
+    # six glowing bands, set and removed by the script only.
+    bands = [(f"rainbow_{key}", f"Regenbogen ({de})", f"Rainbow ({en})", (lambda i=i, h=h: rainbow_block(90 + i, h)), "glass",
+              {"minecraft:map_color": "#ffffff", "minecraft:light_emission": 12}) for i, (key, de, en, h) in enumerate(RAINBOW)]
+    whale = whale + bands
+    hidden = {name for name, *_ in whale}
+    blocks.extend((name, de_name, en_name, draw, sound, None, extra) for name, de_name, en_name, draw, sound, extra in whale)
+    # Not in the creative inventory either: what the keepsakes come from, the sockets, the lit pillars and the altar.
+    # Only the script puts them where they belong - and the portal hands out nothing that is hidden here ("Spenden").
+    hidden |= {name for name, *_ in blocks if name.split("_")[0] in ("source", "socket", "lit")}
     beams = [(realm, colours) for realm, _, colours, *_ in REALMS] + [("herz", GOLD)]
     for old in (BP / "blocks").glob("*.json"):
         old.unlink()
@@ -398,7 +644,7 @@ def main():
             **extra,
         }
         write_json(BP / f"blocks/{name}.json", {"format_version": "1.21.90", "minecraft:block": {
-            "description": {"identifier": f"mcfs:{name}", "menu_category": {"category": "nature"}},
+            "description": {"identifier": f"mcfs:{name}", "menu_category": {"category": "none" if name in hidden else "nature"}},
             "components": components}})
 
     # beams of light: a slim column without collision that glows; stacked they reach into the sky
@@ -500,10 +746,14 @@ def main():
     for old in (BP / "items").glob("*.json"):
         old.unlink()
     things.append(("himmelsfunke", "Himmelsfunke", "Sky Spark", None, VIOLET, False))
+    # What the recipe "elytra + sky heart" gives. The script swaps it for a real elytra with a mark (scripts/elytra.js).
+    things.append(("regenbogenelytra", "Regenbogenelytra", "Rainbow Elytra", "wings", None, False))
+    # The letter everybody gets once: it tells of the sky world and how to build a gate (scripts/news.js).
+    things.append(("himmelsbrief", "Himmelsbrief", "Sky Letter", "letter", None, False))
     for item_id, de_name, en_name, shape, colours, heart in things:
         tex = f"mcfs_{item_id}"
         (RP / "textures/items").mkdir(parents=True, exist_ok=True)
-        img = item(shape, colours, rainbow=heart) if shape else spark()
+        img = letter_icon() if shape == "letter" else elytra_icon() if shape == "wings" else item(shape, colours, rainbow=heart) if shape else spark()
         img.save(RP / f"textures/items/{tex}.png")
         pictures.append(img)
         items_atlas[tex] = {"textures": f"textures/items/{tex}"}
@@ -528,6 +778,49 @@ def main():
         "ingredients": [{"item": "minecraft:amethyst_shard"}, {"item": "minecraft:feather"}, {"item": "minecraft:glowstone_dust"}],
         "unlock": [{"item": "minecraft:amethyst_shard"}],
         "result": {"item": "mcfs:himmelsfunke", "count": 1}}})
+    # The rainbow elytra: any elytra (worn ones too) and a sky heart. Nothing in the game unlocks the recipe by itself -
+    # the docked whale gives it away (scripts/elytra_game.js: recipe give).
+    write_json(BP / "recipes/regenbogenelytra.json", {"format_version": "1.20.10", "minecraft:recipe_shapeless": {
+        "description": {"identifier": "mcfs:regenbogenelytra"}, "tags": ["crafting_table"],
+        "ingredients": [{"item": "minecraft:elytra", "data": 32767}, {"item": "mcfs:himmelsherz"}],
+        "unlock": [{"item": "mcfs:regenbogenelytra"}],
+        "result": {"item": "mcfs:regenbogenelytra", "count": 1}}})
+
+    # The shimmer of the rainbow elytra. It is a real elytra that always shows 7 points of wear (scripts/elytra.js).
+    # This is the elytra of the game (definitions/attachables/elytra.json of the server) with one more picture: for
+    # exactly that wear the wings are drawn in moving rainbow colours, and the shimmer of enchanted things on top of
+    # them is the rainbow instead of the violet one (the shimmer alone is too faint on the pale wings).
+    wear = 7
+    is_rainbow = f"(query.max_durability - query.remaining_durability == {wear} || query.armor_damage_slot(1) == {wear})"
+    for stale in ("textures/models", "attachables", "render_controllers"):
+        for old in (RP / stale).glob("mcfs_*"):
+            old.unlink()
+    (RP / "textures/misc").mkdir(parents=True, exist_ok=True)
+    (RP / "textures/models").mkdir(parents=True, exist_ok=True)
+    for f in range(ELYTRA_FRAMES):
+        elytra_wings(f).save(RP / f"textures/models/mcfs_elytra_{f}.png")
+    glint = rainbow_glint()
+    glint.save(RP / "textures/misc/mcfs_rainbow_glint.png")
+    pictures.append(glint.resize((16, 16)))
+    write_json(RP / "attachables/mcfs_elytra.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+        "identifier": "minecraft:elytra",
+        "materials": {"default": "elytra", "enchanted": "elytra_glint"},
+        "textures": {"default": "textures/models/armor/elytra", "enchanted": "textures/misc/enchanted_actor_glint",
+                     "rainbow": "textures/misc/mcfs_rainbow_glint",
+                     **{f"f{f}": f"textures/models/mcfs_elytra_{f}" for f in range(ELYTRA_FRAMES)}},
+        "geometry": {"default": "geometry.elytra"},
+        "animations": {"default_controller": "controller.animation.elytra.default", "default": "animation.elytra.default",
+                       "gliding": "animation.elytra.gliding", "sneaking": "animation.elytra.sneaking",
+                       "sleeping": "animation.elytra.sleeping", "swimming": "animation.elytra.swimming"},
+        "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "animate": ["default_controller"]},
+        "render_controllers": ["controller.render.mcfs_elytra"]}}})
+    write_json(RP / "render_controllers/mcfs_elytra.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
+        "controller.render.mcfs_elytra": {
+            "arrays": {"textures": {"Array.wings": [f"Texture.f{f}" for f in range(ELYTRA_FRAMES)]}},
+            "geometry": "Geometry.default",
+            "materials": [{"*": f"(variable.is_enchanted || {is_rainbow}) ? Material.enchanted : Material.default"}],
+            "textures": [f"{is_rainbow} ? Array.wings[math.mod(math.floor(query.life_time * 10), {ELYTRA_FRAMES})] : Texture.default",
+                         f"{is_rainbow} ? Texture.rainbow : Texture.enchanted"]}}})
 
     write_json(RP / "textures/terrain_texture.json", {"resource_pack_name": "mcfs_skybound", "texture_name": "atlas.terrain",
                                                       "padding": 8, "num_mip_levels": 4, "texture_data": atlas})
@@ -540,7 +833,8 @@ def main():
             f.write("\n".join(lines) + "\n")
     for old in (RP / "fogs").glob("*.json"):
         old.unlink()
-    for realm, colour, start, end in FOGS:
+    # Every realm twice: with its colour, and pale ("fahl") while its pillar sleeps (scripts/rainbow.js: fogOf).
+    for realm, colour, start, end in FOGS + [(f"{r}_fahl", pale(c), int(s * 0.6), int(e * 0.7)) for r, c, s, e in FOGS]:
         write_json(RP / f"fogs/mcfs_sky_{realm}_fog_setting.json", {"format_version": "1.16.100", "minecraft:fog_settings": {
             "description": {"identifier": f"mcfs:sky_{realm}"},
             "distance": {"air": {"fog_start": float(start), "fog_end": float(end), "fog_color": colour, "render_distance_type": "fixed"},
@@ -552,6 +846,7 @@ def main():
     for i, img in enumerate(pictures):
         big = img.resize((96, 96), Image.NEAREST)
         sheet.paste(big, (8 + (i % cols) * 104, 8 + (i // cols) * 104), big)
+    portal_card().save(PACKS.parent / "app/web/sky-rainbow.png")
     return sheet, len(blocks), len(things)
 
 

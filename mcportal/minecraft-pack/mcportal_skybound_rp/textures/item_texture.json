@@ -25,6 +25,12 @@
     },
     "mcfs_himmelsfunke": {
       "textures": "textures/items/mcfs_himmelsfunke"
+    },
+    "mcfs_regenbogenelytra": {
+      "textures": "textures/items/mcfs_regenbogenelytra"
+    },
+    "mcfs_himmelsbrief": {
+      "textures": "textures/items/mcfs_himmelsbrief"
     }
   }
 }

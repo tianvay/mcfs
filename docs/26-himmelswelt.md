@@ -1,13 +1,19 @@
 # Himmelswelt (Änderung M27)
 
-Stand: 2026-12-01 · Packs `mcportal_skybound` 2.5.0 (Verhalten) + `mcportal_skybound_rp` 2.5.0 (Grafik) ·
+Stand: 2026-12-02 · Packs `mcportal_skybound` 3.0.3 (Verhalten) + `mcportal_skybound_rp` 3.0.3 (Grafik) ·
 im Spiel: Himmelstor, `/skybound` · **in Arbeit auf dem Branch `skybound`, noch nicht auf dem Familienserver**
 
 > **Abhängigkeiten:** `mcportal_skybound` braucht sein Grafik-Pack `mcportal_skybound_rp` (im Manifest), dort liegen
 > die Texturen der eigenen Blöcke und Gegenstände, die Namen und der Dunst der Reiche. Andere Packs braucht es
-> nicht, und kein anderes Pack baut darauf auf.
+> nicht, und kein anderes Pack baut darauf auf. Flüge mit der Regenbogenelytra zählen die Statistik, die Erfolge
+> und die Tagesaufgaben von selbst als „Elytra“ – sie ist eine echte Elytra; dafür braucht keines der Packs das andere.
+> **Lose:** Die [Erfolge der Himmelswelt](#erfolge) zeigt und verkündet das Pack `mcportal_achievements` **ab 1.5.0**
+> (Nachrichten `mcfs:ach_ext`, `mcfs:ach_hello`). Fehlt es, gibt es keine Erfolge; die Himmelswelt zählt weiter.
+> Die Tagesaufgaben (`mcportal_daily` **ab 1.1.0**) bieten die Aufgabe „100 Blöcke in der Himmelswelt“ nur an,
+> solange es die Dimension gibt; das Portal zeigt seine Karte „Neu: die Himmelswelt“ nur, solange das Pack läuft.
 > **Einzeln entfernen geht nicht folgenlos:** Ohne das Pack löscht Minecraft die eigenen Blöcke der Inseln, sobald
-> es die Chunks lädt, und die Fundstücke und Himmelsherzen aus Inventaren und Truhen. Übersicht:
+> es die Chunks lädt, und die Fundstücke und Himmelsherzen aus Inventaren und Truhen. Regenbogenelytren bleiben
+> als Elytren erhalten (mit Namen, unzerstörbar), verlieren aber ihre schimmernden Flügel. Übersicht:
 > [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
 
 Eine eigene Dimension `mcfs:skybound`: eine Scheibe von 2.000 Blöcken Durchmesser aus rund 600 begehbaren Inseln
@@ -16,8 +22,16 @@ Tortenstücke. Jedes Reich hat eigene Inselformen, eigenes Gestein, eigene Pflan
 Wahrzeichen mit einem Lichtstrahl, an dem man ein Fundstück bekommt. Die Fundstücke setzt man in die sechs Säulen
 der Startinsel ein. Leuchten alle sechs, erwacht der Altar in der Mitte und gibt das **Himmelsherz**.
 
-Hinein führt ein **Himmelstor**, das man in der Oberwelt baut. Geplant sind dazu ein Himmelswal aus Blöcken, den
-man mit dem Himmelsherz befreit, und das Reiten auf ihm. Diese Seite beschreibt, was schon steht.
+Hinein führt ein **Himmelstor**, das man in der Oberwelt baut. Der Aufhänger ist der **zerbrochene Regenbogen**:
+Seine sechs Farben sind in die sechs Reiche gefallen, der Himmel dort oben ist fahl. Jede Säule, die leuchtet, gibt
+eine Farbe zurück. Leuchten alle sechs, steht der Regenbogen wieder über der Startinsel, das Himmelsherz erwacht,
+und aus ihm wird die Regenbogenelytra.
+
+> **Seit 3.0.0 ohne Himmelswal.** Bis 2.9.4 zog ein Wal aus Blöcken durch die Reiche. Sein ständiges Weiterrücken
+> kostete zu viel Rechenzeit für den Familien-Laptop (ein Schritt pro Sekunde, auf der Test-VM 45 ms, auf dem Laptop
+> geschätzt das Vier- bis Fünffache). Er ist mit einem Schalter abgestellt (`WHALE = false` in `scripts/main.js`);
+> seine Dateien, Blöcke und Tests liegen weiter im Pack. Die Abschnitte unten, die ihn beschreiben, gelten für
+> diesen abgeschalteten Teil.
 
 ## Die Reiche
 
@@ -35,29 +49,122 @@ man mit dem Himmelsherz befreit, und das Reiten auf ihm. Diese Seite beschreibt,
 der Startinsel stehen im Kreis und zeigen in die sechs Richtungen. Jede trägt einen Sockel mit dem Zeichen ihres
 Fundstücks, erst grau, nach dem Einsetzen leuchtend und mit eigenem Strahl.
 
-## Das Himmelstor
+## Der zerbrochene Regenbogen
 
-| Schritt | Wie |
+| Was | Wie |
 |---|---|
-| **Himmelstor-Stein** | Werkbank: acht Steinziegel um eine Amethystscherbe ergeben vier Steine. Für ein Tor braucht man zehn (ohne Ecken), also drei Durchgänge. |
-| **Rahmen** | Wie beim Netherportal, aber fest in der Größe: eine freie Öffnung **2 breit und 3 hoch**, darum zehn Himmelstor-Steine. Die Ecken dürfen fehlen. Steht überall, auch im Nether oder in der Himmelswelt selbst. |
-| **Himmelsfunke** | Werkbank, formlos: Amethystscherbe, Feder, Glowstonestaub. |
-| **Entzünden** | Mit dem Funken in der Hand einen Stein des Rahmens anklicken. Der Funke wird verbraucht. In der Öffnung erscheint ein Bild der Himmelswelt: Sterne, Inseln mit Wasserfällen, die Sonne über dem Wolkenmeer. |
-| **Durchgehen** | Zwei Sekunden im Tor stehen. Man landet auf der Startinsel. |
-| **Zurück** | Das feste Tor im Osten der Startinsel (oder jedes selbst gebaute in der Himmelswelt) bringt einen dorthin, wo man aufgebrochen ist. Nach der Ankunft ruht das Tor, bis man es verlassen hat. |
-| **Löschen** | Fehlt ein Stein des Rahmens, erlischt das Tor nach höchstens zwei Sekunden. |
+| **Die Geschichte** | Über der Himmelswelt stand einst ein Regenbogen. Er ist zerbrochen, jede seiner sechs Farben ist in ein Reich gefallen und steckt dort im Fundstück. |
+| **Fahler Himmel** | Solange die Säule eines Reichs schläft, ist sein Dunst grau wie an einem bedeckten Tag und reicht nur rund zwei Drittel so weit. Das sieht jeder, der das Reich betritt; unter dem Namen des Reichs steht „Dem Himmel fehlt sein Rot“ (oder die jeweilige Farbe). |
+| **Eine Farbe kehrt zurück** | Wer eine Säule weckt, bringt die Farbe ihres Reichs zurück: Der Dunst dort hat ab sofort seine Farbe. Alle lesen „Rot kehrt in den Himmel zurück (3 von 6)“. |
+| **Welche Farbe wo** | Kirschgärten Rot · Herbsthain Orange · Wolkenbänke Gelb · Versunkene Ruinen Grün · Sturmklippen Blau · Kristallriff Violett. |
+| **Die Startinsel** | bleibt fahl, bis alle sechs Farben zurück sind. |
+| **Der Regenbogen** | Mit der sechsten Säule wächst über der Startinsel ein Bogen aus sechs leuchtenden Bändern, von West nach Ost über den Altar, rund 130 Blöcke breit und 45 über der Insel. Rot außen, Violett innen. |
+| **Stand** | `/skybound info` zeigt die sechs Farben, die zurückgekehrten bunt, die fehlenden grau. |
 
-Ein echter Durchblick in die andere Welt geht in Bedrock nicht, deshalb ist es ein gemaltes Bild aus sechs
-Kacheln. **Es bewegt sich** (`flipbook_textures.json`): 64 Bilder in einer Schleife von knapp 13 Sekunden, ohne
-Überblenden. Sterne funkeln, die Wasserfälle fließen, das Wolkenmeer wogt. Das Bild ist etwas dunkler gemalt, als
-es wirken soll, weil das Spiel leuchtende Blöcke heller zeigt (das Tor hat Licht 7).
+**Das kostet keine Rechenzeit.** Der Dunst ist eine Einstellung je Spieler, die nur gewechselt wird, wenn jemand
+ein Reich betritt oder eine Säule geweckt wird. Den Bogen (4.380 Blöcke) setzt das Script ein einziges Mal, in
+zwei Sekunden, nur in freie Luft; schlafen die Säulen wieder, nimmt es genau seine eigenen Blöcke zurück.
+Regeln und Maße: `scripts/rainbow.js`, im Spiel `scripts/rainbow_game.js`. Die sechs Bänder sind eigene Blöcke
+(`mcfs:rainbow_<farbe>`, Licht 12, nicht im Kreativ-Menü), der fahle Dunst sind sieben weitere Dunst-Dateien
+(`fogs/mcfs_sky_<reich>_fahl_fog_setting.json`).
 
-**Kein Wal im Tor, und nichts reicht über die Mitte.** Welche Bildhälfte links sitzt, hängt von der Richtung des
-Tors und von der Seite ab, von der man schaut. Ein Wal, der durchs Bild zog, kam deshalb zerschnitten an: Er
-tauchte in der Mitte auf und am anderen Rand wieder. Das Bild ist jetzt so gemalt, dass die Hälften die Seite
-tauschen dürfen.
+## Der Himmelswal (abgeschaltet)
 
-Die beiden Rezepte zeigt das Portal im Tab „Funktionen“.
+So war er bis 2.9.4, und so käme er mit `WHALE = true` zurück:
+
+## Die Regenbogenelytra
+
+| Was | Wie |
+|---|---|
+| **Rezept** | Eine Elytra (auch eine abgenutzte) und ein Himmelsherz, formlos an der Werkbank. Das Himmelsherz wird verbraucht; am Altar gibt es ein neues. |
+| **Das Himmelsherz verrät es** | Wer sich am erwachten Altar ein Himmelsherz nimmt, liest das Rezept im Chat und bekommt es ins Rezeptbuch (`recipe give`). Vorher schaltet nichts im Spiel das Rezept frei. Wer den Altar später noch einmal anklickt, wird erinnert. |
+| **Fliegen** | Wie mit jeder Elytra, auch mit Feuerwerk – sie ist eine echte `minecraft:elytra`. |
+| **Haltbarkeit** | Sie nutzt sich niemals ab. Der Balken zeigt immer 425 von 432, also voll. Reparieren ist nie nötig. |
+| **Aussehen** | Getragen sind die Flügel kräftig bunt: Schräge Regenbogenbänder wandern über sie (24 Bilder, zehn in der Sekunde). Darüber zieht der Schimmer verzauberter Dinge, bunt statt violett. Dafür trägt sie von selbst Haltbarkeit III. Der Name steht in Regenbogenfarben. Im Inventar sieht sie aus wie eine verzauberte Elytra. |
+| **Statistik** | Flüge zählen wie mit jeder Elytra: in der Statistik als „Elytra“, für den Erfolg „Überflieger“ und in den Tagesaufgaben. |
+
+**Warum eine echte Elytra?** Bedrock lässt nur `minecraft:elytra` gleiten; ein eigener Gegenstand kann das nicht
+(der Server 1.26.66 kennt keine Gleiter-Komponente). Das Rezept gibt deshalb den Gegenstand `mcfs:regenbogenelytra`
+mit eigenem Bild, und das Script tauscht ihn binnen einer Sekunde im Inventar gegen eine Elytra mit Namen,
+Beschreibung, dem Merkmal `mcfs:rainbow`, `unbreakable` und Haltbarkeit III (für den Schimmer). Weil sie eine echte Elytra ist, meldet das Spiel
+„gleitet“ – darauf hören Statistik, Erfolge und Tagesaufgaben.
+
+**Woran erkennt das Grafik-Pack sie?** Es kann das Merkmal nicht lesen, nur die Abnutzung. Eine Regenbogenelytra
+zeigt deshalb immer genau **7 Punkte Abnutzung**; dafür zeichnet das Pack die bunten Flügel
+(`textures/models/mcfs_elytra_<0-23>.png`) und nimmt als Schimmer das Regenbogenbild
+(`textures/misc/mcfs_rainbow_glint.png`) statt des violetten. Der Schimmer allein (2.7.1) war auf den hellen
+Flügeln zu blass. Dazu ersetzt es die Elytra des Spiels durch eine
+gleiche mit mehr Bildern (`attachables/mcfs_elytra.json`, `render_controllers/`); jede andere Elytra behält
+ihre Flügel und ihren violetten Schimmer. Fassung 2.7.0 hatte stattdessen eigene Flügel nur für diese Abnutzung
+angemeldet (`"item": {"minecraft:elytra": "<Bedingung>"}`) – das griff im Spiel nicht, die Flügel blieben grau.
+Das Script sieht jede Sekunde nach:
+Eine Regenbogenelytra mit anderer Abnutzung (repariert, Reparatur-Verzauberung) bekommt wieder 7, eine gewöhnliche
+Elytra, die zufällig bei 7 steht, wird auf 8 gesetzt.
+
+## Wie Spieler davon erfahren
+
+| Weg | Wie |
+|---|---|
+| **Himmelsbrief** | Jeder Spieler, der noch nie in der Himmelswelt war, bekommt 16 Sekunden nach dem Betreten des Servers einmal den Gegenstand „Himmelsbrief“ ins Inventar, mit einer Zeile im Chat. In die Hand nehmen und benutzen öffnet ein Fenster: die Geschichte vom zerbrochenen Regenbogen, dazu zwei Seiten – „Wie baue ich ein Himmelstor?“ (beide Rezepte, Rahmen, Entzünden) und „Was erwartet mich dort?“. Wer den Brief verliert, bekommt beim nächsten Betreten einen neuen, solange er noch nicht oben war. |
+| **Farben am Nachthimmel** | Nachts liest man in der Oberwelt ab und zu „Hoch am Nachthimmel flackert kurz etwas Buntes auf …“, mit einem leisen Klang. Etwa ein- bis dreimal pro Nacht, nur für Spieler, die noch nicht oben waren. |
+| **Amethyst summt** | Wer zum ersten Mal einen Amethystsplitter im Inventar hat, liest einmal: Der Splitter summt und zieht nach oben, im Himmelsbrief steht, warum. |
+| **Tagesaufgabe** | „100 Blöcke in der Himmelswelt zurücklegen“ (mittel, Unterwegs) ist im Topf der [Tagesaufgaben](23-tagesaufgaben.md), solange es die Himmelswelt gibt. |
+| **Portal** | Auf der Startseite steht für alle die Karte „Neu: die Himmelswelt“ mit dem Bild eines zerbrochenen Regenbogens über einer Insel und einem Knopf zu den Rezepten. Jeder Besucher kann sie ausblenden (gilt für seinen Browser). |
+| **Erfolg** | „Über den Wolken“ steht im Portal als noch nicht erreicht. |
+
+Brief, Flackern und Summen hören für einen Spieler auf, sobald er einmal in der Himmelswelt stand (`sky:been` am
+Spieler). Texte und Regeln: `scripts/news.js`, im Spiel `scripts/news_game.js`. Für das Fenster braucht das Pack
+seit 2.9.0 `@minecraft/server-ui` 2.2.0, wie schon Wegpunkte, Shop und Tagesaufgaben.
+
+## Von vorn beginnen
+
+Die Säulen gelten für den ganzen Server. Damit später andere die Himmelswelt neu erleben können (wer in einer
+anderen Zeitzone spielt, oder jeder noch einmal für sich), lässt sie sich zurückdrehen. Im Portal steht dafür bei
+angemeldeten Admins im Tab **„Welt“** die Karte „Himmelswelt zurücksetzen“ mit zwei Schaltern und dem Knopf
+„Ausführen“ (er ist erst aktiv, wenn ein Schalter an ist, und fragt vor dem Auslösen nach):
+
+| Schalter | Was passiert | Was bleibt |
+|---|---|---|
+| **Geschichte neu starten** | Alle Säulen schlafen wieder, ihre Strahlen erlöschen, der Altar schläft. Der Himmel ist überall wieder fahl, der Regenbogen über der Startinsel verschwindet. Die Fundstücke können neu geholt werden. Dauert Sekunden. | Inseln und alles, was Spieler dort gebaut haben. |
+| **Inseln neu aufbauen** | Alle Regionen werden geleert und neu gesetzt (etwa 20 Minuten, betretbar nach Sekunden). Wer gerade oben ist, wird vorher dorthin zurückgeholt, wo er aufgebrochen war. | Nichts von dem, was oben gebaut oder in Truhen gelegt wurde. Himmelstore in der Oberwelt bleiben. Ohne den ersten Schalter bleiben auch die Säulen, wie sie sind. |
+
+Beide zusammen sind der volle Neuanfang.
+
+In jedem Fall bleibt, was an den Spielern hängt: Erfolge, Titel, Fundstücke und Himmelsherzen im Inventar,
+Regenbogenelytren, und dass sie „schon oben waren“ (kein neuer Himmelsbrief). Alle auf dem Server lesen eine Zeile
+im Chat. Das Portal schickt nur einen von drei festen Befehlen (`scriptevent mcfs:skybound reset story|world|all`,
+`POST /api/skybound/reset`), prüft vorher, dass die Funktion läuft und die Konsole erreichbar ist, und schreibt
+`SKY_RESET` ins Protokoll. Läuft gerade ein Aufbau, meldet das Pack `{"reset":"busy"}` und tut nichts.
+
+## Erfolge
+
+Elf Erfolge mit 15 Stufen, im Portal im Bereich „Himmelswelt“. Sie gehören diesem Pack (`scripts/ach.js`), nicht
+dem Erfolgs-Pack: Die Himmelswelt meldet sie an und zählt selbst, das Erfolgs-Pack zeigt, verkündet und speichert
+sie ([Erfolge anderer Packs](05-erfolge.md#erfolge-anderer-packs)). Ist die Himmelswelt aus, gibt es sie nicht.
+
+| Erfolg (Stufen) | Bedingung |
+|---|---|
+| **Über den Wolken** | Zum ersten Mal die Himmelswelt betreten |
+| **Torbauer** | Ein Himmelstor gebaut und entzündet |
+| **Wolkenwanderer** → **Sechs auf einen Streich** | 3 / alle 6 Reiche betreten |
+| **Fundsache** → **Sammler der Lüfte** | das erste / alle 6 Fundstücke geholt |
+| **Lichtbringer** → **Säulen des Himmels** | 1 / 3 Säulen auf der Startinsel geweckt |
+| **Farbenbringer** | In der Himmelswelt gewesen, als der Regenbogen wieder stand |
+| **Herz des Himmels** | Ein Himmelsherz vom Altar genommen |
+| **Herzgeflüster** | Vom Himmelsherz das Geheimnis der Regenbogenelytra erfahren |
+| **Regenbogenschmied** | Eine Regenbogenelytra gebaut (oder bekommen) |
+| **Regenbogenflieger** → **Irgendwo über dem Regenbogen** | 1 / 10 km mit der Regenbogenelytra geflogen |
+| **Wolkenschlucker** → **Fallobst** | 1-mal / 25-mal durch die Wolken gefallen |
+
+Fünf Stufen geben einen [Titel](05-erfolge.md#titel) (Erfolge ab 1.6.0): **Wolkenwanderer** (alle 6 Reiche),
+**Regenbogenhüter**, **Herzflüsterer**, **Regenbogenreiter** (10 km) und **Fallobst** (25 Stürze). Die beiden
+Regenbogen-Titel stehen in Regenbogenfarben vor dem Namen (Erfolge ab 1.6.3).
+
+Der Stand liegt am Spieler (`sky:ach`) und geht nicht verloren, solange das Erfolgs-Pack aus ist. Was sich aus
+schon Gespeichertem ablesen lässt, zählt auch rückwirkend: geholte Fundstücke, eine Regenbogenelytra im Inventar,
+der stehende Regenbogen. Geweckte Säulen, entzündete Tore und Stürze zählen erst ab 2.8.0. Die Erfolge der
+Wal-Fassung (Walbeobachter, Walbefreier, Walflüsterer) gibt es seit 3.0.0 nicht mehr.
+`scriptevent mcfs:skybound ach <Spieler>` zeigt an der Konsole, was die Himmelswelt für einen Spieler gezählt hat.
 
 ## Was es kann
 
@@ -66,11 +173,11 @@ Die beiden Rezepte zeigt das Portal im Tab „Funktionen“.
 | **Hinreisen** | Durch ein Himmelstor. Der Platz, an dem man aufbricht, wird gemerkt. Operatoren können zusätzlich `/skybound` nutzen. |
 | **Zurück** | Durch das Tor im Osten der Startinsel. `/skybound heim` geht für alle und bringt einen ebenfalls an den gemerkten Platz, sonst zum Weltspawn. |
 | **Wege** | Rund 500 Brücken und einige Trittstein-Pfade verbinden die Inseln, im Stil des jeweiligen Reichs. Von der Startinsel führt ein Weg in jedes der sechs Reiche. |
-| **Reich betreten** | Der Name des Reichs erscheint groß auf dem Bildschirm, darunter „Folge dem Lichtstrahl“ mit dem Fundstück, solange es noch gebraucht wird. Der Dunst wechselt. |
+| **Reich betreten** | Der Name des Reichs erscheint groß auf dem Bildschirm, darunter, welche Farbe dem Himmel hier fehlt, und „folge dem Lichtstrahl“ mit dem Fundstück, solange es noch gebraucht wird. Der Dunst wechselt. |
 | **Fundstück holen** | Am Wahrzeichen leuchtet ein Block (Licht 13, unzerstörbar). Rechtsklick darauf gibt das Fundstück. Jeder Spieler kann es holen, es ist nie „weg“. Wer es verloren hat, bekommt es dort wieder. |
 | **Säule wecken** | Auf der Startinsel mit dem Fundstück im Inventar den Sockel der passenden Säule anklicken. Das Fundstück wird verbraucht, die Säule leuchtet und schickt einen Strahl in den Himmel. Alle in der Himmelswelt sehen die Meldung. **Der Stand gilt für den ganzen Server**, die Familie sammelt gemeinsam. |
-| **Himmelsherz** | Leuchten alle sechs Säulen, erwacht der Altar in der Mitte (goldener Strahl). Rechtsklick gibt jedem Spieler ein Himmelsherz. Es hat noch keine Wirkung, der Wal kommt später. Ein Rezept gibt es nicht. |
-| **Stand** | `/skybound info` zeigt das Reich, in dem man steht, welche Säulen leuchten, welche Fundstücke man trägt und in welcher Richtung der Rest liegt. |
+| **Himmelsherz** | Leuchten alle sechs Säulen, erwacht der Altar in der Mitte (goldener Strahl). Rechtsklick gibt jedem Spieler ein Himmelsherz. Es flüstert dem, der es nimmt, das Rezept zu: Aus dem Herz und einer Elytra wird die [Regenbogenelytra](#die-regenbogenelytra). Ein Rezept für das Herz gibt es nicht, wer keins trägt, bekommt am Altar ein neues. |
+| **Stand** | `/skybound info` zeigt das Reich, in dem man steht, welche Säulen leuchten, welche Fundstücke man trägt, in welcher Richtung der Rest liegt und welche Farben des Regenbogens zurück sind. |
 | **Absturz** | Wer durch die Wolken fällt, landet dort, wo er zuletzt festen Boden hatte. Niemand geht verloren. |
 | **Tod** | Wer in der Himmelswelt stirbt, wacht wie üblich in der Oberwelt auf (Bett oder Weltspawn). |
 | **Tag und Nacht** | laufen wie in der Oberwelt, die Tageszeit gilt für die ganze Welt. |
@@ -87,7 +194,11 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
 - **Eine große Welt mit Reichen statt mehrerer Dimensionen:** Man sieht das nächste Ziel am Horizont, der Wal
   bekommt eine Heimat, und es gibt nur ein Portal, einen Rückweg und einen Absturzschutz.
 - **Wesen sieht man nur aus der Nähe.** Test-Würfel waren ab 96 Blöcken unsichtbar, auch mit der Technik des
-  Enderdrachen. Der Himmelswal wird deshalb aus Blöcken gebaut, die sieht man so weit wie die Welt.
+  Enderdrachen. Der Himmelswal ist deshalb aus Blöcken gebaut, die sieht man so weit wie die Welt.
+- **Ein Wal aus Blöcken kann sich nicht bewegen.** Das Script setzt ihn deshalb einmal pro Sekunde zwei Blöcke
+  weiter. Es zeichnet dabei nicht den ganzen Wal neu, sondern nur, was sich zwischen zwei Stellungen ändert: rund
+  2.500 kurze Säulen statt 9.800 Blöcke. Aus der Ferne wirkt das wie langsames Gleiten.
+- **Kein Kampf.** Die Familie bringt die Farben gemeinsam durch das Sammeln zurück, niemand muss gegen etwas antreten.
 - **Eigene Shader gibt es in Bedrock nicht.** Die Stimmung kommt über Blöcke, Farben und Dunst.
 
 ## Wie es funktioniert
@@ -124,7 +235,28 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
     `mcfs:socket_*` (einsetzen) und `mcfs:source_herz` (Himmelsherz nehmen). Welche Säulen leuchten, steht in der
     Welt (`sky:lit`, Bits 1–6). Nach einem Neubau der Welt setzt das Script leuchtende Säulen und ihre Strahlen
     wieder ein.
-- `mcportal_skybound/blocks/`: 38 eigene Blöcke – Himmelstor-Stein (herstellbar, Licht 3) und Himmelstor (das
+- `mcportal_skybound/scripts/whale.js`: der Wal, ohne Minecraft-Importe, läuft im Spiel und in Node.
+  - `shape(richtung, stufe)` liefert die Blöcke des Wals für eine Blickrichtung (in Schritten von 15 Grad) und eine
+    Stufe der Verderbnis (6 = ganz befallen, 0 = frei). Die Form ist berechnet: ein Rumpf mit wechselndem
+    Querschnitt, Fluke, zwei lange Flossen, Rückenfinne. Nur die Hülle trägt Muster, innen ist alles Haut, damit
+    sich beim Weiterrücken wenig ändert.
+  - `diff(a, b, dx, dy, dz)` liefert, was sich zwischen zwei Stellungen ändert, als senkrechte Säulen.
+  - `makeRoute(welt)` legt die Runde fest und für jede Stelle die Höhe: 15 Blöcke über allem, was die Inseln
+    darunter tragen können, mit sanftem Steigen und Sinken (höchstens ein Block auf drei).
+  - `homePath(...)` ist der Heimweg des befreiten Wals, `dockOf` und `pierBlocks` sind Liegeplatz und Steg.
+- `mcportal_skybound/scripts/whale_game.js`: bewegt den Wal im Spiel.
+  - Ein Schritt pro Sekunde, zwei Blöcke weit, auf dem Heimweg zwei Schritte pro Sekunde. An den Ecken der Runde
+    dreht er sich auf der Stelle, 15 Grad pro Schritt. Wird eine Säule geweckt, wechselt er auf der Stelle die Stufe.
+  - **Gesetzt wird nur in Luft, gelöscht nur, was Wal ist.** Der Wal besteht aus neun eigenen Blöcken, die es sonst
+    nirgends gibt. Inseln und alles, was Spieler in seinen Weg bauen, bleiben stehen; er „schwimmt hindurch“.
+  - Ein geladener Bereich (112 × 112 Blöcke) wandert mit ihm, weil Blöcke nur in geladenen Chunks gesetzt werden
+    können. Der neue Bereich wird ein Stück voraus angefordert, der vorige bleibt bis zum übernächsten.
+  - Wo der Wal steht, merkt sich die Welt (`sky:whale`). Nach einem Neustart, oder wenn ein Schritt nicht ganz
+    gelang, räumt das Script die Stelle leer und zeichnet ihn dort neu. Passt die gemerkte Stelle nicht mehr zur
+    Runde (neuere Pack-Fassung mit anderem Weg), räumt es ihn dort weg und setzt ihn auf die Runde.
+  - Den Steg baut das Script selbst und bessert ihn alle zehn Sekunden aus, soweit er geladen ist.
+- `mcportal_skybound/blocks/`: 47 eigene Blöcke – neun für den Wal (Haut, Rücken, Bauch, Kehlfurche, Licht, Moos,
+  Verderbnis, Ader, Kristall der Verderbnis; nicht abbaubar, nicht im Kreativ-Inventar), Himmelstor-Stein (herstellbar, Licht 3) und Himmelstor (das
   Bild, sechs Kacheln, Licht 12, ohne Kollision), dazu Himmelsstein in vier Sorten, Himmelskristall (Licht 10), Wolke
   (ohne Kollision), feste Wolke, Sturmschiefer, Runenstein-Block (Licht 6), sechs Fundstück-Blöcke, je sechs
   schlafende und leuchtende Säulensockel, der Altar schlafend und erwacht, sieben Lichtstrahlen.
@@ -133,31 +265,63 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
   übereinander gestapelt. Helle Bänder wandern nach oben (`textures/flipbook_textures.json`, acht Bilder). Blöcke sieht man so weit wie
   die Inseln; ein echtes Leuchtfeuer bräuchte einen Sockel aus Erzblöcken, und sein Strahl wird wie ein Wesen
   nur aus der Nähe gezeichnet.
-- `mcportal_skybound/items/`: die sechs Fundstücke, das Himmelsherz und der Himmelsfunke.
-  `recipes/`: Himmelstor-Stein und Himmelsfunke.
-- `mcportal_skybound_rp/`: Texturen (16 × 16), Namen deutsch und englisch, Klänge der Blöcke, sieben Dunst-Dateien
-  (`fogs/mcfs_sky_<reich>_fog_setting.json`).
+- `mcportal_skybound/items/`: die sechs Fundstücke, das Himmelsherz, der Himmelsfunke, die Regenbogenelytra
+  (der Gegenstand aus dem Rezept) und der Himmelsbrief. `recipes/`: Himmelstor-Stein, Himmelsfunke und Regenbogenelytra.
+- `scripts/rainbow.js` (rein rechnerisch: Farbe je Reich, welcher Dunst gilt, wo der Bogen steht) und
+  `scripts/rainbow_game.js` (baut den Bogen und nimmt ihn zurück).
+- `scripts/news.js` (rein rechnerisch: Texte des Briefs, wann es am Himmel flackert, wer einen Brief bekommt) und
+  `scripts/news_game.js` (verteilt und zeigt den Brief, Ruf und Summen in der Oberwelt).
+- `scripts/ach.js` (rein rechnerisch: die elf Erfolge) und `scripts/ach_game.js` (zählt je Spieler, meldet an das
+  Erfolgs-Pack).
+- `scripts/elytra.js` (rein rechnerisch: Merkmal, Abnutzung, Name) und `scripts/elytra_game.js` (tauscht den
+  Gegenstand aus dem Rezept, hält die Abnutzung, lässt das Himmelsherz das Rezept verraten).
+- `mcportal_skybound_rp/attachables/mcfs_elytra.json`, `render_controllers/`, `textures/misc/mcfs_rainbow_glint.png`,
+  `textures/models/mcfs_elytra_<0-23>.png`: bunte Flügel und Regenbogen-Schimmer. Sonst gleich der Elytra des Spiels (`definitions/attachables/elytra.json` des Servers);
+  **nach einem Bedrock-Update vergleichen**, ob sich die Vorlage geändert hat.
 - `mcportal/tools/make_skybound.py` zeichnet alle Texturen und schreibt Block-, Gegenstands-, Rezept- und
   Dunst-Dateien. Keine fremde Grafik.
 - `mcportal/tools/skybound_preview.mjs` zeichnet eine Karte der Welt und eine Ansicht der Startinsel und jedes
   Wahrzeichens, weil ein Server ohne Bildschirm das Aussehen nicht zeigen kann:
   `node mcportal/tools/skybound_preview.mjs <Ordner>`.
+- `mcportal/tools/skybound_whale.mjs` zeichnet den Wal von der Seite, von oben und von vorn, befallen, halb befreit
+  und frei, und nennt, wie viele Blöcke er hat und wie viele sich pro Schritt ändern:
+  `node mcportal/tools/skybound_whale.mjs <Bild.png> [Richtung]`.
 
 Im Log meldet sich das Pack mit `[mcportal-skybound]`: Startzeile, berechnete Welt (`world`), Baufortschritt
-(`build`), Reisen (`travel`), Tore (`gate`: lit, out), Fundstücke (`found`), aufgefangene Spieler (`caught`). Das Portal wertet davon noch
-nichts aus.
+(`build`), Reisen (`travel`), Tore (`gate`: lit, out), Fundstücke (`found`), aufgefangene Spieler (`caught`), der
+Wal (`whale`: ready, drawn, free, docked, roams again, step failed) und der Steg (`pier`). Das Portal wertet davon
+noch nichts aus.
 
 Für den Admin an der Konsole:
 
 ```text
 scriptevent mcfs:skybound selftest                    Boden, Wolken und Biom an der Startinsel, Orte der Fundstücke
 scriptevent mcfs:skybound wake <reich>|all            weckt eine Säule ohne Fundstück (kristall, sturm, wolken, kirsch, herbst, ruinen)
-scriptevent mcfs:skybound sleep                       alle Säulen schlafen wieder; die Strahlen verschwinden beim nächsten rebuild
+scriptevent mcfs:skybound sleep                       alle Säulen schlafen wieder, ihre Strahlen erlöschen; der Wal ist wieder befallen
+scriptevent mcfs:skybound whale                       Stand des Wals: Ort, Stufe, Schritte, Rechenzeit, Ticks pro Sekunde
+scriptevent mcfs:skybound whale check                 zählt Wal und Steg Block für Block gegen den Plan (wrong: 0, around = blocks)
+scriptevent mcfs:skybound whale run on|off            der Wal zieht auch, wenn niemand in der Himmelswelt ist (zum Testen)
+scriptevent mcfs:skybound whale goto <Nummer>         setzt ihn an eine Stelle der Runde (0 bis 3379)
+scriptevent mcfs:skybound whale stride <1-8>          Blöcke pro Schritt (bis zum nächsten Neustart)
+scriptevent mcfs:skybound whale redraw                räumt seine Stelle leer und zeichnet ihn neu
 scriptevent mcfs:skybound rebuild                     leert und setzt alle Regionen noch einmal (nach Änderung am Generator)
 scriptevent mcfs:skybound clear x0 y0 z0 x1 y1 z1     füllt einen Quader mit Luft
 ```
 
 ## Stolpersteine
+
+**Ein Blockfilter findet Luft nicht.** `fillBlocks` mit `blockFilter: { includeTypes: ["minecraft:air"] }` setzt
+dort nichts, wo ein Teil der Welt noch nie einen Block hatte, und meldet keinen Fehler. Auf 1.26.66 stand vom Wal
+so nur ein Drittel, vom Steg ein Viertel. Das Script fragt deshalb jeden Block einzeln (`getBlock`, `isAir`) und
+setzt ihn dann. Ein Filter auf eigene Blöcke funktioniert; damit wird gelöscht.
+
+**Der Wal kostet Rechenzeit, solange jemand in der Himmelswelt ist.** Auf der Test-VM (2 Kerne) rund 45 ms pro
+Schritt, verteilt auf drei Ticks; der Server blieb bei 20 Ticks pro Sekunde. `scriptevent mcfs:skybound whale`
+zeigt die Werte. Ist niemand dort, steht der Wal still und der geladene Bereich wird nach 30 Sekunden freigegeben.
+
+**Der Wal wechselt nur die Blöcke, die sich ändern.** Greift jemand von außen ein (Kreativmodus, Befehle), bleibt
+das bis zum nächsten Neuzeichnen stehen. Am Steg prüft das Script alle zehn Sekunden seine Mitte und zeichnet ihn
+neu, wenn sie fehlt; unterwegs hilft `whale redraw`.
 
 **Der Dunst färbt den Himmel.** Er endet vor der Sichtweite, damit er den Rand der Welt versteckt. Dadurch
 bestimmt seine Farbe auch den Himmel bei Tag. Ein Rosé-Weiß machte den Himmel weiß; die Farben in
@@ -199,7 +363,8 @@ nicht, setzt das Script einen ähnlichen ein und nennt die fehlenden in der Zeil
 ## Installation
 
 Frische Server bekommen beide Packs über `provision/packs.list`. Kein Systempaket, keine Spielregel, kein
-`server.properties`-Wert, kein Rechte-Schritt. Der erste Start baut die Himmelswelt im Hintergrund auf.
+`server.properties`-Wert, kein Rechte-Schritt. Der erste Start baut die Himmelswelt im Hintergrund auf. Wal und Steg
+erscheinen, sobald sie fertig steht; ein Neubau der Welt ist für sie nicht nötig (`GEN_VERSION` bleibt 7).
 
 Auf einem laufenden Server, wenn niemand spielt:
 
@@ -237,11 +402,70 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
 - VM-Server mit 2.3.0: Das Tor der Startinsel entsteht von selbst (Bild in der Öffnung, zehn Rahmensteine,
   als Tor gemerkt), der Himmelsfunke ist dem Server bekannt, keine Fehler beim Laden der Blöcke.
 - Portal-Tests: `python -m unittest discover -s tests` (147 Tests), darunter die zehnte Funktion im Tab „Funktionen“.
+- `node --test mcportal/minecraft-pack/mcportal_skybound/tests/whale.test.mjs` (7 Tests): gleicher Wal bei jedem
+  Start und in jeder Richtung; mit jeder Stufe weniger Verderbnis, frei keine mehr und Moos; ein Schritt ändert
+  genau den Unterschied zweier Stellungen (auch Drehen und Stufenwechsel); die Runde ist geschlossen, sanft, führt
+  durch alle sechs Reiche, an jedem Wahrzeichen und an der Startinsel vorbei und über jede Insel hinweg; der Heimweg
+  endet von überall genau am Steg und berührt keine Insel; der Steg steht in freier Luft, der Wal am Steg berührt
+  weder Welt noch Steg.
+- VM-Server mit 2.6.0 (2.12.2026, ohne Spieler, mit `whale run on`): befallen gezeichnet und gezogen, an einer Ecke
+  gewendet, zwei Säulen geweckt (Stufe 4), alle geweckt (frei, Heimweg über 2.006 Stellungen, angelegt), danach
+  `sleep` (wieder befallen auf der Runde). `whale check` nach jedem Abschnitt: kein Block falsch, kein Block
+  zurückgelassen, Steg vollständig. Der Server blieb bei 20 Ticks pro Sekunde.
+- `node --test mcportal/minecraft-pack/mcportal_skybound/tests/elytra.test.mjs` (4 Tests): eine Regenbogenelytra
+  zeigt immer dieselbe Abnutzung, eine gewöhnliche nie; Name; Rezept, Gegenstand und Bedingung der Flügel passen
+  zum Script.
+- `node --test mcportal/minecraft-pack/mcportal_skybound/tests/ach.test.mjs` (3 Tests): Namen und Stufen stimmen,
+  kein Name doppelt (auch nicht mit dem Erfolgs-Pack), ein Zähler sinkt nie, das Erfolgs-Pack nimmt jede Meldung an
+  und kennt die Erfolge ohne die Himmelswelt nicht mehr.
+- VM-Server mit 2.8.0 und Erfolge 1.5.0 (2.12.2026, ohne Spieler): Die Katalog-Zeile des Erfolgs-Packs nennt nach
+  dem Start die 16 Stufen der Himmelswelt. **Im Spiel ungeprüft:** ob die Erfolge beim Spieler ankommen.
+- `node --test mcportal/minecraft-pack/mcportal_skybound/tests/news.test.mjs` (3 Tests): Wer einen Brief bekommt;
+  der Brief nennt die Rezepte so, wie sie im Pack stehen; der Wal ruft nur nachts und ein- bis dreimal pro Nacht.
+- VM-Server mit 2.9.0 (2.12.2026, ohne Spieler): Pack lädt mit `@minecraft/server-ui`; `selftest` meldet
+  `"news":{"letter":true,"form":true,"time":…}`; die Tagesaufgaben 1.1.0 melden `"skyworld":true`; das Portal
+  liefert Karte und Bild. **Im Spiel ungeprüft:** ob der Brief ankommt und sich beim Benutzen öffnet (auch auf dem
+  Tablet), wie der Ruf klingt.
+- VM-Server mit 2.9.3 (2.12.2026, ohne Spieler): `reset story` aus dem angelegten Zustand – `lit` 0, Strahl-Block
+  weg, der Wal „roams again“ und wird befallen (Stufe 6) auf der Runde neu gezeichnet. Portal: die Schnittstelle
+  nimmt `story` an und lehnt anderes ab (Vorschau mit simuliertem Server), zwei Tests für die Befehle.
+  `reset all` (2.12.2026, 14:01–14:19): alle 826 Regionen in 1.049 Sekunden geleert und neu gesetzt, kein Hänger;
+  danach Sockel und Altar schlafend, `lit` 0, das Tor der Startinsel wieder da (Bild und zehn Rahmensteine), der Wal
+  befallen neu gezeichnet, `whale check`: kein Block falsch, keiner zurückgelassen. `reset world` (nur Inseln, seit
+  2.9.4) nutzt denselben Weg ohne das Schlafenlegen und ist einzeln nicht durchgelaufen. Ohne Spieler geprüft:
+  das Zurückholen von Spielern, die gerade oben sind, hat noch niemand erlebt.
+- `node --test mcportal/minecraft-pack/mcportal_skybound/tests/rainbow.test.mjs` (3 Tests): sechs Reiche, sechs
+  Farben, sechs Bänder mit je einem Block; der Dunst ist fahl, bis die Farbe des Reichs zurück ist, und jede
+  Dunst-Datei gibt es; der Bogen ist symmetrisch, hat alle Bänder, liegt im geladenen Bereich.
+- VM-Server mit 3.0.0 (2.12.2026, ohne Spieler): Pack lädt ohne Fehler zu Blöcken oder Dunst. `wake all`: nach
+  zweieinhalb Sekunden `{"rainbow":"stands","blocks":4368}` (zwölf Stellen waren nicht frei, dort steht der Strahl
+  des Altars). `reset story`: `{"rainbow":"gone","blocks":4368}`, `lit` 0. **Im Spiel ungeprüft:** wie fahl der
+  Himmel wirkt, ob der Wechsel beim Wecken einer Säule sofort sichtbar ist, wie der Bogen aussieht.
+- `reset world` auf der VM (2.12.2026, 14:59–15:16, Fassung 3.0.0): 826 Regionen in 1.051 Sekunden, Sockel und
+  Altar schlafend, alter Wal und Steg weg. **Dabei gefunden:** Das Tor der Startinsel fehlte danach, bis die Insel
+  das nächste Mal geladen wurde (die Selbstheilung sieht nur geladene Stellen). Seit 3.0.1 lädt der Aufbau die
+  Startinsel am Ende selbst und setzt das Tor (`{"gate":"home"}`); mit 3.0.1 noch nicht durchgelaufen.
+- **Im Spiel gesehen (2.12.2026, 3.0.1 und 3.0.2):** die neue Begrüßung beim Ankommen; die fahle Startinsel; in
+  den Kirschgärten der Wechsel beim Wecken der Säule (nach höchstens drei Sekunden); der Bogen über der Startinsel
+  samt Einblendung „Der Regenbogen steht wieder“; der erwachte Altar; der Erfolg „Wolkenwanderer“ und der Titel
+  „Regenbogenhüter“ im Log. Mit 3.0.1 war der fahle Dunst am Mittag kaum vom Rosa der Kirschgärten zu
+  unterscheiden – seit 3.0.2 ist er deutlich grauer und dichter, der Wechsel ist jetzt unübersehbar.
+  **Nicht gesehen:** der Klick auf den Altar (Himmelsherz, Flüstern des Rezepts) und der Himmelsbrief – beides
+  braucht einen Rechtsklick im Spiel.
+- Im Spiel (2.7.1, 2.12.2026): Die Regenbogenelytra ist da und schimmert, aber blass.
+- Im Spiel (2.7.2, 2.12.2026): Die Flügel der Regenbogenelytra sind kräftig bunt und die Bänder wandern – das Grafik-Pack erkennt sie also an der Abnutzung.
+- VM-Server mit 2.7.2 (2.12.2026, ohne Spieler): Pack lädt ohne Fehler zu Rezept, Gegenstand oder Grafik;
+  `selftest` meldet `"elytra":{"crafted":true,"damage":7,"of":432,"unbreakable":true,"mark":true,"enchanted":["unbreaking 3"]}` –
+  der Server kennt den Gegenstand, kann eine Elytra unzerstörbar machen und verzaubern.
 
 ## Offen
 
 Im Spiel bestätigt (2.12.2026): Himmelstor bauen, entzünden, Bild von beiden Seiten, Hin- und Rückweg.
 Noch nicht gesehen: der erwachte Altar mit allen sechs Säulen, `/skybound` als Spieler ohne Operator-Rechte, die
 Rezepte im Überlebensmodus.
-Danach: Wesen der Inseln, der Wal aus Blöcken mit Parasit, Befreien mit dem
-Himmelsherz, Reiten, Vibrant Visuals als Zugabe.
+Die Regenbogenelytra: Aussehen im Spiel bestätigt. Noch nicht ausdrücklich geprüft: das Rezept an der Werkbank
+mit abgenutzter Elytra, ob `recipe give` es ins Rezeptbuch legt, ob der Balken nach langem Flug stehen bleibt und
+ob eine gewöhnliche verzauberte Elytra ihren violetten Schimmer behält.
+Der zerbrochene Regenbogen: Dunst, Farbwechsel und Bogen sind im Spiel gesehen. **Noch offen:** das Flüstern des
+Himmelsherzens am Altar, der Himmelsbrief, das Flackern nachts in der Oberwelt.
+Danach: Wesen der Inseln, Vibrant Visuals als Zugabe. Der Wal könnte als stiller Bewohner am Steg zurückkehren.

@@ -3,7 +3,7 @@
 // Reports to the server log:
 //   [mcportal-skybound] {"v":1,...}
 // console.warn on purpose: the server runs with content-log-level=warning.
-// Uses only the stable @minecraft/server API - no experiments in the world.
+// Uses only the stable APIs (@minecraft/server, @minecraft/server-ui) - no experiments in the world.
 //
 // The dimension mcfs:skybound comes from dimensions/skybound.json and is empty ("void"); Bedrock cannot generate
 // terrain there. gen.js computes the islands and the cloud sea, this script places them once, region by region.
@@ -11,6 +11,12 @@ import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus,
   ItemStack, Player,
 } from "@minecraft/server";
+import { startWhale } from "./whale_game.js";
+import { startElytra } from "./elytra_game.js";
+import { startAch } from "./ach_game.js";
+import { startNews } from "./news_game.js";
+import { startRainbow } from "./rainbow_game.js";
+import { COLOURS, coloursIn, fogOf } from "./rainbow.js";
 import { BEAM_TOP, BLOCKS, CLOUD_Y, FALLBACK, REALMS, REGION, genRegionJob, islandColumn, makeWorld, realmAt, regions, spawnPoint } from "./gen.js";
 
 const TAG = "[mcportal-skybound]";
@@ -26,6 +32,10 @@ const log = (obj) => console.warn(`${TAG} ${JSON.stringify({ v: 1, ...obj })}`);
 const errText = (e) => String(e?.message ?? e).slice(0, 200);
 const sky = () => world.getDimension(DIM);
 const REGIONS = regions();
+
+// Why the pillars are lit: the broken rainbow (rainbow.js). The sky whale of the versions 2.6-2.9 is switched off -
+// moving it cost too much on a small server. Its files (whale.js, whale_game.js) and blocks are still in the pack.
+const WHALE = false;
 
 // The world is computed once, after the start: islands, bridges and landmarks of all realms.
 let land = null;
@@ -147,7 +157,7 @@ async function build() {
       if (built === READY_AFTER || built % 50 === 0) log({ build: "progress", done: built, of: REGIONS.length, s: Math.round((Date.now() - t0) / 1000), slow });
     }
     for (const id of held) { try { areas.removeTickingArea(id); } catch { /* fine */ } }
-    await restorePillars(); // a rebuild put the sleeping sockets back
+    await settleStart(); // a rebuild put the sleeping sockets back and took the gate of the start island along
     log({ build: "done", regions: built, s: Math.round((Date.now() - t0) / 1000), slow, clean, unknown: [...new Set(unknown)] });
   } catch (e) {
     log({ build: "error", error: errText(e), done: built });
@@ -171,7 +181,7 @@ async function travelIn(player) {
   for (let waited = 0; waited < 60 && !sky().getBlock({ x: 0, y: 0, z: 0 }); waited += 4) await system.waitTicks(4);
   player.teleport(spawnPoint(getLand()), { dimension: sky() });
   player.playSound("portal.travel", { volume: 0.4 });
-  player.sendMessage("§bWillkommen in der Himmelswelt. §7Sechs Säulen zeigen zu sechs Reichen. Hole aus jedem Reich sein Fundstück und setze es in seine Säule. §f/skybound info §7zeigt den Stand. §7Das Tor im Osten der Insel führt zurück.");
+  player.sendMessage("§bWillkommen in der Himmelswelt. §7Sechs Säulen zeigen zu sechs Reichen. Hole aus jedem Reich sein Fundstück und setze es in seine Säule – jede, die leuchtet, gibt dem fahlen Himmel eine Farbe des zerbrochenen Regenbogens zurück. §f/skybound info §7zeigt den Stand. §7Das Tor im Osten der Insel führt zurück.");
   if (built < REGIONS.length) player.sendMessage(`§7In der Ferne wird noch gebaut (${Math.floor(built * 100 / REGIONS.length)} %).`);
   log({ travel: "in", player: player.name });
 }
@@ -262,6 +272,17 @@ function heal() {
 }
 system.runInterval(() => { try { heal(); } catch (e) { log({ error: errText(e), where: "heal" }); } }, 200);
 
+/** After the islands were built: the start island as the world remembers it, with its gate home. */
+async function settleStart() {
+  try {
+    const dim = sky();
+    loadArea("skybound_start", { dimension: dim, from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
+    for (let waited = 0; waited < 300 && !dim.getBlock(getLand().altar); waited += 4) await system.waitTicks(4);
+    showPillars();
+    if (dim.getBlock(getLand().altar) && buildHomeGate(dim)) log({ gate: "home" });
+  } catch (e) { log({ error: errText(e), where: "start island" }); }
+}
+
 async function restorePillars() {
   if (!lit()) return;
   try {
@@ -285,6 +306,7 @@ function collect(player, realm) {
   if (carries(player, r.item)) return player.sendMessage(`§7Du trägst §f${r.itemName}§7 schon bei dir. Bring es zur Startinsel.`);
   give(player, r.item);
   player.setDynamicProperty("sky:found", found(player) | (1 << realm));
+  ach.atLeast(player, "items", count(found(player)));
   player.playSound("random.levelup", { volume: 0.8, pitch: 1.2 });
   try { player.dimension.spawnParticle("minecraft:totem_particle", { x: player.location.x, y: player.location.y + 1, z: player.location.z }); } catch { /* particle not known */ }
   player.onScreenDisplay.setTitle(`§6${r.itemName}`, { subtitle: "§fBring es zu seiner Säule auf der Startinsel", fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 20 });
@@ -301,17 +323,19 @@ function wake(player, realm) {
   player.getComponent("inventory").container.setItem(slot, undefined);
   const next = mask | (1 << realm);
   world.setDynamicProperty("sky:lit", next);
+  ach.add(player, "pillars");
   showPillars();
   const n = count(next);
   for (const p of world.getPlayers()) if (p.dimension.id === DIM) p.playSound("beacon.activate", { volume: 1 });
-  titleAll(`§b${r.name}`, n >= 6 ? "§6Alle sechs Säulen leuchten" : `§f${n} von 6 Säulen leuchten`);
-  world.sendMessage(`§b${player.name} §fhat die Säule §b${r.name} §fgeweckt §7(${n} von 6).`);
+  const c = COLOURS[realm];
+  titleAll(`${c.code}${c.name} ist zurück`, n >= 6 ? "§6Alle sechs Farben leuchten" : `§f${n} von 6 Farben leuchten`);
+  world.sendMessage(`§b${player.name} §fhat die Säule §b${r.name} §fgeweckt: ${c.code}${c.name} §fkehrt in den Himmel zurück §7(${n} von 6).`);
   log({ lit: r.id, player: player.name, n });
   if (next === ALL_LIT) {
     system.runTimeout(() => {
       for (const p of world.getPlayers()) if (p.dimension.id === DIM) p.playSound("beacon.power", { volume: 1 });
       titleAll("§6Das Himmelsherz ist erwacht", "§fNimm es am Altar in der Mitte der Startinsel");
-      world.sendMessage("§6Das Himmelsherz ist erwacht. §fJeder kann es sich am Altar in der Mitte der Startinsel nehmen.");
+      world.sendMessage("§6Alle Farben sind zurück: Der Regenbogen wächst wieder über die Startinsel, und das Himmelsherz ist erwacht. §fJeder kann es sich am Altar in der Mitte der Startinsel nehmen."); // the arc: rainbow_game.js
       log({ heart: "awake" });
     }, 80);
   }
@@ -320,8 +344,11 @@ function wake(player, realm) {
 /** At the altar: take a sky heart once all six pillars shine. */
 function altar(player, awake) {
   if (!awake) return player.sendMessage(`§7Der Altar schläft. §f${count(lit())} von 6 §7Säulen leuchten.`);
-  if (carries(player, HEART)) return player.sendMessage("§7Du trägst dein Himmelsherz schon bei dir.");
+  if (carries(player, HEART)) { player.sendMessage("§7Du trägst dein Himmelsherz schon bei dir."); return elytra.reveal(player); }
   give(player, HEART);
+  ach.flag(player, "heart");
+  ach.flag(player, "secret");
+  elytra.reveal(player); // the heart tells what it is good for: the recipe of the rainbow elytra
   player.playSound("random.totem", { volume: 0.6 });
   player.onScreenDisplay.setTitle("§6Himmelsherz", { subtitle: "§fEs schlägt in deiner Hand", fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 20 });
   log({ heart: "taken", player: player.name });
@@ -349,6 +376,8 @@ function info(player) {
     lines.push(`${state} §7· §f${REALMS[r].itemName} §7aus ${REALMS[r].name}, im ${REALMS[r].dir}`);
   }
   lines.push(mask === ALL_LIT ? "§6Alle Säulen leuchten. Das Himmelsherz wartet am Altar der Startinsel." : "§7In jedem Reich steht ein Lichtstrahl. Dort liegt, was die Säule braucht.");
+  lines.push(`§7Regenbogen: ${[4, 5, 3, 6, 2, 1].map((r) => `${mask & (1 << r) ? COLOURS[r].code : "§8"}${COLOURS[r].name}`).join("§7 · ")} §7(${coloursIn(mask)} von 6)`);
+  if (whale) lines.push(whale.info(player));
   lines.push(`§8X ${Math.floor(l.x)} Y ${Math.floor(l.y)} Z ${Math.floor(l.z)} · Tageszeit ${world.getTimeOfDay()} · gebaut ${built}/${REGIONS.length}`);
   player.sendMessage(lines.join("\n"));
 }
@@ -452,6 +481,7 @@ function ignite(player, block) {
   if (!stack) return;
   if (stack.amount > 1) { stack.amount -= 1; inv.setItem(slot, stack); } else inv.setItem(slot, undefined);
   lightGate(dim, gate);
+  ach.add(player, "gates");
   const mid = { x: gate.x + along(gate.axis).x + 0.0, y: gate.y + 1.5, z: gate.z + along(gate.axis).z + 0.0 };
   dim.playSound("beacon.activate", mid, { volume: 1 });
   for (let i = 0; i < 12; i++) { try { dim.spawnParticle("minecraft:endrod", { x: mid.x + Math.random() - 0.5, y: gate.y + Math.random() * 3, z: mid.z + Math.random() - 0.5 }); } catch { /* particle not known */ } }
@@ -527,7 +557,8 @@ system.runInterval(() => {
 // are in the dimension. It ends before the view distance, so it also colours the sky and hides the edge of the world.
 
 const FOG_ID = "mcfs_skybound";
-const where = new Map(); // player id -> realm index the haze is set for (-1: not in the sky)
+const where = new Map(); // player id -> realm index they stand in (-1: not in the sky)
+const hazed = new Map(); // player id -> the haze that is set for them
 const safe = new Map();  // player id -> last place on solid ground in the sky
 
 system.runInterval(() => {
@@ -539,21 +570,34 @@ system.runInterval(() => {
       const l = p.location;
       const realm = inSky ? realmAt(l.x, l.z, SEED) : -1;
       if (inSky && p.isOnGround && l.y > CLOUD_Y + 8) safe.set(p.id, { x: l.x, y: l.y + 0.2, z: l.z });
+      if (inSky) news.arrived(p); // no more letters and calls for them (news.js)
+      if (inSky) { // achievements (ach.js); also for what happened before they existed
+        ach.flag(p, "visit");
+        ach.realm(p, realm);
+        ach.atLeast(p, "items", count(found(p)));
+        if (lit() === ALL_LIT) ach.flag(p, "rainbow");
+      }
+      // the haze: pale while the colour of this realm is missing (rainbow.js)
+      const fog = inSky ? fogOf(REALMS[realm].id, realm, lit()) : null;
+      if ((hazed.get(p.id) ?? null) !== fog) {
+        hazed.set(p.id, fog);
+        p.runCommand(`fog @s remove ${FOG_ID}`);
+        if (fog) p.runCommand(`fog @s push ${fog} ${FOG_ID}`);
+      }
       if ((where.get(p.id) ?? -1) !== realm) {
         const first = !where.has(p.id) || where.get(p.id) === -1;
         where.set(p.id, realm);
-        p.runCommand(`fog @s remove ${FOG_ID}`);
         if (inSky) {
-          p.runCommand(`fog @s push mcfs:sky_${REALMS[realm].id} ${FOG_ID}`);
           const r = REALMS[realm];
-          const hint = r.item && !(lit() & (1 << realm)) && !carries(p, r.item) ? `§7Folge dem Lichtstrahl: §f${r.itemName}` : "";
+          const missing = r.item && !(lit() & (1 << realm));
+          const hint = !missing ? "" : carries(p, r.item) ? `§7Dem Himmel fehlt hier sein ${COLOURS[realm].name}` : `§7Dem Himmel fehlt sein ${COLOURS[realm].name} – folge dem Lichtstrahl: §f${r.itemName}`;
           if (!first || realm > 0) p.onScreenDisplay.setTitle(`§b${r.name}`, { subtitle: hint, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
         }
       }
       if (realm === 2 && Math.random() < 0.04) p.playSound("ambient.weather.thunder", { volume: 0.6, pitch: 0.8 + Math.random() * 0.4 });
     } catch (e) { log({ error: errText(e), where: "realm" }); }
   }
-  for (const id of where.keys()) if (!here.has(id)) { where.delete(id); safe.delete(id); } // left the server
+  for (const id of where.keys()) if (!here.has(id)) { where.delete(id); hazed.delete(id); safe.delete(id); } // left the server
 }, 20);
 
 // ---- never lose a player to the void ---------------------------------------------------------------------------------
@@ -565,17 +609,31 @@ system.runInterval(() => {
       p.teleport(safe.get(p.id) ?? spawnPoint(getLand()), { dimension: sky() });
       p.addEffect("slow_falling", 60, { showParticles: false });
       p.sendMessage("§7Die Wolken haben dich verschluckt und dort wieder ausgespuckt, wo du zuletzt festen Boden hattest.");
+      ach.add(p, "falls");
       log({ caught: p.name });
     } catch (e) { log({ error: errText(e), where: "fall" }); }
   }
 }, 10);
+
+/** All pillars sleep again, their beams go out; with that the sky is pale again and the rainbow goes (rainbow_game.js). */
+async function sleepAll() {
+  world.setDynamicProperty("sky:lit", 0);
+  const dim = sky(), w = getLand();
+  loadArea("skybound_start", { dimension: dim, from: { x: -16, y: 0, z: -16 }, to: { x: 15, y: 0, z: 15 } });
+  for (let waited = 0; waited < 200 && !dim.getBlock(w.altar); waited += 4) await system.waitTicks(4);
+  for (const at of [...w.pillars.slice(1), w.altar]) dim.fillBlocks(new BlockVolume({ x: at.x, y: at.y + 1, z: at.z }, { x: at.x, y: BEAM_TOP, z: at.z }), "minecraft:air");
+  heal();
+}
 
 // ---- for the admin at the console ------------------------------------------------------------------------------------
 //   scriptevent mcfs:skybound selftest                    ground, clouds and biome at the start island, the keepsakes
 //   scriptevent mcfs:skybound gates                       all gates of the world
 //   scriptevent mcfs:skybound wake <realm id>|all         light a pillar without its keepsake; sleep: all dark again
 //   scriptevent mcfs:skybound rebuild                     empty and place all regions again (after a change of gen.js)
+//   scriptevent mcfs:skybound reset story|world|all       story: pillars asleep, sky pale, rainbow gone; world: islands anew; all: both
 //   scriptevent mcfs:skybound clear x0 y0 z0 x1 y1 z1     fill a box with air (one region at most)
+//   scriptevent mcfs:skybound ach <player>                what this pack has counted for the achievements of a player
+//   scriptevent mcfs:skybound whale [run on|off | goto <pose> | redraw | stride <n>]   the whale: state; move without players
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   if (ev.id !== "mcfs:skybound") return;
   const [what, ...n] = ev.message.split(" ");
@@ -599,9 +657,14 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       try { r.spark = new ItemStack(SPARK, 1).typeId; } catch (e) { r.spark = errText(e); }
       r.items = REALMS.slice(1).map((x) => { try { return new ItemStack(x.item, 1).typeId === x.item; } catch { return false; } });
       try { r.heart = new ItemStack(HEART, 1).typeId; } catch (e) { r.heart = errText(e); }
+      r.elytra = elytra.probe();
+      r.news = news.probe();
+      r.rainbow = rainbow.probe();
       try { areas.removeTickingArea("skybound_test"); } catch { /* fine */ }
       return log(r);
     }
+    if (what === "whale") return whale ? whale.admin(n) : log({ whale: "off" });
+    if (what === "ach") return log({ ach: ach.dump(n.join(" ")) });
     if (what === "gates") return log({ gates: gates().map((g) => `${g.d.replace("minecraft:", "")} ${g.x},${g.y},${g.z} ${g.axis}${g.home ? " home" : ""}`) });
     if (what === "wake") { // light a pillar without a keepsake (for testing): wake <realm id> | all
       const realm = REALMS.findIndex((r) => r.id === n[0]);
@@ -609,9 +672,32 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       await restorePillars();
       return log({ lit: lit() });
     }
-    if (what === "sleep") { // put all pillars to sleep again (for testing): the next rebuild removes the beams
-      world.setDynamicProperty("sky:lit", 0);
+    if (what === "sleep") { // put all pillars to sleep again (for testing); their beams go out
+      await sleepAll();
       return log({ lit: 0 });
+    }
+    if (what === "reset") { // the portal's tab "Welt": reset story | world | all (docs/26-himmelswelt.md)
+      if (!["story", "world", "all"].includes(n[0])) return log({ reset: "unknown" });
+      if (building) return log({ reset: "busy" });
+      const story = n[0] !== "world", islands = n[0] !== "story";
+      if (islands) { // nobody stays on islands that are about to vanish
+        for (const p of world.getPlayers()) {
+          if (p.dimension.id !== DIM) continue;
+          try { travelHome(p); p.sendMessage("§7Die Himmelswelt wird neu erschaffen. Du bist wieder dort, wo du aufgebrochen bist."); } catch (e) { log({ error: errText(e), where: "reset" }); }
+        }
+      }
+      if (story) await sleepAll();
+      const told = [];
+      if (islands) told.push("§bDie Inseln der Himmelswelt werden neu erschaffen. §7Betreten kann man sie gleich wieder, ganz fertig sind sie in etwa 20 Minuten.");
+      if (story) told.push("§bÜber den Wolken beginnt alles von vorn: §fDie Säulen schlafen wieder, der Himmel ist wieder fahl, und der Regenbogen muss neu zusammengefügt werden.");
+      world.sendMessage(told.join(" "));
+      log({ reset: n[0] });
+      if (!islands) return;
+      world.setDynamicProperty("sky:built", JSON.stringify({ v: GEN_VERSION, done: 0, clean: true }));
+      built = 0;
+      rainbow.forget();              // emptying the regions takes the rainbow along ...
+      await whale?.admin(["redraw"]); // ... and the whale with its pier
+      return build();
     }
     if (what === "rebuild") {
       if (building) return log({ rebuild: "busy" });
@@ -629,5 +715,12 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
     }
   } catch (e) { log({ error: errText(e), where: what }); }
 });
+
+// ---- the rainbow, and the rainbow elytra: elytra + sky heart; the awakened heart gives the recipe away -------------------
+const news = startNews({ log, errText }); // how players learn of the sky world: letter, colours in the night sky
+const rainbow = startRainbow({ log, errText, sky, loadArea, getLand, lit, DIM, ready: () => !building && built >= REGIONS.length });
+const ach = startAch({ log, errText });
+const elytra = startElytra({ log, errText, made: (player) => ach.flag(player, "elytra"), flown: (player, blocks) => ach.add(player, "flown", blocks) });
+const whale = WHALE ? startWhale({ log, errText, sky, loadArea, getLand, lit, count, DIM, SEED, ready: () => !building && built >= REGIONS.length }) : null;
 
 system.run(() => { console.warn(`${TAG} {"v":1,"started":true}`); build().then(restorePillars); });

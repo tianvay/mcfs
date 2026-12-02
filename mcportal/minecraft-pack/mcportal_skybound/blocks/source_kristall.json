@@ -4,7 +4,7 @@
     "description": {
       "identifier": "mcfs:source_kristall",
       "menu_category": {
-        "category": "nature"
+        "category": "none"
       }
     },
     "components": {

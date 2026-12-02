@@ -87,6 +87,51 @@
   "mcfs:source_herz": {
     "sound": "amethyst_block"
   },
+  "mcfs:whale_skin": {
+    "sound": "coral"
+  },
+  "mcfs:whale_back": {
+    "sound": "coral"
+  },
+  "mcfs:whale_belly": {
+    "sound": "coral"
+  },
+  "mcfs:whale_groove": {
+    "sound": "coral"
+  },
+  "mcfs:whale_glow": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:whale_moss": {
+    "sound": "moss_block"
+  },
+  "mcfs:whale_rot": {
+    "sound": "sculk"
+  },
+  "mcfs:whale_vein": {
+    "sound": "sculk"
+  },
+  "mcfs:whale_crystal": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:rainbow_rot": {
+    "sound": "glass"
+  },
+  "mcfs:rainbow_orange": {
+    "sound": "glass"
+  },
+  "mcfs:rainbow_gelb": {
+    "sound": "glass"
+  },
+  "mcfs:rainbow_gruen": {
+    "sound": "glass"
+  },
+  "mcfs:rainbow_blau": {
+    "sound": "glass"
+  },
+  "mcfs:rainbow_violett": {
+    "sound": "glass"
+  },
   "mcfs:portal_frame": {
     "sound": "stone"
   }

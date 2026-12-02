@@ -4,7 +4,7 @@
     "description": {
       "identifier": "mcfs:socket_kirsch",
       "menu_category": {
-        "category": "nature"
+        "category": "none"
       }
     },
     "components": {

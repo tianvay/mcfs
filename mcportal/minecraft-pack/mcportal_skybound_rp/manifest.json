@@ -5,9 +5,9 @@
     "description": "Texturen, Namen und Dunst der Himmelswelt.",
     "uuid": "9ff433e4-49e5-4865-873d-d66d2287a185",
     "version": [
-      2,
-      5,
-      0
+      3,
+      0,
+      3
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "resources",
       "uuid": "d14fd1e7-780b-49c1-9eca-40be0f31476e",
       "version": [
-        2,
-        5,
-        0
+        3,
+        0,
+        3
       ]
     }
   ]

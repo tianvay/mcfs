@@ -4,7 +4,7 @@
     "description": {
       "identifier": "mcfs:socket_sturm",
       "menu_category": {
-        "category": "nature"
+        "category": "none"
       }
     },
     "components": {

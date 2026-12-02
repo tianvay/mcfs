@@ -1,0 +1,61 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "minecraft:elytra",
+      "materials": {
+        "default": "elytra",
+        "enchanted": "elytra_glint"
+      },
+      "textures": {
+        "default": "textures/models/armor/elytra",
+        "enchanted": "textures/misc/enchanted_actor_glint",
+        "rainbow": "textures/misc/mcfs_rainbow_glint",
+        "f0": "textures/models/mcfs_elytra_0",
+        "f1": "textures/models/mcfs_elytra_1",
+        "f2": "textures/models/mcfs_elytra_2",
+        "f3": "textures/models/mcfs_elytra_3",
+        "f4": "textures/models/mcfs_elytra_4",
+        "f5": "textures/models/mcfs_elytra_5",
+        "f6": "textures/models/mcfs_elytra_6",
+        "f7": "textures/models/mcfs_elytra_7",
+        "f8": "textures/models/mcfs_elytra_8",
+        "f9": "textures/models/mcfs_elytra_9",
+        "f10": "textures/models/mcfs_elytra_10",
+        "f11": "textures/models/mcfs_elytra_11",
+        "f12": "textures/models/mcfs_elytra_12",
+        "f13": "textures/models/mcfs_elytra_13",
+        "f14": "textures/models/mcfs_elytra_14",
+        "f15": "textures/models/mcfs_elytra_15",
+        "f16": "textures/models/mcfs_elytra_16",
+        "f17": "textures/models/mcfs_elytra_17",
+        "f18": "textures/models/mcfs_elytra_18",
+        "f19": "textures/models/mcfs_elytra_19",
+        "f20": "textures/models/mcfs_elytra_20",
+        "f21": "textures/models/mcfs_elytra_21",
+        "f22": "textures/models/mcfs_elytra_22",
+        "f23": "textures/models/mcfs_elytra_23"
+      },
+      "geometry": {
+        "default": "geometry.elytra"
+      },
+      "animations": {
+        "default_controller": "controller.animation.elytra.default",
+        "default": "animation.elytra.default",
+        "gliding": "animation.elytra.gliding",
+        "sneaking": "animation.elytra.sneaking",
+        "sleeping": "animation.elytra.sleeping",
+        "swimming": "animation.elytra.swimming"
+      },
+      "scripts": {
+        "parent_setup": "variable.chest_layer_visible = 0.0;",
+        "animate": [
+          "default_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_elytra"
+      ]
+    }
+  }
+}

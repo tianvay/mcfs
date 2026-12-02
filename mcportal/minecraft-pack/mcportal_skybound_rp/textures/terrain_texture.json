@@ -91,6 +91,51 @@
     "mcfs_source_herz": {
       "textures": "textures/blocks/mcfs_source_herz"
     },
+    "mcfs_whale_skin": {
+      "textures": "textures/blocks/mcfs_whale_skin"
+    },
+    "mcfs_whale_back": {
+      "textures": "textures/blocks/mcfs_whale_back"
+    },
+    "mcfs_whale_belly": {
+      "textures": "textures/blocks/mcfs_whale_belly"
+    },
+    "mcfs_whale_groove": {
+      "textures": "textures/blocks/mcfs_whale_groove"
+    },
+    "mcfs_whale_glow": {
+      "textures": "textures/blocks/mcfs_whale_glow"
+    },
+    "mcfs_whale_moss": {
+      "textures": "textures/blocks/mcfs_whale_moss"
+    },
+    "mcfs_whale_rot": {
+      "textures": "textures/blocks/mcfs_whale_rot"
+    },
+    "mcfs_whale_vein": {
+      "textures": "textures/blocks/mcfs_whale_vein"
+    },
+    "mcfs_whale_crystal": {
+      "textures": "textures/blocks/mcfs_whale_crystal"
+    },
+    "mcfs_rainbow_rot": {
+      "textures": "textures/blocks/mcfs_rainbow_rot"
+    },
+    "mcfs_rainbow_orange": {
+      "textures": "textures/blocks/mcfs_rainbow_orange"
+    },
+    "mcfs_rainbow_gelb": {
+      "textures": "textures/blocks/mcfs_rainbow_gelb"
+    },
+    "mcfs_rainbow_gruen": {
+      "textures": "textures/blocks/mcfs_rainbow_gruen"
+    },
+    "mcfs_rainbow_blau": {
+      "textures": "textures/blocks/mcfs_rainbow_blau"
+    },
+    "mcfs_rainbow_violett": {
+      "textures": "textures/blocks/mcfs_rainbow_violett"
+    },
     "mcfs_beam_kristall": {
       "textures": "textures/blocks/mcfs_beam_kristall"
     },

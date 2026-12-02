@@ -129,6 +129,17 @@ function register(world, isl) {
 /** Islands that may cover the column (x, z). */
 const around = (world, x, z) => world.grid.get(cellKey(Math.floor(x / CELL), Math.floor(z / CELL))) ?? [];
 
+/** Islands that reach closer than `reach` blocks to the column (x, z) - for the whale, which must fly above them. */
+export function islandsNear(world, x, z, reach) {
+  const out = new Set();
+  for (let cx = Math.floor((x - reach) / CELL); cx <= Math.floor((x + reach) / CELL); cx++) {
+    for (let cz = Math.floor((z - reach) / CELL); cz <= Math.floor((z + reach) / CELL); cz++) {
+      for (const o of world.grid.get(cellKey(cx, cz)) ?? []) if (Math.hypot(o.x - x, o.z - z) < o.r * 1.3 + reach) out.add(o);
+    }
+  }
+  return out;
+}
+
 function clashes(world, x, z, y, r) {
   const reach = r + 60;
   for (let cx = Math.floor((x - reach) / CELL); cx <= Math.floor((x + reach) / CELL); cx++) {
