@@ -51,7 +51,7 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 2. [Update per Knopfdruck](docs/02-update-per-knopfdruck.md) – Ablauf, geschützte Dateien, M4
 3. [Statistik](docs/03-block-statistik.md) – Behavior Pack, M5/M6
 4. [Reproduzierbarer Aufbau](docs/04-reproduzierbarer-aufbau.md) – Plan für den echten Server
-5. [Erfolge](docs/05-erfolge.md) – eigene Achievements mit Nachricht im Spiel, M7
+5. [Erfolge](docs/05-erfolge.md) – eigene Achievements mit Nachricht im Spiel; Titel als Belohnung (`/titel`), Übersicht für Admins im Portal; andere Packs können eigene Erfolge mitbringen, M7
 6. [Zuverlässiger Start & Cheats](docs/06-zuverlaessiger-start.md) – Startprüfung M8
 7. [Wegpunkte](docs/07-wegpunkte.md) – craften, bauen, `/warp`, M9
 8. [Weltkarte](docs/08-karte.md) – eigener Renderer, Kacheln, Tab „Karte“, M10
@@ -72,7 +72,7 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 23. [Tagesaufgaben](docs/23-tagesaufgaben.md) – jeden Tag drei eigene Aufgaben mit Sterntalern, `/aufgaben`, Kachel im Portal, M24
 24. [Neue Stände von Portal und Packs erkennen](docs/24-portal-und-packs-pruefen.md) – Karte im Tab „Server“ mit Neuerungen und den Befehlen zum Aktualisieren, M25
 25. [Taucherhelm](docs/25-taucherhelm.md) – Kupferhelm aus dem Shop: unter Wasser Meereskraft und klare Sicht, dafür enges Sichtfeld und keine Rüstung, M26
-26. [Himmelswelt](docs/26-himmelswelt.md) – eigene Dimension: sechs Reiche aus schwebenden Inseln über einem Wolkenmeer, Himmelstor zum Selberbauen, sechs Fundstücke für sechs Säulen, Himmelsherz, M27 (in Arbeit)
+26. [Himmelswelt](docs/26-himmelswelt.md) – eigene Dimension: sechs Reiche aus schwebenden Inseln über einem Wolkenmeer, Himmelstor zum Selberbauen. Der Regenbogen ist zerbrochen: sechs Fundstücke für sechs Säulen bringen dem fahlen Himmel seine Farben zurück, bis der Regenbogen wieder steht. Aus Himmelsherz und Elytra wird die Regenbogenelytra (nutzt sich nie ab). Elf eigene Erfolge, Himmelsbrief als Wegweiser, im Portal zurücksetzbar, M27 (in Arbeit)
 
 ## Grundsätze
 

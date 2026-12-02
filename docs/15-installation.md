@@ -93,8 +93,7 @@ Systempaket, kein Grafik-Pack.
 
 **Himmelswelt (M27, [Himmelswelt](26-himmelswelt.md)):** die Packs `mcportal_skybound` und `mcportal_skybound_rp`
 kommen über `packs.list` mit. Der erste Start baut die eigene Dimension im Hintergrund auf (auf 2 Kernen etwa zwölf
-Minuten, betretbar nach zehn Sekunden). Hinein führt ein Himmelstor, das die Spieler in der Oberwelt bauen;
-Operatoren können `/skybound` nutzen. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
+Minuten, betretbar nach zehn Sekunden). Mehr braucht es nicht: Dunst, Säulen und der Regenbogen über der Startinsel kommen vom Script. Rezept und Flügel der Regenbogenelytra stecken in den beiden Packs; die Erfolge der Himmelswelt zeigt das Erfolgs-Pack (ab 1.5.0, in `packs.list` enthalten). Das Erfolgs-Pack braucht seit 1.6.0 `@minecraft/server-ui` (für `/titel`), die Himmelswelt seit 2.9.0 (für den Himmelsbrief), wie schon die Wegpunkte und der Shop. Neue Spieler bekommen den Himmelsbrief von selbst; das Portal zeigt die Karte „Neu: die Himmelswelt“. Hinein führt ein Himmelstor, das die Spieler in der Oberwelt bauen; Operatoren können `/skybound` nutzen. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
 Experimente-Schalter.
 
 **Tagesaufgaben (M24, [Tagesaufgaben](23-tagesaufgaben.md)):** das Pack `mcportal_daily` kommt über `packs.list`
