@@ -4,6 +4,8 @@
 
 One place for what the three creatures share (how they vanish far from players, what they are called in files),
 so they cannot drift apart. Models and textures: tools/make_sky_fauna.py. Who lives where: scripts/fauna.js.
+There is no spawn rule on purpose: the game's own spawning works in the sky world (tried in 3.1.0), but it knows
+neither the realms nor a fixed limit - only the script (fauna_game.js) puts creatures there.
 """
 from __future__ import annotations
 
@@ -174,25 +176,10 @@ RENDER = {"format_version": "1.8.0", "render_controllers": {"controller.render.m
 LOOT = {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "minecraft:white_wool", "weight": 1,
                                             "functions": [{"function": "set_count", "count": {"min": 0, "max": 1}}]}]}]}
 
-# A try whether the game's own spawning works in the biome of an own dimension. fauna_game.js counts what arrives
-# without the script ("other") - until that is known, the script is what fills the sky.
-SPAWN_RULE = {"format_version": "1.8.0", "minecraft:spawn_rules": {
-    "description": {"identifier": "mcfs:wolkenschaf", "population_control": "animal"},
-    "conditions": [{
-        "minecraft:spawns_on_surface": {},
-        "minecraft:brightness_filter": {"min": 7, "max": 15, "adjust_for_weather": False},
-        "minecraft:weight": {"default": 8},
-        "minecraft:herd": {"min_size": 2, "max_size": 3},
-        "minecraft:density_limit": {"surface": 4},
-        "minecraft:biome_filter": {"test": "has_biome_tag", "operator": "==", "value": "mcfs_skybound"},
-    }]}}
-
-
 def main() -> None:
     for name, data in (("wolkenschaf", wolkenschaf()), ("himmelshirsch", himmelshirsch()), ("glimmfalter", glimmfalter())):
         write(BP / "entities" / f"mcfs_{name}.json", data)
     write(BP / "loot_tables" / "entities" / "mcfs_wolkenschaf.json", LOOT)
-    write(BP / "spawn_rules" / "mcfs_wolkenschaf.json", SPAWN_RULE)
     walk = {"walk": "animation.mcfs.fauna.walk"}
     write(RP / "entity" / "mcfs_wolkenschaf.entity.json",
           client("wolkenschaf", "entity_alphatest", {**walk, "look": "animation.mcfs.fauna.look"}, ("#f4f7ff", "#8fb4e8")))

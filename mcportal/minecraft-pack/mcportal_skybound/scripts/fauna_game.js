@@ -67,7 +67,7 @@ export function startFauna({ log, errText, sky, getLand, DIM, SEED, ready }) {
   }
   system.runInterval(() => { try { look(); } catch (e) { log({ error: errText(e), where: "fauna" }); } }, EVERY);
 
-  // what appears without this script: the game's own spawning (spawn_rules/), spawn eggs, /summon
+  // what appears without this script: spawn eggs, /summon (the pack has no spawn rules, see fauna.js)
   world.afterEvents.entitySpawn.subscribe((ev) => {
     const e = ev.entity, cause = ev.cause;
     if (!e?.typeId?.startsWith("mcfs:")) return;

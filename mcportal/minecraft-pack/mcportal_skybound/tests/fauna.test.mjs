@@ -1,7 +1,7 @@
 // node --test mcportal/minecraft-pack/mcportal_skybound/tests/fauna.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { KINDS, MAX_DIST, MIN_DIST, NEAR_MAX, PLAYER_GAP, REALM_FAUNA, WORLD_MAX, clearOfPlayers, herdSize, pickKind, ringSpot, room } from "../scripts/fauna.js";
 import { REALMS } from "../scripts/gen.js";
 
@@ -79,6 +79,10 @@ test("every creature has behavior, client entity, model, texture and a name; the
     for (const text of [de, en]) assert.ok(text.includes(`entity.${kind.id}.name=`), `${key}: name`);
     assert.ok(de.includes(`entity.${kind.id}.name=${kind.name}\n`));
   }
+});
+
+test("only the script puts creatures into the sky: the pack has no spawn rules", () => {
+  assert.equal(existsSync(new URL("spawn_rules", pack)), false);
 });
 
 test("the stag: wild it fights back and can be tamed, tame it carries a rider and stays", () => {

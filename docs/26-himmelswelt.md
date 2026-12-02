@@ -72,7 +72,7 @@ Regeln und Maße: `scripts/rainbow.js`, im Spiel `scripts/rainbow_game.js`. Die 
 
 So war er bis 2.9.4, und so käme er mit `WHALE = true` zurück:
 
-## Wesen (Probelauf, nur Branch `test`, 3.1.0)
+## Wesen (Probelauf, nur Branch `test`, 3.1.1)
 
 Stand 2026-12-02: nur auf der Test-VM, **nicht** auf dem Familienserver. Der Probelauf klärt, ob eigene Wesen
 (Modell, Animation, Verhalten, Erscheinen) tragen, bevor die Uhrwerkstadt darauf baut.
@@ -88,10 +88,11 @@ Stand 2026-12-02: nur auf der Test-VM, **nicht** auf dem Familienserver. Der Pro
   entfernt, auf freiem Inselboden. Ist niemand oben, läuft nichts.
 - **Verschwinden:** Weiter als 64 Blöcke von jedem Spieler entfernt nimmt das Spiel sie selbst weg
   (`minecraft:despawn`), ohne Script. Gezähmte Hirsche bleiben (`minecraft:persistent`).
-- **Spawnregel des Spiels:** `spawn_rules/mcfs_wolkenschaf.json` ist der Versuch, ob das Spiel in einem eigenen Biom
-  einer eigenen Dimension von selbst Wesen setzt. Ergebnis auf der VM: **ja** (neun Schafe in einer Minute, im Log
-  unter `fauna.other`). Vor dem Familienserver entscheiden: Regel oder Script, nicht beides.
-- **Dateien:** `entities/`, `loot_tables/`, `spawn_rules/` (Verhalten); `entity/`, `models/entity/`,
+- **Keine Spawnregel, nur das Script (seit 3.1.1).** Der Versuch in 3.1.0 hat gezeigt, dass das Spiel in einem
+  eigenen Biom einer eigenen Dimension von selbst Wesen setzt (neun Schafe in einer Minute). Die Regel ist trotzdem
+  wieder draußen: Sie kennt keine feste Obergrenze und keine Reiche (die Himmelswelt ist ein einziges Biom), und
+  sie lässt sich nicht schalten. Was ohne das Script erscheint (Spawn-Ei, `/summon`), steht im Log unter `fauna.other`.
+- **Dateien:** `entities/`, `loot_tables/` (Verhalten); `entity/`, `models/entity/`,
   `textures/entity/`, `animations/`, `render_controllers/mcfs_fauna…` (Grafik). Erzeugt von
   `tools/make_sky_fauna.py` (Modelle, Texturen) und `tools/make_sky_fauna_defs.py` (alles andere).
 - **Konsole:** `scriptevent mcfs:skybound fauna` (Zählung), `fauna on|off`, `fauna herd <art> <spieler>`, `fauna clear`.

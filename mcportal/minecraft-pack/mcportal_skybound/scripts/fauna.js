@@ -3,6 +3,7 @@
 //
 // The game removes a creature that is far from every player by itself (minecraft:despawn in entities/). So only the
 // surroundings of the players are ever filled, and the numbers below are all the creatures there are.
+// The pack has no spawn rules: the game's own spawning would not know the realms and keeps no fixed limit.
 
 export const FAMILY = "mcfs_sky";      // type family of all creatures of this pack
 export const NEAR = 48;                // blocks around a player that count as "near"
