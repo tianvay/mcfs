@@ -77,6 +77,9 @@ class BedrockAdapter:
     def achievement_titles_live(self, on: bool) -> None:
         console.send(self.fifo, commands.achievement_titles(on))
 
+    def keep_inventory_live(self, on: bool) -> None:
+        console.send(self.fifo, commands.keep_inventory(on))
+
     def daily_state_live(self) -> None:
         console.send(self.fifo, commands.daily_state())
 

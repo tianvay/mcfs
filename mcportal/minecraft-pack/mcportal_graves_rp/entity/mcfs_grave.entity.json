@@ -1,0 +1,21 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:grave",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_grave",
+        "empty": "textures/entity/mcfs_grave_empty"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.grave"
+      },
+      "render_controllers": [
+        "controller.render.mcfs_grave"
+      ]
+    }
+  }
+}

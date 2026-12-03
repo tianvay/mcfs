@@ -137,6 +137,14 @@ Aufgabe als geschafft markieren. Im Spiel zeigt `/aufgaben` den Stand, dort darf
 Belohnung: 2, 3 und 5 Sterntaler, alle drei +5. Das Pack `mcportal_daily` führt die Aufgaben in der Welt, das Portal
 liest sie aus dem Log (`/var/lib/mcportal/daily.json`). Details: [docs/23-tagesaufgaben.md](../docs/23-tagesaufgaben.md).
 
+## Grabsteine
+
+Tab „Karte“: Stirbt ein Spieler, steht an der Stelle ein Grabstein mit seinen Sachen. Die Karte zeichnet die Steine
+ein (golden = die Sachen liegen noch drin, grau = leer), darunter die Liste mit Spieler, Zeitpunkt und Koordinaten;
+Schalter „Grabsteine zeigen“. Das Pack `mcportal_graves` führt die Steine in der Welt, das Portal liest die Liste aus
+dem Log (`/var/lib/mcportal/graves.json`). Schaltet man die Funktion aus, nimmt das Portal die Spielregel
+`keepinventory` mit demselben Klick zurück. Details: [docs/27-grabsteine.md](../docs/27-grabsteine.md).
+
 ## Sterntaler
 
 Tab „Sterntaler“: Kontostände aller Spieler, das Angebot des Shops und wofür es Sterntaler gibt – für alle. Der
@@ -148,7 +156,7 @@ Log (`/var/lib/mcportal/sterntaler.json`). Details: [docs/18-sterntaler-shop.md]
 
 Tab „Funktionen“: Ohne Anmeldung sieht man, welche Erweiterungen laufen, bei eigenen Gegenständen mit dem Rezept
 (Werkbank-Raster mit Bildern). Der Admin sieht alle und hat einen Schalter pro Erweiterung (Statistik, Erfolge,
-Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage, Tagesaufgaben, Himmelswelt). Alles aus heißt reines Minecraft. Welche Erweiterungen aufeinander aufbauen und welche Packs nur zusammen gehen, steht
+Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage, Tagesaufgaben, Grabsteine, Himmelswelt). Alles aus heißt reines Minecraft. Welche Erweiterungen aufeinander aufbauen und welche Packs nur zusammen gehen, steht
 in [docs/16-funktionen-schalten.md](../docs/16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen). Statistik und Erfolge allein bringen keine eigenen
 Gegenstände mit. Das Portal ändert nur `world_behavior_packs.json`/`world_resource_packs.json` der Welt (vorher
 gesichert), die Pack-Ordner bleiben liegen. Wirksam wird das nach dem nächsten Neustart. Vor dem Ausschalten von

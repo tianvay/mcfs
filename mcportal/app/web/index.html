@@ -386,6 +386,11 @@
           <span><span class="wp-dot"></span>privat</span>
           <span>⭐ Weltspawn</span>
         </div>
+        <div id="map-grave-legend" class="map-legend" hidden>
+          <label><input id="map-grave-toggle" type="checkbox" checked> Grabsteine zeigen</label>
+          <span><span class="grave-dot full"></span>Sachen liegen noch drin</span>
+          <span><span class="grave-dot"></span>leer</span>
+        </div>
         <dl class="facts plain map-facts">
           <div><dt>Stand der Karte</dt><dd id="map-stand">–</dd></div>
           <div><dt>Nächstes Neuzeichnen</dt><dd id="map-next">–</dd></div>
@@ -394,6 +399,8 @@
         </dl>
         <h3 class="map-wp-head">📍 Wegpunkte <span id="map-wp-count"></span></h3>
         <ul id="map-wp-list" class="map-wp-list"></ul>
+        <h3 id="map-grave-head" class="map-wp-head" hidden>🪦 Grabsteine <span id="map-grave-count"></span></h3>
+        <ul id="map-grave-list" class="map-wp-list" hidden></ul>
         <p id="map-error" class="note error" hidden></p>
         <button id="map-render" class="btn admin-only" type="button">🔄 Jetzt neu zeichnen</button>
         <p class="note small">Die Karte zeigt die Welt von oben, so wie sie gebaut ist. Schwarz = noch nie betreten.

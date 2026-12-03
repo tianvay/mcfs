@@ -1,0 +1,2 @@
+entity.mcfs:grave.name=Gravestone
+action.interact.mcfs_grave=Read

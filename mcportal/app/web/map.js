@@ -8,9 +8,11 @@ const MAP_WP_DIM = { "minecraft:overworld": "overworld", "minecraft:the_end": "t
 const MAP_MIN_SCALE = 1 / 256, MAP_MAX_SCALE = 8;
 const MAP_HIT = 14; // css px around a marker that count as a click on it
 const mapView = { index: null, dim: "overworld", cx: 0, cz: 0, scale: 0.5, images: new Map(), placed: false,
-                  waypoints: [], showWaypoints: true, selected: null };
+                  waypoints: [], showWaypoints: true, graves: [], showGraves: true, selected: null };
 let mapBuild = null;
 let mapWaypointsKey = null;
+let mapGravesKey = null;
+const GRAVE_STATE = { full: "Sachen liegen noch im Stein", taken: "Sachen abgeholt", plain: "ohne Sachen gestorben" };
 
 async function loadMap() {
   try {
@@ -32,7 +34,40 @@ async function loadMap() {
     $("#map-empty").hidden = !!m.index;
     mapDraw();
     loadMapWaypoints();
+    loadMapGraves();
   } catch (e) { toast(e.message, true); }
+}
+
+// gravestones (pack mcportal_graves): newest first; t = time of death in milliseconds
+async function loadMapGraves() {
+  try {
+    const g = await api("GET", "/api/graves");
+    mapView.graves = g.graves;
+    if (mapView.selected && mapView.selected.kind === "grave") {
+      const again = mapView.graves.find((x) => x.id === mapView.selected.item.id);
+      mapView.selected = again ? { kind: "grave", item: again } : null;
+    }
+    renderGraveList();
+    mapDraw();
+  } catch (e) { /* the map works without them */ }
+}
+
+function renderGraveList() {
+  const any = mapView.graves.length > 0;
+  for (const id of ["#map-grave-head", "#map-grave-list", "#map-grave-legend"]) $(id).hidden = !any;
+  if (!any) return;
+  $("#map-grave-count").textContent = `(${mapView.graves.length})`;
+  $("#map-grave-list").replaceChildren(...mapView.graves.map((g) => {
+    const onMap = !!(mapView.index && mapView.index.dims[MAP_WP_DIM[g.dim]]);
+    const where = `${DIM_NAMES[g.dim] || g.dim} ${g.x} / ${g.y} / ${g.z}`;
+    const b = el("button", { type: "button", className: "map-wp grave" + (g.state === "full" ? " full" : ""), disabled: !onMap,
+      title: onMap ? "Auf der Karte zeigen" : "Diese Dimension wird nicht gezeichnet" },
+      el("span", { className: "grave-dot" }),
+      el("span", { className: "name", textContent: g.owner }),
+      el("small", { textContent: `${fmtDate(g.t / 1000)} · ${GRAVE_STATE[g.state] || ""} · ${where}` }));
+    b.addEventListener("click", () => mapFocus(g, "grave"));
+    return el("li", {}, b);
+  }));
 }
 
 async function loadMapWaypoints() {
@@ -57,6 +92,10 @@ function mapOnState(s) {
   const wpKey = String(s.waypoints && s.waypoints.updated);
   if (mapWaypointsKey !== null && wpKey !== mapWaypointsKey && visible) loadMapWaypoints();
   mapWaypointsKey = wpKey;
+  const off = !!(s.packs && s.packs.off.includes("mcportal_graves"));
+  const graveKey = `${s.graves && s.graves.updated}|${off}`;
+  if (mapGravesKey !== null && graveKey !== mapGravesKey && visible) loadMapGraves();
+  mapGravesKey = graveKey;
 }
 
 /** overview tile (M20): the coarsest map level of the overworld as its picture */
@@ -134,12 +173,12 @@ function renderWaypointList() {
   }));
 }
 
-function mapFocus(w) {
+function mapFocus(w, kind = "wp") {
   const dim = MAP_WP_DIM[w.dim];
   if (dim !== mapView.dim) { mapView.dim = dim; mapView.images.clear(); renderDimButtons(); }
-  [mapView.cx, mapView.cz] = mapPos(w);
+  [mapView.cx, mapView.cz] = kind === "grave" ? gravePos(w) : mapPos(w);
   mapView.scale = Math.max(mapView.scale, 1);
-  mapView.selected = { kind: "wp", item: w };
+  mapView.selected = { kind, item: w };
   $("#map-canvas").scrollIntoView({ behavior: "smooth", block: "nearest" });
   mapDraw();
 }
@@ -184,6 +223,35 @@ function mapPos(w) {
 
 function mapMarkers() {
   return mapView.showWaypoints ? mapView.waypoints.filter((w) => MAP_WP_DIM[w.dim] === mapView.dim) : [];
+}
+
+// a gravestone stands in the middle of its block
+const gravePos = (g) => [g.x + 0.5, g.z + 0.5];
+
+function mapGraves() {
+  return mapView.showGraves ? mapView.graves.filter((g) => MAP_WP_DIM[g.dim] === mapView.dim) : [];
+}
+
+/** a little headstone: rounded top, dark outline, a cross on it; golden while things are waiting in it */
+function drawGrave(g2d, px, pz, dpr, grave, sel) {
+  const w = (sel ? 7 : 5.5) * dpr, h = (sel ? 9 : 7.5) * dpr;
+  g2d.beginPath();
+  g2d.moveTo(px - w, pz + h);
+  g2d.lineTo(px - w, pz - h + w);
+  g2d.arc(px, pz - h + w, w, Math.PI, 0);
+  g2d.lineTo(px + w, pz + h);
+  g2d.closePath();
+  g2d.fillStyle = grave.state === "full" ? "#e9c05a" : "#a9aeb0";
+  g2d.fill();
+  g2d.lineWidth = 2 * dpr;
+  g2d.strokeStyle = sel ? "#ffffff" : "#1b1f1a";
+  g2d.stroke();
+  g2d.beginPath();
+  g2d.moveTo(px, pz - h * 0.55); g2d.lineTo(px, pz + h * 0.5);
+  g2d.moveTo(px - w * 0.55, pz - h * 0.15); g2d.lineTo(px + w * 0.55, pz - h * 0.15);
+  g2d.lineWidth = 1.5 * dpr;
+  g2d.strokeStyle = "#1b1f1a";
+  g2d.stroke();
 }
 
 let mapPending = false;
@@ -237,6 +305,22 @@ function mapDrawNow() {
     g.fillText("⭐", px, pz);
   }
   const labels = mapView.scale >= 1 / 4;
+  for (const grave of mapGraves()) {
+    const [px, pz] = toScreen(...gravePos(grave));
+    if (px < -200 * dpr || pz < -50 * dpr || px > w + 50 * dpr || pz > h + 50 * dpr) continue;
+    const sel = !!mapView.selected && mapView.selected.item === grave;
+    drawGrave(g, px, pz, dpr, grave, sel);
+    if (labels || sel) {
+      g.font = `600 ${12 * dpr}px system-ui`;
+      g.textAlign = "left";
+      g.textBaseline = "middle";
+      g.lineWidth = 3 * dpr;
+      g.strokeStyle = "rgba(0,0,0,.75)";
+      g.strokeText(grave.owner, px + 10 * dpr, pz);
+      g.fillStyle = "#e3e6e4";
+      g.fillText(grave.owner, px + 10 * dpr, pz);
+    }
+  }
   for (const wp of mapMarkers()) {
     const [px, pz] = toScreen(...mapPos(wp));
     if (px < -200 * dpr || pz < -50 * dpr || px > w + 50 * dpr || pz > h + 50 * dpr) continue;
@@ -271,6 +355,10 @@ function mapPopup(toScreen, dpr) {
   if (sel.kind === "spawn") {
     title = "⭐ Weltspawn";
     lines = [`X ${sel.item.x} · Z ${sel.item.z}`];
+  } else if (sel.kind === "grave") {
+    const gr = sel.item;
+    title = `🪦 ${gr.owner}`;
+    lines = [`gestorben am ${fmtDate(gr.t / 1000)}`, `X ${gr.x} · Y ${gr.y} · Z ${gr.z}`, GRAVE_STATE[gr.state] || ""];
   } else {
     const w = sel.item;
     const travel = w.travels ? `${w.travels}× bereist${w.last_travel ? `, zuletzt ${fmtDate(w.last_travel)}` : ""}` : "noch nicht bereist";
@@ -279,7 +367,8 @@ function mapPopup(toScreen, dpr) {
              `X ${Math.floor(w.x)} · Y ${Math.floor(w.y)} · Z ${Math.floor(w.z)}`, travel];
   }
   box.replaceChildren(el("strong", { textContent: title }), ...lines.map((t) => el("div", { textContent: t })));
-  const [px, pz] = toScreen(...(sel.kind === "spawn" ? [sel.item.x + 0.5, sel.item.z + 0.5] : mapPos(sel.item)));
+  const [px, pz] = toScreen(...(sel.kind === "spawn" ? [sel.item.x + 0.5, sel.item.z + 0.5]
+    : sel.kind === "grave" ? gravePos(sel.item) : mapPos(sel.item)));
   box.style.left = `${px / dpr}px`;
   box.style.top = `${pz / dpr}px`;
   box.hidden = false;
@@ -293,6 +382,11 @@ function mapHitTest(sx, sz) {
     const [px, pz] = at(...mapPos(w));
     const d = Math.hypot(px - sx, pz - sz);
     if (d <= bestD) { best = { kind: "wp", item: w }; bestD = d; }
+  }
+  for (const gr of mapGraves()) {
+    const [px, pz] = at(...gravePos(gr));
+    const d = Math.hypot(px - sx, pz - sz);
+    if (d < bestD) { best = { kind: "grave", item: gr }; bestD = d; }
   }
   const sp = mapView.dim === "overworld" && mapView.index && mapView.index.spawn;
   if (!best && sp) {
@@ -366,6 +460,11 @@ function mapSetupInput() {
   document.getElementById("map-wp-toggle").addEventListener("change", (e) => {
     mapView.showWaypoints = e.target.checked;
     if (!mapView.showWaypoints && mapView.selected && mapView.selected.kind === "wp") mapView.selected = null;
+    mapDraw();
+  });
+  document.getElementById("map-grave-toggle").addEventListener("change", (e) => {
+    mapView.showGraves = e.target.checked;
+    if (!mapView.showGraves && mapView.selected && mapView.selected.kind === "grave") mapView.selected = null;
     mapDraw();
   });
   document.getElementById("map-render").addEventListener("click", async () => {

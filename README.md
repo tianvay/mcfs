@@ -14,7 +14,7 @@ Sterntalern und Shop, Tagesaufgaben, Adventskalender im Dezember. Das Portal ist
 | Pfad | Was |
 |---|---|
 | [`mcportal/`](mcportal/) | Webportal (Python/FastAPI), Installations- und Änderungs-Scripts, Tests – [README](mcportal/README.md) |
-| [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Himmelswelt (+ Grafik-Packs) |
+| [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Grabsteine, Himmelswelt (+ Grafik-Packs) |
 | [`docs/`](docs/) | Analyse, Architektur, Änderungen M1–M26, Installation |
 | [`analyse/inspect.sh`](analyse/inspect.sh) | Read-only Bestandsaufnahme eines Servers |
 | [`.claude/skills/bedrock-behavior-pack/`](.claude/skills/bedrock-behavior-pack/) | Skill für Claude Code: Behavior Packs für diesen Server bauen, testen, installieren und ans Portal anbinden |
@@ -32,7 +32,7 @@ Das Script fragt nach **Servername**, **Weltname**, **Seed** und der **Höchstza
 Vorschlag: „Family and Friends“, „FAF“, ein zufälliger Seed und 10 Spieler. Am Ende fragt es nach dem **Admin-Passwort** fürs Portal.
 
 Danach läuft der neueste Bedrock-Server als Benutzer `minecraft` mit allen Packs (Statistik, Wegpunkte, Events,
-Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben), dazu das Portal unter `http://<IP des Servers>:8080`.
+Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben, Grabsteine), dazu das Portal unter `http://<IP des Servers>:8080`.
 **Eigene Dimensionen wie die Himmelswelt sind bereits installiert, aber ausgeschaltet:** Wer sie möchte, schaltet
 sie im Portal im Tab „Funktionen“ mit einem Klick ein (Admin-Anmeldung, danach Neustart über das Portal). Erst dann
 legt der Server die Dimension an und baut sie im Hintergrund auf. Das lässt sich nicht rückstandslos zurücknehmen,
@@ -77,6 +77,7 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 24. [Neue Stände von Portal und Packs erkennen](docs/24-portal-und-packs-pruefen.md) – Karte im Tab „Server“ mit Neuerungen und den Befehlen zum Aktualisieren, M25
 25. [Taucherhelm](docs/25-taucherhelm.md) – Kupferhelm aus dem Shop: unter Wasser Meereskraft und klare Sicht, dafür enges Sichtfeld und keine Rüstung, M26
 26. [Himmelswelt](docs/26-himmelswelt.md) – eigene Dimension: sechs Reiche aus schwebenden Inseln über einem Wolkenmeer, Himmelstor zum Selberbauen. Der Regenbogen ist zerbrochen: sechs Fundstücke für sechs Säulen bringen dem fahlen Himmel seine Farben zurück, bis der Regenbogen wieder steht. Aus Himmelsherz und Elytra wird die Regenbogenelytra (nutzt sich nie ab). Elf eigene Erfolge, Himmelsbrief als Wegweiser, im Portal zurücksetzbar, M27 (in Arbeit)
+27. [Grabsteine](docs/27-grabsteine.md) – wer stirbt, findet seine Sachen und die halbe Erfahrung in einem unzerstörbaren Grabstein am Todesort; Inschrift mit Name und Zeitpunkt, je Spieler bleiben die fünf neuesten Steine, auf der Portal-Karte eingezeichnet, M28
 
 ## Grundsätze
 

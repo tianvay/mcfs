@@ -24,6 +24,7 @@ from .services.allowlist import AllowlistService
 from .services.daily import DailyService
 from .services.donate import DonateService
 from .services.events import EventsService
+from .services.graves import GravesService
 from .services.holidays import HolidaysService
 from .services.minecraft import MinecraftService, PortalError
 from .services.packs import PacksService
@@ -42,11 +43,12 @@ SHOP_PACK = "mcportal_shop"
 HOLIDAYS_PACK = "mcportal_holidays"
 DAILY_PACK = "mcportal_daily"
 SKYBOUND_PACK = "mcportal_skybound"
+GRAVES_PACK = "mcportal_graves"
 SSE_PING_SECONDS = 15
 # Status fields everyone may see; everything else (seed, whitelist, update, events, errors ...) is admin only.
 # A list of what is allowed, so a new field stays hidden until it is added here.
 PUBLIC_STATUS = {"server_name", "status", "active_state", "started_at", "last_start", "version", "last_update",
-                 "players", "max_players", "busy", "map", "stats", "achievements", "waypoints", "packs", "sterntaler",
+                 "players", "max_players", "busy", "map", "stats", "achievements", "waypoints", "graves", "packs", "sterntaler",
                  "holidays", "daily",
                  "scene", "sky", "now"}
 # Set by the server on SIGTERM/SIGINT so open live streams end by themselves
@@ -148,6 +150,7 @@ def create_app(cfg: Config) -> FastAPI:
     stats = StatsService(adapter, mc, cfg.data_dir)
     achievements = AchievementsService(adapter, mc, cfg.data_dir)
     waypoints = WaypointsService(adapter, mc, cfg.data_dir)
+    graves = GravesService(adapter, mc, cfg.data_dir)
     world_map = MapService(adapter, mc, audit, cfg.data_dir)
     game_events = EventsService(adapter, mc, audit, cfg.data_dir)
     donate = DonateService(adapter, mc, audit, cfg.data_dir)
@@ -169,6 +172,7 @@ def create_app(cfg: Config) -> FastAPI:
         await stats.startup()
         await achievements.startup()
         await waypoints.startup()
+        await graves.startup()
         await game_events.startup()
         await sterntaler.startup()
         await holidays.startup()
@@ -327,6 +331,13 @@ def create_app(cfg: Config) -> FastAPI:
     @app.get("/api/waypoints")
     async def waypoints_summary():
         return waypoints.summary()
+
+    @app.get("/api/graves")
+    async def graves_summary():
+        # without the pack the game drops the stones (an entity nobody defines), so the old list would lie
+        if not packs.active(GRAVES_PACK):
+            return {"total": 0, "graves": [], "updated": None}
+        return graves.summary()
 
     # ---------- timed events (not /api/events - that is the live stream) ----------
 

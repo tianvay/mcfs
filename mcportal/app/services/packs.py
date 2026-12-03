@@ -31,7 +31,14 @@ OWN_ID_RE = re.compile(r"[a-z0-9_]{1,32}:[a-z0-9_]{1,64}")
 ITEM_ICON_RE = re.compile(r"[a-z0-9_]{1,32}\.[a-z0-9_]{1,64}")
 # A pack that leaves something behind on the players tidies up at the click, not at the restart: the achievements
 # pack puts titles in front of names (name tags). Feature id -> what to tell the running pack.
-ON_SWITCH = {"mcportal_achievements": lambda adapter, enabled: adapter.achievement_titles_live(enabled)}
+ON_SWITCH = {
+    "mcportal_achievements": lambda adapter, enabled: adapter.achievement_titles_live(enabled),
+    # the gravestones pack needs the game rule keepInventory and switches it on itself; off again is done here
+    "mcportal_graves": lambda adapter, enabled: adapter.keep_inventory_live(enabled),
+}
+# What changes the WORLD (a game rule) instead of telling the running pack must not get lost when the server is
+# stopped at the click: it is owed and sent after the next start.
+OWED_AFTER_START = {"mcportal_graves"}
 
 
 def _label(name: str) -> str:
@@ -243,6 +250,7 @@ class PacksService:
         self.backup_dir = backup_dir / "packs"
         self.state_file = data_dir / "packs.json"
         # last change per feature (unix time) - tells "waits for a restart" from "did not start"
+        self.owed: dict[str, bool] = {}   # feature -> state its ON_SWITCH still has to hear (server was stopped)
         self.changed: dict[str, float] = self._load_state()
         self.lock = asyncio.Lock()
         # uuids of the behavior packs in the "Pack Stack" of the current server run
@@ -271,7 +279,20 @@ class PacksService:
             self.stack.add(m.group("uuid").lower())
         elif line.message.startswith("Server started."):
             self.stack_complete = True
+            self._pay_owed()
             self.mc.publish()
+
+    def _pay_owed(self) -> None:
+        for feature, enabled in list(self.owed.items()):
+            try:
+                if not self.a.console_available():
+                    return
+                ON_SWITCH[feature](self.a, enabled)
+            except Exception:
+                log.exception("could not catch up on switching %s", feature)
+                continue
+            del self.owed[feature]
+            self._save_state()
 
     def _running_known(self) -> bool:
         return self.stack_complete and self.mc.status_word() == "online"
@@ -281,13 +302,14 @@ class PacksService:
     def _load_state(self) -> dict[str, float]:
         try:
             data = json.loads(self.state_file.read_text(encoding="utf-8"))
+            self.owed = {str(k): bool(v) for k, v in data.get("owed", {}).items() if k in OWED_AFTER_START}
             return {str(k): float(v) for k, v in data.get("changed", {}).items()}
         except (OSError, ValueError, AttributeError, TypeError):
             return {}
 
     def _save_state(self) -> None:
         try:
-            self.state_file.write_text(json.dumps({"changed": self.changed}), encoding="utf-8")
+            self.state_file.write_text(json.dumps({"changed": self.changed, "owed": self.owed}), encoding="utf-8")
         except OSError:
             log.warning("cannot write %s", self.state_file)
 
@@ -443,13 +465,19 @@ class PacksService:
             self.audit.write("PACK_ON" if enabled else "PACK_OFF", "FAILED", user, feature=f["name"], error=str(e))
             raise PortalError(f"Pack-Liste konnte nicht geschrieben werden: {e}", 500)
         self.changed[feature] = time.time()
-        self._save_state()
+        self.owed.pop(feature, None)
         if feature in ON_SWITCH:
+            told = False
             try:
-                if self.a.console_available():
+                # the console exists only while the server runs; a stopped one takes nothing
+                if self.a.console_available() and self.mc.status_word() == "online":
                     ON_SWITCH[feature](self.a, enabled)
+                    told = True
             except Exception:  # the switch itself worked; the restart ends the pack anyway
                 log.exception("could not tell %s that it was switched %s", feature, "on" if enabled else "off")
+            if not told and feature in OWED_AFTER_START:
+                self.owed[feature] = enabled
+        self._save_state()
         self.audit.write("PACK_ON" if enabled else "PACK_OFF", "SUCCESS", user, feature=f["name"])
         log.info("%s %s by %s (backup %s)", feature, "on" if enabled else "off", user, backup)
 
