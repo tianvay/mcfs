@@ -4,11 +4,11 @@
     "name": "Family Portal Uhrwerkstadt (Grafik)",
     "description": "Texturen, Namen, Dunst und Wesen der Uhrwerkstadt.",
     "uuid": "b852e695-9a37-4e23-bf94-1e1c46ad8700",
-    "version": [0, 9, 2],
+    "version": [0, 10, 0],
     "min_engine_version": [1, 26, 60]
   },
   "modules": [
-    { "type": "resources", "uuid": "0f536acb-cfd4-49ce-83cd-184a98adbfe6", "version": [0, 9, 2] }
+    { "type": "resources", "uuid": "0f536acb-cfd4-49ce-83cd-184a98adbfe6", "version": [0, 10, 0] }
   ],
   "capabilities": ["pbr"]
 }

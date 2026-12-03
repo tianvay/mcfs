@@ -518,6 +518,11 @@ class FakeAdapter:
         skybound_reset(mode)  # same validation as the real console command
         self._log("[Scripting] [mcportal-skybound] " + json.dumps({"v": 1, "reset": mode}))
 
+    def uhrwerk_reset_live(self, mode: str) -> None:
+        from .bedrock.commands import uhrwerk_reset
+        uhrwerk_reset(mode)  # same validation as the real console command
+        self._log("[Scripting] [mcportal-uhrwerk] " + json.dumps({"v": 1, "reset": mode}))
+
     def achievement_titles_live(self, on: bool) -> None:
         self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "titles_off": not on}))
         if not on:  # like the pack: everybody plain at once

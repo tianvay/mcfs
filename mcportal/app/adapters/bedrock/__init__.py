@@ -74,6 +74,9 @@ class BedrockAdapter:
     def skybound_reset_live(self, mode: str) -> None:
         console.send(self.fifo, commands.skybound_reset(mode))
 
+    def uhrwerk_reset_live(self, mode: str) -> None:
+        console.send(self.fifo, commands.uhrwerk_reset(mode))
+
     def achievement_titles_live(self, on: bool) -> None:
         console.send(self.fifo, commands.achievement_titles(on))
 

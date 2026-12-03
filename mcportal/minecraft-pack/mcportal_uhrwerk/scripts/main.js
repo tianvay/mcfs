@@ -11,14 +11,18 @@
 // socket; then the quarter wakes: light, fire, water, leaves, airships, and small things in the air.
 // A gate everybody can build leads into the city (a frame of mcfs:gate_frame, opened with a wind-up key).
 // Foes roam a sleeping quarter; once it is awake only peaceful creatures live there (fauna.js, fauna_game.js).
+// Achievements of its own (ach.js, ach_game.js) are handed to the achievements pack, if that one runs.
 // Pneumatic post and trains come later.
 import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, Player,
 } from "@minecraft/server";
 import { along, findGate, frameBlocks, opening } from "./gateplan.js";
+import { isMidnight } from "./ach.js";
+import { startAch } from "./ach_game.js";
+import { FRIEND, KINDS, areaAt } from "./fauna.js";
 import { startFauna } from "./fauna_game.js";
 import { HAZE_TAG, hazeAt } from "./haze.js";
-import { BLOCKS, L0, QUARTERS, REGION, SEA_Y, SLEEP_R, diffJob, planCity, regionJob, regions, touched } from "./gen.js";
+import { BLOCKS, L0, QUARTERS, REGION, SEA_Y, SLEEP_R, SQUARE_R, diffJob, planCity, regionJob, regions, touched } from "./gen.js";
 
 const TAG = "[mcportal-uhrwerk]";
 const DIM = "mcfs:uhrwerk";
@@ -267,7 +271,8 @@ function insertPart(player) {
     return player.sendMessage(m ? `§7Ein leerer Sockel. Es fehlen noch: ${m}§7.` : "§7Alle sechs Teile sitzen. Die Große Uhr geht.");
   }
   inv.setItem(slot, undefined);
-  if (!wake(i, player.name)) player.sendMessage(`§f${QUARTERS[i].part} §7sitzt schon in der Uhr.`);
+  if (wake(i, player.name)) ach.add(player, "parts");
+  else player.sendMessage(`§f${QUARTERS[i].part} §7sitzt schon in der Uhr.`);
 }
 
 function setSocket(i, on) {
@@ -286,6 +291,7 @@ function wake(i, by) {
   puff(town(), "minecraft:totem_particle", s.x + 0.5, s.y + 1.5, s.z + 0.5, 6, 0.8);
   for (const p of inTown()) {
     p.onScreenDisplay.setTitle(`§6${q.name} erwacht`, { subtitle: `§f${q.part} §7sitzt wieder in der Großen Uhr · §f${n} §7von 6`, fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 30 });
+    ach.flag(p, "wake");
     p.playSound("beacon.activate", { volume: 1 });
     try { p.playSound(FX[i].wake, { volume: 0.8 }); } catch { /* sound not known */ }
   }
@@ -538,6 +544,7 @@ function turnKey(player, block) {
   system.runTimeout(() => winding.delete(player.id), 30);
   try { player.onScreenDisplay.setActionBar("§6Das Uhrwerk läuft an …"); } catch { /* fine */ }
   openGate(dim, gate, player.name);
+  ach.flag(player, "gates");
   system.runTimeout(() => {
     try { player.sendMessage(dim.id === DIM ? "§6Das Uhrwerktor ist offen. §7Bleib einen Moment darin stehen: Es bringt dich dorthin zurück, wo du aufgebrochen bist." : "§6Das Uhrwerktor ist offen. §7Bleib einen Moment darin stehen: Es bringt dich in die Uhrwerkstadt."); } catch { /* left */ }
   }, 30);
@@ -633,6 +640,12 @@ system.runInterval(() => {
       if (!inTownNow) { where.delete(p.id); continue; }
       const l = p.location, q = quarterAt(l.x, l.z), qi = QUARTERS.indexOf(q), on = qi >= 0 && state()[qi];
       if (p.isOnGround && l.y > SEA_Y + 4) safe.set(p.id, { x: l.x, y: l.y + 0.2, z: l.z });
+      // achievements (ach.js); also for what happened before they existed
+      ach.flag(p, "visit");
+      ach.area(p, areaAt(l.x, l.z, QUARTERS));
+      if (state().every(Boolean)) ach.flag(p, "clock");
+      if (Math.hypot(l.x, l.z) <= SQUARE_R && isMidnight(world.getTimeOfDay())) ach.flag(p, "midnight");
+      if (!ach.metAll(p)) for (const e of p.dimension.getEntities({ location: l, maxDistance: 5, families: [FRIEND] })) ach.met(p, e.typeId.slice(PREFIX.length));
       if (where.get(p.id) !== q.name) {
         where.set(p.id, q.name);
         p.onScreenDisplay.setTitle(`§6${q.name}`, { subtitle: !q.part ? "" : on ? `§aerwacht §7· §f${q.part} §7sitzt in der Uhr` : `§8schläft §7· hier liegt: §f${q.part}`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
@@ -652,10 +665,39 @@ system.runInterval(() => {
       p.teleport(safe.get(p.id) ?? (city ? spawnPoint() : { x: 0.5, y: L0 + 1, z: 34.5 }), { dimension: town() });
       p.addEffect("slow_falling", 60, { showParticles: false });
       p.sendMessage("§7Der Dampf hat dich verschluckt und dort wieder ausgespuckt, wo du zuletzt festen Boden hattest.");
+      ach.add(p, "falls");
       log({ caught: p.name });
     } catch (e) { log({ error: errText(e), where: "fall" }); }
   }
 }, 10);
+
+// ---- achievements that come from the creatures ---------------------------------------------------------------------------
+
+const PREFIX = "mcfs:uw_"; // every creature of the city: mcfs:uw_<key of fauna.js KINDS>
+
+// A foe of a sleeping quarter is beaten: it counts for the player who struck the last blow (or shot the arrow).
+world.afterEvents.entityDie.subscribe((ev) => {
+  try {
+    const dead = ev.deadEntity, by = ev.damageSource?.damagingEntity;
+    if (!(by instanceof Player) || !dead.typeId.startsWith(PREFIX)) return;
+    const kind = dead.typeId.slice(PREFIX.length);
+    if (KINDS[kind]?.foe) ach.beaten(by, kind);
+  } catch (e) { log({ error: errText(e), where: "beaten" }); }
+});
+
+// A cat of the city is tamed. The event does not say by whom: the creature knows its owner a moment later;
+// if not, it was the player next to it.
+world.afterEvents.dataDrivenEntityTrigger.subscribe((ev) => {
+  if (ev.eventId !== "minecraft:on_tame" || !ev.entity.typeId.startsWith(PREFIX)) return;
+  const cat = ev.entity;
+  system.runTimeout(() => {
+    try {
+      if (!cat.isValid) return;
+      const owner = cat.getComponent("minecraft:tameable")?.tamedToPlayer ?? cat.dimension.getPlayers({ location: cat.location, maxDistance: 8, closest: 1 })[0];
+      if (owner) ach.flag(owner, "tamed");
+    } catch (e) { log({ error: errText(e), where: "tamed" }); }
+  }, 2);
+});
 
 // ---- for the admin at the console ------------------------------------------------------------------------------------
 //   scriptevent mcfs:uhrwerk selftest     the ground at the spawn, a few own blocks, the numbers of the plan
@@ -667,6 +709,9 @@ system.runInterval(() => {
 //   scriptevent mcfs:uhrwerk fx <player> <particle>    show a particle in front of a player
 //   scriptevent mcfs:uhrwerk gate <player>             build a gate in front of a player and open it
 //   scriptevent mcfs:uhrwerk fauna ...                 the creatures: see fauna_game.js
+//   scriptevent mcfs:uhrwerk ach <player>              what is counted for a player's achievements
+//   scriptevent mcfs:uhrwerk reset story|world|all     story: all quarters asleep, the parts lie in their quarters again;
+//                                                      world: the city anew; all: both (the portal's tab "Welt")
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   if (ev.id !== "mcfs:uhrwerk") return;
   const [what, ...n] = ev.message.split(" ");
@@ -694,6 +739,30 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
     }
     if (what === "rebuild") {
       if (building) return log({ rebuild: "busy" });
+      world.setDynamicProperty("uw:built", JSON.stringify({ v: GEN_VERSION, done: 0, clean: true }));
+      return build();
+    }
+    if (what === "ach") return log({ ach: ach.dump(n.join(" ")) });
+    if (what === "reset") { // the portal's tab "Welt": reset story | world | all (docs/28-uhrwerkstadt.md)
+      if (!["story", "world", "all"].includes(n[0])) return log({ reset: "unknown" });
+      if (building) return log({ reset: "busy" });
+      await getCity();
+      const story = n[0] !== "world", anew = n[0] !== "story";
+      if (anew) { // nobody stays in a city that is about to be emptied
+        for (const p of world.getPlayers()) {
+          if (p.dimension.id !== DIM) continue;
+          try { travelHome(p); p.sendMessage("§7Die Uhrwerkstadt wird neu errichtet. Du bist wieder dort, wo du aufgebrochen bist."); } catch (e) { log({ error: errText(e), where: "reset" }); }
+        }
+      }
+      await relighting; // a quarter that is just waking or falling asleep finishes first
+      if (story && anew) saveState(QUARTERS.map(() => false)); // the new city is built asleep
+      else if (story) await sleep(-1);
+      const told = [];
+      if (anew) told.push("§6Die Uhrwerkstadt wird neu errichtet. §7Betreten kann man sie gleich wieder, ganz fertig ist sie in ein paar Minuten.");
+      if (story) told.push("§6In der Uhrwerkstadt beginnt alles von vorn: §fAlle sechs Viertel schlafen wieder, und die Uhrteile liegen wieder in ihren Vierteln.");
+      world.sendMessage(told.join(" "));
+      log({ reset: n[0] });
+      if (!anew) return;
       world.setDynamicProperty("uw:built", JSON.stringify({ v: GEN_VERSION, done: 0, clean: true }));
       return build();
     }
@@ -735,6 +804,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   } catch (e) { log({ error: errText(e), where: what }); }
 });
 
+const ach = startAch({ log, errText });
 fauna = startFauna({ log, errText, town, DIM, awake: state, ready: () => !!city && built >= Math.min(READY_AFTER, REGIONS.length) });
 
 system.run(() => { console.warn(`${TAG} {"v":1,"started":true}`); build().then(resume); });

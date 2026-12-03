@@ -113,13 +113,14 @@ const SKY_PARTS = {
     + "schon nach wenigen Sekunden wieder.",
 };
 
-/** The card is there only while the sky world runs. */
+/** Each of the two cards is there only while its world runs. */
 async function loadWorldSky() {
-  const card = $("#world-sky");
+  const sky = $("#world-sky"), uw = $("#world-uw");
   try {
     const data = await api("GET", "/api/features");
-    card.hidden = !data.features.some((f) => f.id === SKY_FEATURE);
-  } catch { card.hidden = true; }
+    sky.hidden = !data.features.some((f) => f.id === SKY_FEATURE);
+    uw.hidden = !data.features.some((f) => f.id === UW_FEATURE);
+  } catch { sky.hidden = true; uw.hidden = true; }
 }
 
 function skyChosen() {
@@ -153,6 +154,48 @@ async function skyRun() {
 document.getElementById("sky-story").addEventListener("change", skySwitched);
 document.getElementById("sky-world").addEventListener("change", skySwitched);
 document.getElementById("sky-run").addEventListener("click", skyRun);
+
+// ---------- the clockwork city from the beginning (admin, tab "Welt") ----------
+
+const UW_FEATURE = "mcportal_uhrwerk";
+const UW_PARTS = {
+  story: "Alle sechs Viertel schlafen wieder, die Uhrteile liegen wieder in ihren Vierteln und müssen neu in den "
+    + "Großen Uhrturm getragen werden. In den Vierteln sind wieder Feinde unterwegs.",
+  world: "⚠ Die ganze Stadt wird geleert und neu gesetzt: Was Spieler dort gebaut oder in Truhen gelegt haben, ist "
+    + "danach weg – auch Uhrwerktore, die in der Stadt stehen. Wer gerade dort ist, wird zurückgeholt. Das dauert "
+    + "etwa 5 bis 10 Minuten; betreten kann man die Stadt schon nach wenigen Sekunden wieder.",
+};
+
+function uwChosen() {
+  const story = $("#uw-story").checked, city = $("#uw-world").checked;
+  return story && city ? "all" : story ? "story" : city ? "world" : null;
+}
+
+function uwSwitched() {
+  $("#uw-run").disabled = !uwChosen();
+}
+
+async function uwRun() {
+  const mode = uwChosen();
+  if (!mode) return;
+  const parts = [];
+  if (mode !== "world") parts.push(`Geschichte neu starten: ${UW_PARTS.story}`);
+  if (mode !== "story") parts.push(`Stadt neu aufbauen: ${UW_PARTS.world}`);
+  parts.push("Erfolge und Titel der Spieler bleiben.");
+  if (!(await dialog(`Uhrwerkstadt zurücksetzen?\n\n${parts.join("\n\n")}`))) return;
+  $("#uw-run").disabled = true;
+  try {
+    await api("POST", "/api/uhrwerk/reset", { mode });
+    $("#uw-story").checked = false;
+    $("#uw-world").checked = false;
+    toast(mode === "story" ? "Die Geschichte der Uhrwerkstadt beginnt von vorn" : "Die Uhrwerkstadt wird neu aufgebaut (etwa 5 bis 10 Minuten)");
+  } catch (e) { toast(e.message, true); }
+  uwSwitched();
+}
+
+document.getElementById("uw-story").addEventListener("change", uwSwitched);
+document.getElementById("uw-world").addEventListener("change", uwSwitched);
+document.getElementById("uw-run").addEventListener("click", uwRun);
 
 function packWarning(f) {
   const lines = [`„${f.name}“ ausschalten?`];

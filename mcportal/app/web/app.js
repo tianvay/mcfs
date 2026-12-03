@@ -18,7 +18,7 @@ const AUDIT_TEXT = {
   WHITELIST_ADD: "Whitelist: hinzugefügt", WHITELIST_REMOVE: "Whitelist: entfernt", LOGIN: "Admin-Anmeldung",
   OPERATOR_GRANT: "Operator-Rechte vergeben", OPERATOR_REVOKE: "Operator-Rechte entzogen",
   UPDATE: "Server-Update", GAMEMODE_SURVIVAL: "Spielmodus auf Überleben gesetzt", MAP: "Karte gezeichnet", EVENT: "Event", WORLD_WEATHER: "Wetter", WORLD_TIME: "Tageszeit", EVENT_UNDO: "Event rückgängig",
-  DONATE: "Gespendet", STERNTALER: "Sterntaler", PACK_ON: "Funktion eingeschaltet", PACK_OFF: "Funktion ausgeschaltet", SKY_RESET: "Himmelswelt zurückgesetzt",
+  DONATE: "Gespendet", STERNTALER: "Sterntaler", PACK_ON: "Funktion eingeschaltet", PACK_OFF: "Funktion ausgeschaltet", SKY_RESET: "Himmelswelt zurückgesetzt", UHRWERK_RESET: "Uhrwerkstadt zurückgesetzt",
   HOLIDAY_RESET: "Türchen zurückgesetzt", DAILY_ADMIN: "Tagesaufgabe verwaltet",
 };
 

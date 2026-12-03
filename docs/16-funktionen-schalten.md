@@ -1,6 +1,6 @@
 # Funktionen ein- und ausschalten (Änderung M17)
 
-Stand: 2026-12-02 (Himmelswelt: zerbrochener Regenbogen, Regenbogenelytra, Erfolge, Himmelsbrief, Tagesaufgabe ergänzt; eigene Gegenstände im Tab „Spenden“, Himmelswelt zurücksetzen) · Portal: Tab „Funktionen“ · `app/services/packs.py`
+Stand: 2026-12-03 (Uhrwerkstadt: Erfolge und Zurücksetzen im Tab „Welt“ · Himmelswelt: zerbrochener Regenbogen, Regenbogenelytra, Erfolge, Himmelsbrief, Tagesaufgabe ergänzt; eigene Gegenstände im Tab „Spenden“, Himmelswelt zurücksetzen) · Portal: Tab „Funktionen“ · `app/services/packs.py`
 
 Jede Erweiterung des Servers lässt sich im Portal einzeln abschalten. Wer alles abschaltet, spielt reines
 Minecraft (Vanilla). Statistik und Erfolge können dabei an bleiben, sie bringen keine eigenen Gegenstände mit.
@@ -54,10 +54,11 @@ Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abh
   `blocks.json`) über `textures/terrain_texture.json`.
 - Der Satz unter dem Namen einer Funktion ist die `description` aus dem `manifest.json` des Behavior Packs.
 
-### Himmelswelt von vorn
+### Himmelswelt und Uhrwerkstadt von vorn
 
-Das Zurücksetzen der Himmelswelt steht nicht hier, sondern im Tab **„Welt“** (zwei Schalter und „Ausführen“), solange
-die Funktion läuft: [Himmelswelt](26-himmelswelt.md#von-vorn-beginnen).
+Das Zurücksetzen der Himmelswelt und der Uhrwerkstadt steht nicht hier, sondern im Tab **„Welt“** (je eine Karte mit
+zwei Schaltern und „Ausführen“), solange die jeweilige Funktion läuft: [Himmelswelt](26-himmelswelt.md#von-vorn-beginnen),
+[Uhrwerkstadt](28-uhrwerkstadt.md#von-vorn-beginnen).
 
 ### Eigene Gegenstände verschenken (Tab „Spenden“)
 
@@ -121,6 +122,7 @@ es fehlt nur der Teil, der vom Partner kommt:
 | Sterntaler (`mcportal_shop`) | Events | `mcfs:event_news` | keine neuen Sterntaler aus Events; `/shop` und Kontostände bleiben |
 | Erfolge (`mcportal_achievements`) | Events | `mcfs:event_news` | keine Event-Erfolge; alle anderen Erfolge gehen weiter |
 | Himmelswelt (`mcportal_skybound`) | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge der Himmelswelt; sie zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Himmelswelt kennt das Erfolgs-Pack diese Erfolge nicht, alle anderen gehen weiter |
+| Uhrwerkstadt (`mcportal_uhrwerk`) **ab 0.10.0** | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge der Uhrwerkstadt; sie zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Uhrwerkstadt kennt das Erfolgs-Pack diese Erfolge nicht, alle anderen gehen weiter |
 | Feiertage (`mcportal_holidays`) | Sterntaler **ab 1.1.0** | `mcfs:holiday_news` | Türchen ohne Sterntaler, die Gegenstände kommen trotzdem |
 | Tagesaufgaben (`mcportal_daily`) | Sterntaler **ab 1.2.0** | `mcfs:daily_news` | Aufgaben ohne Sterntaler |
 | Tagesaufgaben (`mcportal_daily`) **ab 1.1.0** | Himmelswelt (nur die Dimension) | sieht beim Start nach, ob es `mcfs:skybound` gibt | die Aufgabe „100 Blöcke in der Himmelswelt“ wird nicht gezogen, sonst nichts. Wer sie am Tag des Ausschaltens schon hat, kann sie tauschen |
@@ -128,7 +130,7 @@ es fehlt nur der Teil, der vom Partner kommt:
 
 Die Versionsgrenzen gelten in eine Richtung: Ein älterer Shop hört die Nachrichten einfach nicht. Darum beim
 Installieren **zuerst den Shop** aktualisieren (`NO_RESTART=1`), dann das Pack, das ihm Nachrichten schickt.
-Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der Himmelswelt nicht.
+Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der Himmelswelt und der Uhrwerkstadt nicht.
 
 ### Im Portal
 

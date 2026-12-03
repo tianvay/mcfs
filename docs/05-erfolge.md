@@ -3,7 +3,8 @@
 Stand: 2026-12-02 (1.5.0: Erfolge anderer Packs · 1.6.0: Titel, `/titel`, Übersicht für Admins · 1.6.1: Titel verschwinden beim Ausschalten im Portal · 1.6.2: Beschreibung nennt die Titel · 1.6.3: Titel in Regenbogenfarben) · Pack `mcportal/minecraft-pack/mcportal_achievements` (getrennt von der Statistik)
 
 > **Abhängigkeiten:** keine festen. Lose: Event-Erfolge kommen über Nachrichten des Events-Packs, die Erfolge der
-> Himmelswelt bringt das Pack `mcportal_skybound` selbst mit (ab Erfolge 1.5.0, siehe
+> Himmelswelt bringt das Pack `mcportal_skybound` selbst mit, die der Uhrwerkstadt das Pack `mcportal_uhrwerk`
+> (ab Erfolge 1.5.0, siehe
 > [Erfolge anderer Packs](#erfolge-anderer-packs)). Übersicht:
 > [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
 
@@ -110,6 +111,12 @@ tragen: `[Drachenbezwinger] Steve`, über dem Kopf und in der Spielerliste.
 | **Herzflüsterer** | Himmelswelt | Herzgeflüster | Vom Himmelsherz das Geheimnis der Regenbogenelytra erfahren |
 | **Regenbogenreiter** | Himmelswelt | Irgendwo über dem Regenbogen | 10 km mit der Regenbogenelytra geflogen |
 | **Fallobst** | Himmelswelt | Fallobst | 25-mal durch die Wolken gefallen |
+| **Stadtstreicher** | Uhrwerkstadt | Einmal ums Zifferblatt | Die Altstadt und alle 6 Viertel der Uhrwerkstadt betreten |
+| **Uhrmachermeister** | Uhrwerkstadt | Uhrmachermeister | 6 Uhrteile selbst im Großen Uhrturm eingesetzt |
+| **Hüter der Zeit** | Uhrwerkstadt | Die Große Uhr geht wieder | In der Uhrwerkstadt gewesen, als alle sechs Viertel wach waren |
+| **Entroster** | Uhrwerkstadt | Schrottplatz | 25 Feinde der schlafenden Viertel besiegt |
+| **Uhrwerk-Tierfreund** | Uhrwerkstadt | Stadtführer | Alle 14 friedlichen Wesen der Uhrwerkstadt aus der Nähe gesehen |
+| **Dampfnudel** | Uhrwerkstadt | Dauergast im Dampf | 25-mal in den Dampf gefallen |
 
 Einen Titel vergeben oder ändern: in `catalog.js` an der Stufe `title: "…"` ergänzen (bei der Himmelswelt in
 `mcportal_skybound/scripts/ach.js`).
@@ -145,6 +152,8 @@ die dieses Pack gemeldet hat, und **ein Zähler sinkt nie**. Ändert sich der Ka
 Katalog-Zeile neu ins Log – das Portal braucht dafür keine Änderung.
 
 Erstes Pack, das das nutzt: die [Himmelswelt](26-himmelswelt.md#erfolge) (11 Erfolge, 15 Stufen, Bereich „Himmelswelt“).
+Zweites: die [Uhrwerkstadt](28-uhrwerkstadt.md#erfolge) seit 0.10.0 (13 Erfolge, 19 Stufen, Bereich „Uhrwerkstadt“, Quelle `uhrwerk`).
+Ein Titel darf höchstens 24 Zeichen haben, sonst wird der ganze Erfolg verworfen.
 
 ## Änderung M7
 

@@ -1,6 +1,6 @@
 # Uhrwerkstadt (Änderung M29)
 
-Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.9.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.9.2 (Grafik) ·
+Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.10.0 (Verhalten) + `mcportal_uhrwerk_rp` 0.10.0 (Grafik) ·
 im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM, noch nicht auf dem Familienserver**
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
@@ -9,7 +9,9 @@ im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf de
 > ([Installation](15-installation.md), [Funktionen schalten](16-funktionen-schalten.md#zusammenspiel-mit-den-scripts)).
 >
 > **Abhängigkeiten:** `mcportal_uhrwerk` braucht sein Grafik-Pack `mcportal_uhrwerk_rp` (im Manifest), dort liegen
-> die Texturen und Namen der elf eigenen Blöcke und der Dunst der Stadt. Andere Packs braucht es nicht, und kein
+> die Texturen und Namen der elf eigenen Blöcke und der Dunst der Stadt. **Lose gekoppelt (seit 0.10.0):** Die
+> [Erfolge der Stadt](#erfolge) meldet das Pack per Nachricht (`mcfs:ach_ext`) beim Erfolge-Pack an (`mcportal_achievements`
+> ab 1.5.0); läuft das nicht, zählt die Stadt für sich weiter, nur angezeigt wird nichts. Andere Packs braucht es nicht, und kein
 > anderes Pack baut darauf auf – auch nicht die Himmelswelt (M27) oder die Grabsteine (M28); die drei haben nichts
 > miteinander zu tun. **Einzeln entfernen geht nicht folgenlos:** Ohne das Pack löscht Minecraft die eigenen Blöcke
 > der Stadt (Dampf, Messingplatten, Nietenblech, Zifferblätter, Zeiger, Zahnräder aus Messing und Kupfer, Sockel, Uhrteile, Rohrpost-Röhren),
@@ -95,8 +97,7 @@ heraus, solange das Viertel schläft. `/uhrwerk info` zeigt, welche Viertel scho
 
 **Was noch fehlt** (kommt in späteren Fassungen, die Blöcke dafür sind schon da):
 Rohrpost als Schnellreise (je Viertel erst nach dem Einsetzen des
-Uhrteils), fahrende Loren und Halt am Bahnhof, Elytra-Sperre bis das Wetterwerk repariert ist, Aufzüge, Innenräume,
-Erfolge, Zurücksetzen im Portal.
+Uhrteils), fahrende Loren und Halt am Bahnhof, Elytra-Sperre bis das Wetterwerk repariert ist, Aufzüge, Innenräume.
 
 **Die Wesen der Stadt (seit 0.8.0).** In den eigenen Dimensionen erscheint von selbst nichts; die Stadt hat ihre
 eigenen 23 Wesen, jedes mit eigenem Modell und eigener Textur. **Solange ein Viertel schläft, gehen dort Feinde um;
@@ -164,6 +165,64 @@ bringt deshalb `atmospherics/mcfs_uhrwerk_atmospherics.json` mit (stahlgrauer Ho
 Zenit) und nennt sie in `biomes/uhrwerk.client_biome.json` (`minecraft:atmosphere_identifier`). Das wirkt nur mit
 Lebendiger Grafik und nur in dieser Dimension.
 
+## Erfolge
+
+Seit 0.10.0 bringt die Stadt 13 eigene Erfolge mit 19 Stufen mit (Bereich „Uhrwerkstadt“), sechs Stufen geben einen
+Titel. Sie gehören diesem Pack, nicht dem Erfolge-Pack: `scripts/ach.js` sagt, welche es gibt, `scripts/ach_game.js`
+zählt je Spieler (am Spieler gespeichert, `uw:ach`) und übergibt die Stände einmal je Sekunde per `mcfs:ach_ext`, wenn
+sich etwas geändert hat. Anzeigen, Ansagen und Titel macht das [Erfolge-Pack](05-erfolge.md#erfolge-anderer-packs).
+Ohne Erfolge-Pack geht nichts verloren – die Stände werden übergeben, sobald es läuft.
+
+| Erfolg (Stufen) | Wofür | Titel |
+|---|---|---|
+| Im Takt der Stadt | zum ersten Mal in der Stadt | |
+| Aufgezogen | ein Uhrwerktor mit dem Aufziehschlüssel geöffnet | |
+| Stadtbummel → Einmal ums Zifferblatt | 3 Gebiete / die Altstadt und alle 6 Viertel betreten | Stadtstreicher |
+| Fundstück mit Unruh → Uhrmachergeselle → Uhrmachermeister | 1 / 3 / 6 Uhrteile selbst eingesetzt | Uhrmachermeister |
+| Es werde Licht | in der Stadt gewesen, als ein Viertel erwachte | |
+| Die Große Uhr geht wieder | in der Stadt gewesen, als alle sechs Viertel wach waren | Hüter der Zeit |
+| Rostlöser → Entroster → Schrottplatz | 1 / 10 / 25 Feinde der schlafenden Viertel besiegt | Entroster |
+| Kobold-Schreck | jede der 9 Arten von Feinden einmal besiegt | |
+| Schlüsseldienst | 10 Uhrwerk-Kobolde besiegt | |
+| Blechfreund | einen Glutkater oder eine Blechkatze gezähmt | |
+| Stadtführer | alle 14 friedlichen Wesen aus der Nähe gesehen (5 Blöcke) | Uhrwerk-Tierfreund |
+| Dampfbad → Dauergast im Dampf | 1-mal / 25-mal in den Dampf gefallen | Dampfnudel |
+| Zeit ist relativ | um Mitternacht auf dem Platz vor dem Großen Uhrturm gestanden | |
+
+Dass es viele Titel sind, ist Absicht: So trägt immer jemand einen, bei dem die anderen fragen, woher er ist. Der
+Titel des Stadtführers heißt „Uhrwerk-Tierfreund“ statt „Tierfreund der Uhrwerkstadt“, weil das Erfolge-Pack Titel
+nur bis 24 Zeichen annimmt.
+
+„Stadtführer“ ist ein Erfolg fürs Ende: Friedliche Wesen leben nur in wachen Vierteln, für alle 14 müssen also alle
+sechs Viertel erwacht sein. Umgekehrt gibt es Feinde nur in schlafenden Vierteln – wer „Kobold-Schreck“ erst nach
+dem Erwachen aller Viertel angeht, braucht einen Neustart der Geschichte (nächster Abschnitt). Gezählt wird für den
+Spieler, der den letzten Schlag führt. Die Zähler der Spieler gehen nie zurück, auch nicht beim Zurücksetzen.
+
+Kosten: Die meisten Erfolge zählen an Stellen, an denen ohnehin etwas geschieht (Uhrteil einsetzen, Tor öffnen, in
+den Dampf fallen, ein Wesen stirbt). Neu im Sekundentakt je Spieler in der Stadt: ein Blick auf Gebiet und Uhrzeit
+(reine Rechnung) und, solange „Stadtführer“ noch offen ist, eine Suche nach friedlichen Wesen im Umkreis von
+5 Blöcken. Nichts davon setzt Blöcke.
+
+## Von vorn beginnen
+
+Die Viertel gelten für den ganzen Server. Damit später andere die Stadt neu erleben können, lässt sie sich
+zurückdrehen – wie die [Himmelswelt](26-himmelswelt.md#von-vorn-beginnen). Im Portal steht dafür bei angemeldeten
+Admins im Tab **„Welt“** die Karte „Uhrwerkstadt zurücksetzen“ mit zwei Schaltern und dem Knopf „Ausführen“ (erst
+aktiv, wenn ein Schalter an ist; fragt vor dem Auslösen nach). Die Karte gibt es nur, solange die Funktion läuft.
+
+| Schalter | Was passiert | Was bleibt |
+|---|---|---|
+| **Geschichte neu starten** | Alle sechs Viertel schlafen wieder (dunkel, Dunst), die Sockel im Uhrturm sind leer, die Uhrteile liegen wieder in ihren Vierteln, Feinde kehren zurück, friedliche Wesen der Viertel verschwinden. Dauert etwa eine Minute. | Die Stadt und alles, was Spieler dort gebaut haben. Uhrteile, die jemand gerade im Inventar trägt. |
+| **Stadt neu aufbauen** | Alle Regionen werden geleert und neu gesetzt (etwa 5 bis 10 Minuten, betretbar nach Sekunden). Wer gerade in der Stadt ist, wird vorher dorthin zurückgeholt, wo er aufgebrochen war. | Nichts von dem, was in der Stadt gebaut oder in Truhen gelegt wurde – auch keine Uhrwerktore, die in der Stadt stehen. Uhrwerktore in den anderen Welten bleiben. Ohne den ersten Schalter bleiben die Viertel wach oder schlafend, wie sie sind. |
+
+Beide zusammen sind der volle Neuanfang. In jedem Fall bleibt, was an den Spielern hängt: Erfolge, Titel, Zähler
+und der Rückweg nach Hause. Alle auf dem Server lesen eine Zeile im Chat. Das Portal schickt nur einen von drei
+festen Befehlen (`scriptevent mcfs:uhrwerk reset story|world|all`, `POST /api/uhrwerk/reset`), prüft vorher, dass die
+Funktion läuft und die Konsole erreichbar ist, und schreibt `UHRWERK_RESET` ins Protokoll. Läuft gerade ein Aufbau,
+meldet das Pack `{"reset":"busy"}` und tut nichts. Dateien im Portal: `app/adapters/bedrock/commands.py`
+(`uhrwerk_reset`), `app/adapters/base.py`, `bedrock/__init__.py`, `fake.py`, `app/main.py`, `app/web/index.html`,
+`app/web/packs.js`, `app/web/app.js`, `tests/test_uhrwerk.py`.
+
 ## Warum
 
 Die Familie wollte nach der Himmelswelt eine zweite, ganz andere Welt: gebaut statt gewachsen, zum Laufen und
@@ -187,6 +246,8 @@ Verhaltenspack `mcportal/minecraft-pack/mcportal_uhrwerk/`:
 | `entities/uw_*.json`, `loot_tables/entities/mcfs_uw_foe.json` | die 23 Wesen (erzeugt von `tools/make_uhrwerk_fauna.py` aus Mojangs `bedrock-samples`: Verhalten des Spieltiers, eigene Größe, Familien `mcfs_uw`, `mcfs_uw_foe`/`mcfs_uw_friend`); was Feinde fallen lassen |
 | `scripts/haze.js` | welcher Dunst wo liegt, Farbe und Reichweite je Viertel (ohne Spiel prüfbar) |
 | `scripts/fauna.js`, `scripts/fauna_game.js` | wer wo lebt und wie viele (ohne Spiel prüfbar); das Bevölkern und Wegräumen im Spiel |
+| `scripts/ach.js`, `scripts/ach_game.js` | die Erfolge der Stadt (ohne Spiel prüfbar); das Zählen je Spieler und die Übergabe ans Erfolge-Pack |
+| `tests/ach.test.mjs` | vier Tests, darunter: das Erfolge-Pack nimmt alles an, kein Name doppelt (auch nicht mit der Himmelswelt) |
 | `tests/gen.test.mjs`, `tests/survey.js` | sechzehn Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
 
 Grafik-Pack `mcportal/minecraft-pack/mcportal_uhrwerk_rp/` (für die Wesen: `entity/uw_*.entity.json`, `models/entity/mcfs_uw_*.geo.json`, `textures/entity/mcfs_uw_*.png`, `animations/mcfs_uw_fauna.animation.json`, `render_controllers/mcfs_uw_fauna.render_controllers.json` – alles erzeugt, nichts von Hand): `textures/blocks/mcfs_uw_*.png`, `blocks.json`,
@@ -353,6 +414,15 @@ Grafik bei Mittag angesehen: Wetterwerk (blaugrau) und Erfinderviertel (violett,
 das Aufreißen beim Einsetzen eines Uhrteils im Spiel (nur als Test ohne Spiel), Regen, die
 Übergänge an der Viertelgrenze zu Fuß, Sonnenauf- und -untergang.
 
+**0.10.0 (3.12.2026, Erfolge und Zurücksetzen):** Auf der Test-VM geprüft: Das Erfolge-Pack 1.6.3 nimmt die 13
+Erfolge an (stehen in seiner Katalog-Zeile im Log); „Geschichte neu starten“ über die Konsole (ein waches Viertel
+schlief nach 20 s wieder, `awake` 000000); „alles“ baut die Stadt schlafend neu (315 s, 420 Regionen).
+Portal auf der VM: Die Karte und ihr Script werden ausgeliefert, `POST /api/uhrwerk/reset` verlangt die Anmeldung (401 ohne).
+Den Knopf selbst habe ich nicht gedrückt (dafür ist die Admin-Anmeldung nötig); die Tests des Portals laufen (166).
+**Nicht geprüft:** jeder einzelne Erfolg im Spiel – insbesondere das Zähmen (`on_tame`), das Einsetzen von
+Uhrteilen und das Öffnen eines Tors brauchen einen Rechtsklick, den die Fernsteuerung nicht senden kann; die
+Ansage eines Erfolgs im Chat; das Zurückholen von Spielern beim Neuaufbau.
+
 An der Konsole:
 
 ```
@@ -361,6 +431,8 @@ scriptevent mcfs:uhrwerk fauna on|off                  das Script bevölkert die
 scriptevent mcfs:uhrwerk fauna row foes|friends <Spieler>   je eines in einer Reihe vor einem Spieler (bleiben stehen, bis `clear`)
 scriptevent mcfs:uhrwerk fauna herd <art> <Spieler>    eine Gruppe einer Art vor einem Spieler, z. B. uhrwerk_kobold
 scriptevent mcfs:uhrwerk fauna clear                   entfernt alle Wesen, die nicht zahm sind
+scriptevent mcfs:uhrwerk ach <Spieler>                  was für die Erfolge eines Spielers gezählt ist
+scriptevent mcfs:uhrwerk reset story|world|all         von vorn: Geschichte, Stadt oder beides (so schickt es das Portal)
 scriptevent mcfs:uhrwerk selftest                      Boden am Startpunkt, eigene Blöcke, Zahlen des Plans
 scriptevent mcfs:uhrwerk rebuild                       alle Regionen leeren und neu setzen (nach Änderung am Generator)
 scriptevent mcfs:uhrwerk tp <Spieler> <x> <y> <z>      einen Spieler in die Stadt setzen (zum Ansehen)
@@ -372,7 +444,7 @@ scriptevent mcfs:uhrwerk gate <Spieler>                ein Tor vor einen Spieler
 ```
 
 Log-Zeilen: `[mcportal-uhrwerk] {"v":1,…}` – `started`, `city: planned`, `build: start|progress|done|retry|error`,
-`travel`, `caught`, `part: taken|set`, `relight: done|error`, `gate: open|out|built`.
+`travel`, `caught`, `part: taken|set`, `relight: done|error`, `gate: open|out|built`, `reset: story|world|all|busy|unknown`, `ach`.
 
 ## Installation
 
