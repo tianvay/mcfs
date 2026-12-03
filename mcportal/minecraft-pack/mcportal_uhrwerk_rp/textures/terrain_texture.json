@@ -34,8 +34,29 @@
     "mcfs_uw_clock_part": {
       "textures": "textures/blocks/mcfs_uw_clock_part"
     },
+    "mcfs_uw_gate_frame": {
+      "textures": "textures/blocks/mcfs_uw_gate_frame"
+    },
     "mcfs_uw_post_tube": {
       "textures": "textures/blocks/mcfs_uw_post_tube"
+    },
+    "mcfs_uw_gate_0": {
+      "textures": "textures/blocks/mcfs_uw_gate_0"
+    },
+    "mcfs_uw_gate_1": {
+      "textures": "textures/blocks/mcfs_uw_gate_1"
+    },
+    "mcfs_uw_gate_2": {
+      "textures": "textures/blocks/mcfs_uw_gate_2"
+    },
+    "mcfs_uw_gate_3": {
+      "textures": "textures/blocks/mcfs_uw_gate_3"
+    },
+    "mcfs_uw_gate_4": {
+      "textures": "textures/blocks/mcfs_uw_gate_4"
+    },
+    "mcfs_uw_gate_5": {
+      "textures": "textures/blocks/mcfs_uw_gate_5"
     }
   }
 }

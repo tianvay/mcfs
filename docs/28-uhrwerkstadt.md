@@ -1,6 +1,6 @@
 # Uhrwerkstadt (Änderung M29)
 
-Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.5.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.5.2 (Grafik) ·
+Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.6.0 (Verhalten) + `mcportal_uhrwerk_rp` 0.6.0 (Grafik) ·
 im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM, noch nicht auf dem Familienserver**
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
@@ -46,8 +46,30 @@ einem Meer aus Dampf. Durchmesser rund 1.500 Blöcke (Radius 768).
   Fässer an der Tür; Erfinderviertel – Apparat mit Zahnrädern auf dem First, Kupferleitung quer über die Front.
 - **Alles ist zu Fuß erreichbar**, ohne Elytra – das prüft ein Test bei jeder Änderung (siehe unten).
 
-**Was die erste Fassung kann:** Die Stadt wird gebaut und lässt sich erkunden. `/uhrwerk` bringt Operatoren hin,
-`/uhrwerk heim` jeden zurück an den Ort des Aufbruchs, `/uhrwerk info` zeigt Viertel und Koordinaten. Beim Betreten
+**Das Uhrwerktor (seit 0.6.0): der Weg hinein für alle.** Jeder baut sich sein Tor selbst, wie beim Himmelstor:
+
+1. **Uhrwerktor-Rahmen** an der Werkbank: 8 Kupferbarren rundum, 1 Goldbarren in die Mitte – ergibt 4 Steine,
+   gebraucht werden 10 (altes Kupfer mit einem Schlüsselloch in jedem Stein).
+2. Daraus einen Rahmen um eine freie Öffnung bauen, **2 breit und 3 hoch**, in beliebiger Richtung; die Ecken
+   dürfen fehlen.
+3. **Aufziehschlüssel** an der Werkbank: Kupferbarren, Goldbarren und eine Uhr (ohne feste Anordnung).
+4. Mit dem Schlüssel in der Hand einen Rahmenstein benutzen: Der Schlüssel dreht sich dreimal, eine Glocke
+   schlägt, und in der Öffnung steht ein **bewegtes Bild der Stadt in der Abenddämmerung** – Uhrturm mit
+   leuchtendem Zifferblatt, rauchende Schlote, ein Luftschiff, und über die Hochbahn fährt ein Zug. Der
+   Schlüssel ist danach verbraucht.
+5. Zwei Sekunden im Tor stehen bleiben: Es bringt in die Stadt, auf den Platz vor dem Großen Uhrturm.
+
+Hinter dem Ankunftsplatz steht das **Tor nach Hause**, ein Kupferbogen mit einer kleinen Uhr darüber. Es ist
+immer offen und bringt jeden dorthin zurück, wo er aufgebrochen ist; wird sein Rahmen abgebaut, wächst er nach.
+Auch in der Stadt lässt sich ein eigenes Tor bauen, es führt ebenfalls zurück. Ein offenes Tor tickt leise und
+wirft ab und zu einen Funken. Bricht jemand einen Rahmenstein heraus, erlischt das Tor; zum Wiederöffnen braucht
+es einen neuen Schlüssel. Beide Rezepte kennt jeder, sobald er einen Kupferbarren in der Hand hatte. Beim ersten
+Betreten des Servers nach dem Einschalten bekommt jeder Spieler einmal die Bauanleitung in den Chat, `/uhrwerk tor`
+zeigt sie wieder.
+
+**Befehle:** `/uhrwerk tor` zeigt die Bauanleitung, `/uhrwerk heim` bringt jeden zurück an den Ort des
+Aufbruchs, `/uhrwerk info` zeigt Viertel und Koordinaten. `/uhrwerk` ohne Zusatz bringt Operatoren direkt in die
+Stadt, allen anderen zeigt es die Bauanleitung. Beim Betreten
 eines Viertels erscheint sein Name. Wer in den Dampf fällt, steht wieder dort, wo er zuletzt festen Boden hatte.
 
 **Uhrteile und schlafende Viertel (seit 0.5.0).** Die Große Uhr steht, weil ihr sechs Teile fehlen. Solange das
@@ -71,7 +93,7 @@ Die Altstadt, die Alleen bis zu den Brücken und der Ring der Hochbahn bleiben i
 nicht verloren: Es bleibt beim Tod im Inventar, lässt sich nicht als Block setzen, und der Fundort gibt es neu
 heraus, solange das Viertel schläft. `/uhrwerk info` zeigt, welche Viertel schon wach sind.
 
-**Was noch fehlt** (kommt in späteren Fassungen, die Blöcke dafür sind schon da): ein Weg hinein für alle Spieler,
+**Was noch fehlt** (kommt in späteren Fassungen, die Blöcke dafür sind schon da):
 Rohrpost als Schnellreise (je Viertel erst nach dem Einsetzen des
 Uhrteils), fahrende Loren und Halt am Bahnhof, Elytra-Sperre bis das Wetterwerk repariert ist, Aufzüge, Innenräume,
 Erfolge, Zurücksetzen im Portal.
@@ -89,16 +111,20 @@ Verhaltenspack `mcportal/minecraft-pack/mcportal_uhrwerk/`:
 | Datei | Inhalt |
 |---|---|
 | `dimensions/uhrwerk.json`, `biomes/uhrwerk.biome.json` | die leere Dimension `mcfs:uhrwerk` und ihr Biom |
-| `blocks/*.json` | elf eigene Blöcke (erzeugt von `tools/make_uhrwerk.py`) |
+| `blocks/*.json` | dreizehn eigene Blöcke (erzeugt von `tools/make_uhrwerk.py`), darunter Uhrwerktor-Rahmen (`gate_frame`) und das versteckte Torbild (`gate_sheet`) |
+| `items/aufziehschluessel.json`, `recipes/*.json` | der Aufziehschlüssel; Rezepte für Schlüssel und Rahmenstein |
+| `scripts/gateplan.js` | die Form eines Tors: Rahmen, Öffnung, Tor zu einem Block finden (ohne Spiel prüfbar) |
 | `scripts/core.js` | Maße, Blockliste, Puffer einer Region → Quader, Schienenformen |
 | `scripts/gen.js` | der Stadtplan: `planCity(seed)` (in Schritten), `regions(city)`, `regionJob(city, rx, rz)` |
 | `scripts/parts.js`, `scripts/landmarks.js` | Platten, Straßen, Brücken, Hochbahn, Bahnhöfe, Häuser; Uhrturm und Wahrzeichen |
-| `scripts/main.js` | Aufbau im Hintergrund, `/uhrwerk`, Viertel-Namen, Schutz vor dem Sturz in den Dampf |
-| `tests/gen.test.mjs`, `tests/survey.js` | sieben Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
+| `scripts/main.js` | Aufbau im Hintergrund, Uhrteile, Tore, `/uhrwerk`, Viertel-Namen, Schutz vor dem Sturz in den Dampf |
+| `tests/gen.test.mjs`, `tests/survey.js` | dreizehn Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
 
 Grafik-Pack `mcportal/minecraft-pack/mcportal_uhrwerk_rp/`: `textures/blocks/mcfs_uw_*.png`, `blocks.json`,
 `textures/terrain_texture.json`, `texts/`, `biomes/uhrwerk.client_biome.json` (Himmelsfarbe),
-`fogs/mcfs_uhrwerk_fog_setting.json` (warmer Dunst).
+`fogs/mcfs_uhrwerk_fog_setting.json` (warmer Dunst); für das Tor `textures/blocks/mcfs_uw_gate_0…5.png` (je Kachel
+64 Bilder untereinander), `textures/flipbook_textures.json`, `models/blocks/mcfs_uw_gate_sheet.geo.json`,
+`textures/items/mcfs_aufziehschluessel.png`, `textures/item_texture.json`.
 
 Werkzeuge: `mcportal/tools/make_uhrwerk.py` zeichnet die elf Texturen und schreibt die Blockdefinitionen (keine
 fremde Grafik); `mcportal/tools/uhrwerk_preview.mjs` malt die Stadt als Bilder, ohne dass ein Server läuft.
@@ -109,7 +135,7 @@ sieben nach dem Dampf stehen im Baumenü und lassen sich abbauen. Leerer Uhrsock
 Rohrpost-Röhre gehören zur Spielmechanik: unzerstörbar und nicht im Baumenü (damit auch nicht im Tab „Spenden“).
 
 ```bash
-python mcportal/tools/make_uhrwerk.py example/uhrwerk_blocks.png      # Texturen und Blöcke neu schreiben
+python mcportal/tools/make_uhrwerk.py example/uhrwerk_blocks.png example/uhrwerk_tor/torbild.gif   # Texturen, Blöcke, Tor neu schreiben
 node mcportal/tools/uhrwerk_preview.mjs example/uhrwerk               # 19 Bilder der Stadt
 node --test mcportal/minecraft-pack/mcportal_uhrwerk/tests/gen.test.mjs
 ```
@@ -210,6 +236,25 @@ Scheibe. Der Block Zifferblatt ist milchiges Glas (`render_method` `blend`, Deck
 0.5.2 weg, weil sie durch das Glas unruhig wirkten. Das gilt auch für die kleinen Hausuhren. Im Spiel angesehen:
 von außen bei Tag und Nacht, von innen aus der Uhrstube. `GEN_VERSION` 8.
 
+**0.6.0 (3.12.2026, das Uhrwerktor):** Aus fünf Entwürfen für das Bild, drei für den Rahmenstein und drei für den
+Schlüssel gewählt: Abenddämmerung, altes Kupfer mit Schlüsselloch, Kupferschlüssel mit Uhr. Aufbau wie beim
+Himmelstor (M27): Die Öffnung füllen sechs versteckte Blöcke `mcfs:gate_sheet` (Zustände `mcfs:tile` 0–5 und
+`mcfs:axis`), die zusammen ein Bild von 64 × 96 Pixeln zeigen; von hinten ist es als Ganzes gespiegelt. Das Bild
+ist ein Film aus 64 Bildern zu je 3 Ticks (9,6 s, ohne Sprung am Ende), gezeichnet von `gate_picture` in
+`tools/make_uhrwerk.py` – das Abspielen macht das Spiel beim Spieler, den Server kostet es nichts. Die Tore der Welt
+stehen in der Welt-Eigenschaft `uw:gates` (die letzten 60), der Ort des Aufbruchs je Spieler in `uw:return`, die
+einmalige Bauanleitung in `uw:told`. Alle zwei Sekunden sieht das Script nach den geladenen Toren (Rahmen ganz?
+ein Klick, ab und zu ein Funke), fünfmal je Sekunde, ob ein Spieler in einem Tor steht (zwei Blockabfragen je
+Spieler). Das Tor nach Hause zeichnet der Generator als Teil des Platzes (`HOME_GATE` in `landmarks.js`), das Bild
+setzt `main.js` hinein, sobald die Mitte steht. `GEN_VERSION` 9: Eine Stadt aus 0.5.x wird geleert und neu gesetzt.
+Die Entwürfe liegen (unversioniert) unter `example/uhrwerk_tor/`.
+
+Geprüft am 3.12.2026 auf der Test-VM, im Spiel angesehen: das Tor nach Hause steht offen auf dem Platz (Selbsttest:
+10 Rahmensteine, 6 Bildkacheln), ein eigenes Tor in einer anderen Dimension (über die Konsole gebaut und geöffnet)
+zeigt das bewegte Bild, die Reise durch das Tor hinein und durch das Tor nach Hause zurück an den Ort des Aufbruchs.
+**Nicht geprüft:** das Aufziehen mit dem Schlüssel per Rechtsklick und die beiden Rezepte an der Werkbank (bei der
+Fernsteuerung des Spiels nicht auslösbar), die Klänge, das Erlöschen eines Tors mit gebrochenem Rahmen.
+
 An der Konsole:
 
 ```
@@ -220,10 +265,11 @@ scriptevent mcfs:uhrwerk give <Spieler> <1-6>          das Uhrteil eines Viertel
 scriptevent mcfs:uhrwerk insert <1-6>                  das Teil eines Viertels einsetzen: das Viertel erwacht
 scriptevent mcfs:uhrwerk sleep <1-6|all>               ein Viertel schläft wieder ein (zum Ausprobieren)
 scriptevent mcfs:uhrwerk fx <Spieler> <Partikel>       einen Partikel vor einem Spieler zeigen
+scriptevent mcfs:uhrwerk gate <Spieler>                ein Tor vor einen Spieler bauen und öffnen (zum Ansehen)
 ```
 
 Log-Zeilen: `[mcportal-uhrwerk] {"v":1,…}` – `started`, `city: planned`, `build: start|progress|done|retry|error`,
-`travel`, `caught`, `part: taken|set`, `relight: done|error`.
+`travel`, `caught`, `part: taken|set`, `relight: done|error`, `gate: open|out|built`.
 
 ## Installation
 

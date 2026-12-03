@@ -46,7 +46,7 @@ const pt = ([x, z]) => ({ x, z });
 // A generator: the game runs it a few milliseconds per tick (yield = "may pause here"); makeCity() runs it in one go.
 export function* planCity(seed = 1) {
   const rnd = rng(seed * 7919 + 13), features = [];
-  const meta = { spawn: { x: 0, y: L0 + 1, z: 34 }, homeGate: { x: 0, y: L0 + 1, z: 44 }, stations: [], tubes: [], sockets: [], sources: [], landmarks: [], checks: [], rails: [], houses: 0, lots: 0 };
+  const meta = { spawn: { x: 0, y: L0 + 1, z: 34 }, homeGate: { ...LM.HOME_GATE }, stations: [], tubes: [], sockets: [], sources: [], landmarks: [], checks: [], rails: [], houses: 0, lots: 0 };
   const city = { seed, features, meta, index: new Map(), awake: [true, true, true, true, true, true] };
   // draw(b, awake); dyn: what it paints depends on which quarters are awake
   const add = (layer, [x0, z0, x1, z1], draw, dyn = false) => features.push({ layer, x0: Math.floor(x0), z0: Math.floor(z0), x1: Math.ceil(x1), z1: Math.ceil(z1), draw, dyn });
@@ -281,7 +281,7 @@ export function* planCity(seed = 1) {
   }
 
   // --- what the pack needs to know, and what the walking test visits ------------------------------------------------------------
-  check("spawn", meta.spawn.x, meta.spawn.y, meta.spawn.z, 0); check("gallery", 0, RAIL, -75); check("clock room", 0, LM.TOWER_STAGE, 7);
+  check("spawn", meta.spawn.x, meta.spawn.y, meta.spawn.z, 0); check("gate home", meta.homeGate.x, meta.homeGate.y, meta.homeGate.z, 0); check("gallery", 0, RAIL, -75); check("clock room", 0, LM.TOWER_STAGE, 7);
   for (let i = 0; i < 6; i++) { const p = polar(0, 0, 30 + i * 60, 4); meta.sockets.push({ quarter: i, x: p.x, y: LM.TOWER_STAGE, z: p.z }); check(`socket ${i}`, p.x, LM.TOWER_STAGE, p.z, 2); }
   const SRC = [[0, -9, 17], [0, -6, 1], [0, 8, 1], [0, 0, 1], [0, -7, 1], [0, 0, 1]];
   for (const q of Q) {

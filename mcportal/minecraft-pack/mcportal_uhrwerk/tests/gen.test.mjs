@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BLOCKS, KIND, REGION, WORLD_RADIUS, Y0, H, QUARTERS, makeCity, regions, genRegion, regionBuf, diffJob, touched } from "../scripts/gen.js";
-import { chain, railShape, BULB, LANTERN, LANTERN_H, GLOW, CAMPFIRE, SHROOM, MAGMA, LEAF, WATER, SOCKET, SOURCE, VOID, WOOL_RED } from "../scripts/core.js";
+import { chain, railShape, BULB, LANTERN, LANTERN_H, GLOW, CAMPFIRE, SHROOM, MAGMA, LEAF, WATER, SOCKET, SOURCE, VOID, WOOL_RED, GATE_FRAME, L0 } from "../scripts/core.js";
+import { findGate, frameBlocks, opening } from "../scripts/gateplan.js";
 import { survey, walk, railFaults } from "./survey.js";
 
 const sv = survey(1), { city } = sv;
@@ -49,7 +50,7 @@ test("ON FOOT: everything is reached from the spawn without an elytra - also wit
     assert.deepEqual(missed.map((c) => `${c.what} ${c.x},${c.y},${c.z}`), []);
   }
   const kinds = new Set(city.meta.checks.map((c) => c.what.split(" ")[0]));
-  for (const k of ["spawn", "gallery", "clock", "socket", "station", "tube", "part", "rest", "pier", "street", "door"]) assert.ok(kinds.has(k), k);
+  for (const k of ["spawn", "gate", "gallery", "clock", "socket", "station", "tube", "part", "rest", "pier", "street", "door"]) assert.ok(kinds.has(k), k);
   assert.ok(city.meta.checks.filter((c) => c.what === "door").length === city.meta.houses);
 });
 
@@ -134,4 +135,34 @@ test("SLEEP: every quarter has places where it shows that it is awake, inside th
     assert.ok(fx.length >= 10, `${q.id} ${fx.length}`);
     for (const [x, y, z] of fx) assert.ok(Math.hypot(x - q.x, z - q.z) < 184 && y > 100 && y < 200);
   }
+});
+
+test("GATE: a frame around 2 x 3 is found from any block of its opening, in both directions; a hole in the frame is not a gate", () => {
+  for (const axis of ["x", "z"]) {
+    const gate = { x: 10, y: 64, z: -7, axis }, key = (p) => `${p.x},${p.y},${p.z}`;
+    const frame = new Set(frameBlocks(gate).map(key));
+    const isFrame = (x, y, z) => frame.has(key({ x, y, z })), isAir = (x, y, z) => !isFrame(x, y, z) && y >= 64;
+    assert.equal(frame.size, 10);
+    assert.deepEqual(opening(gate).map((o) => o.tile).sort(), [0, 1, 2, 3, 4, 5]);
+    assert.equal(opening(gate).find((o) => o.y === gate.y + 2 && o.x === gate.x && o.z === gate.z).tile, 0, "tile 0 is the top one");
+    for (const o of opening(gate)) assert.deepEqual(findGate(isAir, isFrame, o, axis), gate, `${axis} from ${key(o)}`);
+    assert.equal(findGate(isAir, isFrame, opening(gate)[0], axis === "x" ? "z" : "x"), null, "the other direction");
+    for (const f of frameBlocks(gate)) {
+      const holed = (x, y, z) => isFrame(x, y, z) && key({ x, y, z }) !== key(f);
+      assert.equal(findGate((x, y, z) => !holed(x, y, z) && y >= 64, holed, opening(gate)[0], axis), null, `hole at ${key(f)}`);
+    }
+  }
+});
+
+test("GATE HOME: the gate on the square is a whole gate with a free opening, and one can walk through it", () => {
+  const h = city.meta.homeGate, bufs = new Map();
+  const at = (x, y, z) => {
+    const rx = Math.floor(x / REGION), rz = Math.floor(z / REGION), k = `${rx},${rz}`;
+    if (!bufs.has(k)) bufs.set(k, regionBuf(city, rx, rz, [false, false, false, false, false, false]));
+    return bufs.get(k).get(x, y, z);
+  };
+  const found = findGate((x, y, z) => at(x, y, z) === 0, (x, y, z) => at(x, y, z) === GATE_FRAME, { x: h.x, y: h.y, z: h.z }, h.axis);
+  assert.deepEqual(found, { x: h.x, y: h.y, z: h.z, axis: h.axis });
+  assert.equal(h.y, L0 + 1);
+  for (const dz of [-1, 1]) for (const o of opening(h)) assert.equal(at(o.x, o.y, o.z + dz), 0, "free in front and behind");
 });

@@ -29,6 +29,7 @@ export const DIAL = B("mcfs:dial"), HAND = B("mcfs:clock_hand"), GEAR = B("mcfs:
 // copper gear wheels one can see through; _r has its teeth half a tooth further, so two side by side mesh
 export const GEAR_CU = B("mcfs:gear_copper", null, "o"), GEAR_CU_R = B("mcfs:gear_copper_r", null, "o");
 export const SOCKET = B("mcfs:clock_socket"), SOURCE = B("mcfs:clock_part"), TUBE = B("mcfs:post_tube", null, "o");
+export const GATE_FRAME = B("mcfs:gate_frame"); // the stone of a gate; the picture in its opening is set by main.js
 // Names as the Bedrock server has them (compared with the server program of the test VM, 2026-12-02).
 // stone
 export const DEEP = mc("polished_deepslate"), DBRICK = mc("deepslate_bricks"), DTILE = mc("deepslate_tiles"), COBB = mc("cobbled_deepslate");

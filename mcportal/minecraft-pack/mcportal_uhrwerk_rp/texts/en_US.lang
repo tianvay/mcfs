@@ -8,4 +8,7 @@ tile.mcfs:gear_copper.name=Copper Gear
 tile.mcfs:gear_copper_r.name=Copper Gear (offset)
 tile.mcfs:clock_socket.name=Empty Clock Socket
 tile.mcfs:clock_part.name=Clock Part
+tile.mcfs:gate_frame.name=Clockwork Gate Frame
 tile.mcfs:post_tube.name=Pneumatic Tube
+tile.mcfs:gate_sheet.name=Clockwork Gate
+item.mcfs:aufziehschluessel=Wind-up Key

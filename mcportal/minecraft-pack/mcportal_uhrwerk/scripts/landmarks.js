@@ -1,12 +1,13 @@
 // Clockwork city - the tower in the middle and the one big thing of every quarter.
 // F is a frame (core.js): origin in the middle of the quarter, v pointing away from the tower, u to the right of that.
 import {
-  L0, AIR, BRASS, DIAL, HAND, GEAR, SOCKET, SOURCE, DEEP, DBRICK, DTILE, STONE, ANDE, BRICK, BLACK, CALC, CU, CU_CUT, CU_EXP, CU_WEA, CU_OXI,
+  L0, AIR, BRASS, DIAL, HAND, GEAR, SOCKET, SOURCE, GATE_FRAME, DEEP, DBRICK, DTILE, STONE, ANDE, BRICK, BLACK, CALC, CU, CU_CUT, CU_EXP, CU_WEA, CU_OXI,
   IRON, GOLD, ROD, FENCE, BARS, MAGMA, SHROOM, HAY, COAL, RAW_FE, RAW_CU, BARREL, WOOL_YEL, LOG_OAK, WALLS, GLASS, TINTED, SKY_GLASS, GLOW, LANTERN, CAMPFIRE, SPRUCE, DOAK, WOOL, WOOL_RED, T_WHITE, LEAF, LEAF_F, MOSS, WATER,
   STAIRS, STAIRS_U, SLABS, PANE, E, W, S, N, hash, toSeg,
 } from "./core.js";
 
 export const TOWER_STAGE = L0 + 1 + 54; // where one stands in the clock room
+export const HOME_GATE = { x: -1, y: L0 + 1, z: 44, axis: "x" }; // the gate home on the square, south of where one arrives
 
 /** The square: a dial inlaid in the paving, twelve marks, a gate home in the south. */
 export function square(b, R) {
@@ -21,8 +22,15 @@ export function square(b, R) {
     if (r > R - 5 && r <= R - 2 && Math.abs(((deg + 3) % 6) - 3) * r * Math.PI / 180 < 0.6) bl = CALC; // minute marks
     b.set(x, L0, z, bl); b.col(x, z, L0 + 1, L0 + 6, AIR);
   });
-  for (const x of [-3, 3]) b.col(x, 44, L0 + 1, L0 + 5, CU_CUT);       // the gate home: an arch, the pack fills it
-  b.box(-3, L0 + 6, 44, 3, L0 + 6, 44, CU_CUT); b.set(0, L0 + 7, 44, GLOW);
+  // The gate home (HOME_GATE): a frame of gate stone around an opening 2 wide and 3 high, in an arch of copper
+  // with a small clock above. main.js puts the picture into the opening and keeps the frame whole.
+  const g = HOME_GATE;
+  b.box(g.x - 1, L0, g.z, g.x + 2, L0 + 4, g.z, GATE_FRAME); b.box(g.x, L0 + 1, g.z, g.x + 1, L0 + 3, g.z, AIR);
+  // dark stone around the copper, so the frame and its picture stand out; brass on top, a lantern on each pillar
+  for (const x of [g.x - 2, g.x + 3]) { b.col(x, g.z, L0 + 1, L0 + 4, DBRICK); b.set(x, L0 + 5, g.z, BRASS); b.set(x, L0 + 6, g.z, LANTERN); }
+  b.box(g.x - 1, L0 + 5, g.z, g.x + 2, L0 + 5, g.z, BRASS);
+  b.box(g.x - 1, L0 + 6, g.z, g.x + 2, L0 + 6, g.z, DEEP); b.box(g.x, L0 + 6, g.z, g.x + 1, L0 + 6, g.z, DIAL);
+  b.box(g.x, L0 + 7, g.z, g.x + 1, L0 + 7, g.z, BRASS);
 }
 
 // The dial is a pane of milky glass in a brass rim (one can look out of the clock room through it); the hour marks sit

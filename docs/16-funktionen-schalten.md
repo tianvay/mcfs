@@ -28,7 +28,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Tagesaufgaben | `mcportal_daily` | – | keine Aufgaben; Serien und Stände bleiben in der Welt |
 | Grabsteine | `mcportal_graves` + Grafik | Grabstein (Wesen `mcfs:grave`) | **vorher alle Sachen abholen:** Ohne das Pack kennt Minecraft die Grabsteine nicht und verwirft sie üblicherweise mit Inhalt, sobald es sie lädt (nicht geprüft). Die Spielregel `keepinventory` nimmt das Portal schon mit dem Klick zurück ([Grabsteine](27-grabsteine.md#die-spielregel-keepinventory)) |
 | Himmelswelt | `mcportal_skybound` + Grafik | 53 Blöcke (darunter Himmelstor-Stein, die sechs Bänder des Regenbogens und die neun des abgeschalteten Himmelswals), sechs Fundstücke, Himmelsherz, Himmelsfunke, Regenbogenelytra, Himmelsbrief, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, der Regenbogen, Fundstücke, Himmelsherzen und Himmelsbriefe werden gelöscht**; Regenbogenelytren bleiben als unzerstörbare Elytren, aber mit violettem statt buntem Schimmer; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
-| Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | elf Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre), Dimension `mcfs:uhrwerk` | **die eigenen Blöcke der Stadt** verschwinden, sobald Minecraft die Chunks ohne das Pack lädt; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
+| Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | dreizehn Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre, Uhrwerktor-Rahmen, Uhrwerktor), Gegenstand Aufziehschlüssel, Dimension `mcfs:uhrwerk` | **die eigenen Blöcke der Stadt** verschwinden, sobald Minecraft die Chunks ohne das Pack lädt; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -80,7 +80,7 @@ Blöcke der Funktionen, die gerade laufen – mit Namen und Bild wie bei den Rez
 ## Abhängigkeiten zwischen den Funktionen
 
 Stand 2026-12-03 (bis M29). Bei jedem neuen Pack wird diese Liste ergänzt. Die Uhrwerkstadt (M29) hat nur die feste
-Bindung an ihr Grafik-Pack; lose Verbindungen zu anderen Packs gibt es in der ersten Fassung keine.
+Bindung an ihr Grafik-Pack; lose Verbindungen zu anderen Packs gibt es keine. Ihr Tor (seit 0.6.0) hat eigene Blöcke und einen eigenen Schlüssel; mit dem Himmelstor teilt es nur die Bauform, nicht den Code – beide Tore stehen auch nebeneinander, und jedes Pack lässt sich ohne das andere schalten.
 
 ### Fest: geht nur zusammen
 

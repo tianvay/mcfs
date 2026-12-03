@@ -8,4 +8,7 @@ tile.mcfs:gear_copper.name=Kupferzahnrad
 tile.mcfs:gear_copper_r.name=Kupferzahnrad (versetzt)
 tile.mcfs:clock_socket.name=Leerer Uhrsockel
 tile.mcfs:clock_part.name=Uhrteil
+tile.mcfs:gate_frame.name=Uhrwerktor-Rahmen
 tile.mcfs:post_tube.name=Rohrpost-Röhre
+tile.mcfs:gate_sheet.name=Uhrwerktor
+item.mcfs:aufziehschluessel=Aufziehschlüssel

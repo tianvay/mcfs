@@ -1,0 +1,122 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "mcfs:gate_sheet",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "mcfs:tile": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "mcfs:axis": [
+          "x",
+          "z"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.mcfs_uw_gate_sheet",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mcfs_uw_gate_0",
+          "render_method": "opaque",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:light_emission": 10,
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:map_color": "#e87846"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('mcfs:tile') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mcfs_uw_gate_1",
+              "render_method": "opaque",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('mcfs:tile') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mcfs_uw_gate_2",
+              "render_method": "opaque",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('mcfs:tile') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mcfs_uw_gate_3",
+              "render_method": "opaque",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('mcfs:tile') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mcfs_uw_gate_4",
+              "render_method": "opaque",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('mcfs:tile') == 5",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mcfs_uw_gate_5",
+              "render_method": "opaque",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('mcfs:axis') == 'z'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

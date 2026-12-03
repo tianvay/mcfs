@@ -30,6 +30,9 @@
   "mcfs:clock_part": {
     "sound": "amethyst_block"
   },
+  "mcfs:gate_frame": {
+    "sound": "copper"
+  },
   "mcfs:post_tube": {
     "sound": "glass"
   }

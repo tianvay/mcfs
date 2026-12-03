@@ -9,16 +9,18 @@
 // streets, railway, houses), this script places it once, region by region, in the background.
 // The six quarters sleep (dark and cold) until their clock part is carried into the tower and set into its
 // socket; then the quarter wakes: light, fire, water, leaves, airships, and small things in the air.
-// Pneumatic post, trains and a gate come later.
+// A gate everybody can build leads into the city (a frame of mcfs:gate_frame, opened with a wind-up key).
+// Pneumatic post and trains come later.
 import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, Player,
 } from "@minecraft/server";
+import { along, findGate, frameBlocks, opening } from "./gateplan.js";
 import { BLOCKS, L0, QUARTERS, REGION, SEA_Y, SLEEP_R, diffJob, planCity, regionJob, regions, touched } from "./gen.js";
 
 const TAG = "[mcportal-uhrwerk]";
 const DIM = "mcfs:uhrwerk";
 const SEED = 1;                    // the city was looked at with this seed (tools/uhrwerk_preview.mjs)
-const GEN_VERSION = 8;             // raise when gen.js changes what an existing world would get
+const GEN_VERSION = 9;             // raise when gen.js changes what an existing world would get
 const FALL_Y = SEA_Y - 6;          // below the steam the player is put back
 const READY_AFTER = 9;             // regions around the tower that must stand before anyone may travel
 const BATCH = 1500;                // boxes per tick
@@ -310,6 +312,11 @@ function sleep(i) {
 
 world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const { block, player, itemStack } = ev;
+  if (block.typeId === FRAME && itemStack?.typeId === KEY) { // the wind-up key in a gate stone
+    ev.cancel = true;
+    if (ev.isFirstEvent) system.run(() => { try { turnKey(player, block); } catch (e) { log({ error: errText(e), where: "key" }); } });
+    return;
+  }
   const holds = itemStack?.typeId === PART;
   if (holds) ev.cancel = true; // a clock part is never placed as a block
   if (block.dimension.id !== DIM || !city) return;
@@ -372,7 +379,7 @@ async function travelIn(player) {
   for (let waited = 0; waited < 60 && !town().getBlock(at); waited += 4) await system.waitTicks(4);
   player.teleport(s, { dimension: town(), facingLocation: { x: 0.5, y: s.y + 20, z: 0.5 } });
   player.playSound("portal.travel", { volume: 0.4 });
-  player.sendMessage("§6Willkommen in der Uhrwerkstadt. §7Vor dir steht der Große Uhrturm, sechs Alleen führen wie Zeiger in sechs Viertel. Die Viertel schlafen, bis ihr Uhrteil wieder im Turm sitzt. §f/uhrwerk info §7zeigt, wo du bist, §f/uhrwerk heim §7bringt dich zurück.");
+  player.sendMessage("§6Willkommen in der Uhrwerkstadt. §7Vor dir steht der Große Uhrturm, sechs Alleen führen wie Zeiger in sechs Viertel. Die Viertel schlafen, bis ihr Uhrteil wieder im Turm sitzt. §7Hinter dir steht das §fTor nach Hause§7. §f/uhrwerk info §7zeigt, wo du bist.");
   if (built < REGIONS.length) player.sendMessage(`§7Weiter draußen wird noch gebaut (${percent()} %).`);
   log({ travel: "in", player: player.name });
 }
@@ -407,7 +414,7 @@ function info(player) {
   player.sendMessage(lines.join("\n"));
 }
 
-/** Operators may travel with /uhrwerk while there is no gate yet. Where the game does not tell, everybody may. */
+/** Operators may also travel with /uhrwerk; everybody else builds a gate. Where the game does not tell, everybody may. */
 function isOperator(player) {
   try {
     const level = player.playerPermissionLevel;
@@ -421,17 +428,18 @@ function isOperator(player) {
 async function handle(player, what) {
   if (what === "" || what === "hin") {
     if (isOperator(player)) return travelIn(player);
-    return player.sendMessage("§7Der Weg in die Uhrwerkstadt wird noch gebaut. Bis dahin können nur Operatoren mit §f/uhrwerk§7 dorthin.");
+    return player.sendMessage(HOWTO);
   }
+  if (what === "tor") return player.sendMessage(HOWTO);
   if (what === "heim" || what === "home") return travelHome(player);
   if (what === "info") return info(player);
-  player.sendMessage("§7/uhrwerk §f(hin) §7| §fheim §7| §finfo");
+  player.sendMessage("§7/uhrwerk §ftor §7(so baust du ein Tor) | §fheim §7| §finfo");
 }
 
 system.beforeEvents.startup.subscribe((ev) => {
   ev.customCommandRegistry.registerCommand({
     name: "mcfs:uhrwerk",
-    description: "Uhrwerkstadt: /uhrwerk | heim | info",
+    description: "Uhrwerkstadt: /uhrwerk tor | heim | info",
     permissionLevel: CommandPermissionLevel.Any,
     optionalParameters: [{ name: "befehl", type: CustomCommandParamType.String }],
   }, (origin, what) => {
@@ -443,6 +451,157 @@ system.beforeEvents.startup.subscribe((ev) => {
     }));
     return { status: CustomCommandStatus.Success };
   });
+});
+
+// ---- the gate ----------------------------------------------------------------------------------------------------------
+// A frame of mcfs:gate_frame around an opening 2 wide and 3 high, anywhere, opened with a wind-up key. The opening is
+// then filled with six mcfs:gate_sheet blocks that together show the city at dusk. Standing in it for two seconds
+// travels: from anywhere into the city, from the city back to where the player set out.
+// The gates of the world are remembered (world property uw:gates) so broken ones can go out. The gate home on the
+// square of the city belongs to the city: it is always open, and its frame grows back.
+
+const FRAME = "mcfs:gate_frame", SHEET = "mcfs:gate_sheet", KEY = "mcfs:aufziehschluessel";
+const HOWTO = "§6So kommst du in die Uhrwerkstadt:\n"
+  + "§71. §fUhrwerktor-Rahmen §7an der Werkbank: 8 Kupferbarren rundum, 1 Goldbarren in die Mitte (ergibt 4, du brauchst 10).\n"
+  + "§72. Baue daraus einen Rahmen um eine freie Öffnung, §f2 breit und 3 hoch §7– wie ein Netherportal, die Ecken dürfen fehlen.\n"
+  + "§73. §fAufziehschlüssel §7an der Werkbank: Kupferbarren, Goldbarren und eine Uhr.\n"
+  + "§74. Mit dem Schlüssel in der Hand einen Rahmenstein benutzen – das Tor zieht sich auf. Stell dich hinein.";
+const gates = () => { try { return JSON.parse(world.getDynamicProperty("uw:gates") ?? "[]"); } catch { return []; } };
+const saveGates = (list) => world.setDynamicProperty("uw:gates", JSON.stringify(list.slice(-60)));
+const homeGate = () => (city ? { d: DIM, ...city.meta.homeGate, home: true } : null);
+const gateMid = (g) => ({ x: g.x + 0.5 + along(g.axis).x * 0.5, y: g.y + 1.5, z: g.z + 0.5 + along(g.axis).z * 0.5 });
+const sound = (dim, id, at, opts) => { try { dim.playSound(id, at, opts); } catch { /* not known to this server */ } };
+const frameWhole = (dim, g) => frameBlocks(g).every((f) => dim.getBlock(f)?.typeId === FRAME);
+function sparks(dim, g, n, id = "minecraft:electric_spark_particle") {
+  const d = along(g.axis);
+  for (let i = 0; i < n; i++) { try { dim.spawnParticle(id, { x: g.x + (d.x ? Math.random() * 2 : 0.5), y: g.y + Math.random() * 3, z: g.z + (d.z ? Math.random() * 2 : 0.5) }); } catch { /* not known */ } }
+}
+function setSheets(dim, g) {
+  for (const o of opening(g)) dim.setBlockPermutation(o, BlockPermutation.resolve(SHEET, { "mcfs:tile": o.tile, "mcfs:axis": g.axis }));
+}
+function remember(g) {
+  const list = gates().filter((o) => !(o.d === g.d && o.x === g.x && o.y === g.y && o.z === g.z));
+  list.push({ d: g.d, x: g.x, y: g.y, z: g.z, axis: g.axis });
+  saveGates(list);
+}
+
+/** The key turns three times, each click a little higher; then the picture stands in the opening and a bell strikes. */
+function openGate(dim, g, by) {
+  const mid = gateMid(g);
+  for (let k = 0; k < 3; k++) system.runTimeout(() => { sound(dim, "random.click", mid, { volume: 1, pitch: 0.8 + k * 0.25 }); sparks(dim, g, 4); }, k * 8);
+  system.runTimeout(() => {
+    try {
+      if (!frameWhole(dim, g)) return;
+      setSheets(dim, g);
+      if (!g.home) remember(g);
+      sound(dim, "beacon.activate", mid, { volume: 1 });
+      sound(dim, "block.bell.hit", mid, { volume: 0.9, pitch: 0.7 });
+      sparks(dim, g, 18); sparks(dim, g, 10, "minecraft:endrod");
+      log({ gate: "open", player: by, dim: dim.id, at: [g.x, g.y, g.z] });
+    } catch (e) { log({ error: errText(e), where: "open gate" }); }
+  }, 26);
+}
+
+function takeKey(player) {
+  const inv = player.getComponent("inventory")?.container;
+  if (!inv) return false;
+  for (const slot of [player.selectedSlotIndex, ...Array.from({ length: inv.size }, (_, i) => i)]) {
+    const stack = inv.getItem(slot);
+    if (stack?.typeId !== KEY) continue;
+    if (stack.amount > 1) { stack.amount -= 1; inv.setItem(slot, stack); } else inv.setItem(slot, undefined);
+    return true;
+  }
+  return false;
+}
+
+const winding = new Set(); // players whose key is turning right now (one use of the key sends several events)
+function turnKey(player, block) {
+  if (winding.has(player.id)) return;
+  const dim = block.dimension, l = block.location;
+  const isAir = (x, y, z) => dim.getBlock({ x, y, z })?.isAir === true, isFrame = (x, y, z) => dim.getBlock({ x, y, z })?.typeId === FRAME;
+  let gate = null, open = false;
+  for (const [dx, dy, dz] of [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
+    const at = { x: l.x + dx, y: l.y + dy, z: l.z + dz };
+    if (dim.getBlock(at)?.typeId === SHEET) open = true;
+    if (!isAir(at.x, at.y, at.z)) continue;
+    gate = findGate(isAir, isFrame, at, "x") ?? findGate(isAir, isFrame, at, "z");
+    if (gate) break;
+  }
+  if (!gate) return player.sendMessage(open ? "§7Dieses Tor ist schon aufgezogen. Stell dich hinein." : "§7Der Schlüssel dreht leer. Der Rahmen aus §fUhrwerktor-Rahmen§7 muss eine freie Öffnung umschließen, §f2 breit und 3 hoch§7 – wie ein Netherportal. Die Ecken dürfen fehlen.");
+  if (!takeKey(player)) return;
+  gate.d = dim.id;
+  winding.add(player.id);
+  system.runTimeout(() => winding.delete(player.id), 30);
+  try { player.onScreenDisplay.setActionBar("§6Das Uhrwerk läuft an …"); } catch { /* fine */ }
+  openGate(dim, gate, player.name);
+  system.runTimeout(() => {
+    try { player.sendMessage(dim.id === DIM ? "§6Das Uhrwerktor ist offen. §7Bleib einen Moment darin stehen: Es bringt dich dorthin zurück, wo du aufgebrochen bist." : "§6Das Uhrwerktor ist offen. §7Bleib einen Moment darin stehen: Es bringt dich in die Uhrwerkstadt."); } catch { /* left */ }
+  }, 30);
+}
+
+// Every two seconds: an open gate ticks and throws a spark now and then; a gate whose frame was broken goes out.
+let tock = false;
+function tendGate(g) { // false: the gate is gone
+  let dim;
+  try { dim = world.getDimension(g.d); } catch { return true; } // a dimension of a pack that is switched off
+  if (!dim.getBlock({ x: g.x, y: g.y, z: g.z })) return true;   // not loaded: nothing to say
+  if (!frameWhole(dim, g)) {
+    if (!g.home) {
+      for (const o of opening(g)) if (dim.getBlock(o)?.typeId === SHEET) dim.setBlockType(o, "minecraft:air");
+      sound(dim, "random.fizz", gateMid(g), { volume: 0.6 });
+      log({ gate: "out", dim: g.d, at: [g.x, g.y, g.z] });
+      return false;
+    }
+    for (const f of frameBlocks(g)) if (dim.getBlock(f)?.typeId !== FRAME) dim.setBlockType(f, FRAME);
+  }
+  if (g.home && opening(g).some((o) => dim.getBlock(o)?.typeId !== SHEET)) setSheets(dim, g);
+  sound(dim, "random.click", gateMid(g), { volume: 0.25, pitch: tock ? 1.7 : 1.3 });
+  if (Math.random() < 0.5) sparks(dim, g, 1);
+  return true;
+}
+system.runInterval(() => {
+  try {
+    tock = !tock;
+    const list = gates(), keep = list.filter(tendGate), home = homeGate();
+    if (keep.length !== list.length) saveGates(keep);
+    if (home && built >= Math.min(READY_AFTER, REGIONS.length)) tendGate(home);
+  } catch (e) { log({ error: errText(e), where: "gates" }); }
+}, 40);
+
+// Standing in a gate: the works wind up for two seconds, then the journey. After arriving a gate rests until the
+// player has left it.
+const inGate = new Map(); // player id -> { ticks, rest }
+system.runInterval(() => {
+  for (const p of world.getPlayers()) {
+    try {
+      const l = p.location, at = { x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) };
+      const inside = p.dimension.getBlock(at)?.typeId === SHEET || p.dimension.getBlock({ x: at.x, y: at.y + 1, z: at.z })?.typeId === SHEET;
+      const st = inGate.get(p.id) ?? { ticks: 0, rest: false };
+      inGate.set(p.id, st);
+      if (!inside) { st.ticks = 0; st.rest = false; continue; }
+      if (st.rest) continue;
+      if (st.ticks === 0) p.playSound("portal.trigger", { volume: 0.4 });
+      if (st.ticks % 10 === 0) p.playSound("random.click", { volume: 0.8, pitch: 0.9 + st.ticks / 40 });
+      st.ticks += 5;
+      if (st.ticks < 40) continue;
+      st.ticks = 0; st.rest = true;
+      if (p.dimension.id === DIM) travelHome(p);
+      else travelIn(p).catch((e) => log({ error: errText(e), where: "gate" }));
+    } catch (e) { log({ error: errText(e), where: "in gate" }); }
+  }
+}, 5);
+
+// Everybody is told once how the way into the city works (player property uw:told).
+world.afterEvents.playerSpawn.subscribe((ev) => {
+  if (!ev.initialSpawn) return;
+  const player = ev.player;
+  system.runTimeout(() => {
+    try {
+      if (!player.isValid || player.getDynamicProperty("uw:told")) return;
+      player.setDynamicProperty("uw:told", 1);
+      player.sendMessage(`§6Neu: die Uhrwerkstadt. §7Eine Stadt wie ein Zifferblatt über einem Meer aus Dampf – und das Tor dorthin baust du selbst.\n${HOWTO}\n§8/uhrwerk tor zeigt das noch einmal.`);
+    } catch (e) { log({ error: errText(e), where: "told" }); }
+  }, 300);
 });
 
 // ---- quarters: their name on the screen; and where a player last stood safely -----------------------------------------
@@ -489,6 +648,7 @@ system.runInterval(() => {
 //   scriptevent mcfs:uhrwerk insert <1-6>              set the part of a quarter into the tower: the quarter wakes
 //   scriptevent mcfs:uhrwerk sleep <1-6|all>           a quarter falls asleep again (for trying it out)
 //   scriptevent mcfs:uhrwerk fx <player> <particle>    show a particle in front of a player
+//   scriptevent mcfs:uhrwerk gate <player>             build a gate in front of a player and open it
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   if (ev.id !== "mcfs:uhrwerk") return;
   const [what, ...n] = ev.message.split(" ");
@@ -505,6 +665,11 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       r.unknown = [...new Set(unknown)];
       r.awake = state().map((on) => (on ? 1 : 0)).join("");
       try { r.item = new ItemStack(PART, 1).typeId; } catch (e) { r.item = "?" + errText(e); }
+      try {
+        const h = homeGate();
+        r.gate = { key: new ItemStack(KEY, 1).typeId, frame: BlockPermutation.resolve(FRAME).type.id, sheet: BlockPermutation.resolve(SHEET, { "mcfs:tile": 5, "mcfs:axis": "z" }).type.id,
+          home: [frameBlocks(h).filter((f) => dim.getBlock(f)?.typeId === FRAME).length, opening(h).filter((o) => dim.getBlock(o)?.typeId === SHEET).length], known: gates().length };
+      } catch (e) { r.gate = "?" + errText(e); }
       try { world.tickingAreaManager.removeTickingArea("uhrwerk_test"); } catch { /* fine */ }
       return log(r);
     }
@@ -525,6 +690,16 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       if (!player) return log({ fx: "no such player" });
       const l = player.location, v = player.getViewDirection();
       try { for (let k = 0; k < 12; k++) player.dimension.spawnParticle(n[1], { x: l.x + v.x * 4 + Math.random() - 0.5, y: l.y + 1.6 + v.y * 4 + Math.random() - 0.5, z: l.z + v.z * 4 + Math.random() - 0.5 }); return log({ fx: n[1], ok: true }); } catch (e) { return log({ fx: n[1], error: errText(e) }); }
+    }
+    if (what === "gate" && n.length === 1) { // a gate in front of a player, opened as if with a key (a key cannot be used from the console)
+      const player = world.getPlayers().find((p) => p.name === n[0]);
+      if (!player) return log({ gate: "no such player" });
+      const l = player.location, v = player.getViewDirection(), dim = player.dimension, east = Math.abs(v.x) > Math.abs(v.z);
+      const g = { d: dim.id, axis: east ? "z" : "x", x: Math.floor(l.x) + (east ? Math.sign(v.x) * 4 : -1), y: Math.floor(l.y), z: Math.floor(l.z) + (east ? -1 : Math.sign(v.z) * 4) };
+      for (const o of opening(g)) dim.setBlockType(o, "minecraft:air");
+      for (const f of frameBlocks(g)) dim.setBlockType(f, FRAME);
+      openGate(dim, g, "console");
+      return log({ gate: "built", at: [g.x, g.y, g.z], axis: g.axis });
     }
     if (what === "tp" && n.length === 4) {
       const player = world.getPlayers().find((p) => p.name === n[0]);

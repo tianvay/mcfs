@@ -2,17 +2,17 @@
   "format_version": 2,
   "header": {
     "name": "Family Portal Uhrwerkstadt",
-    "description": "Uhrwerkstadt: eine Stadt wie ein Zifferblatt über einem Meer aus Dampf - Großer Uhrturm, sechs Viertel, Hochbahn. Die Viertel schlafen, bis ihr Uhrteil wieder im Uhrturm sitzt.",
+    "description": "Uhrwerkstadt: eine Stadt wie ein Zifferblatt über einem Meer aus Dampf - Großer Uhrturm, sechs Viertel, Hochbahn. Hinein führt ein Tor zum Selberbauen (Uhrwerktor-Rahmen, Aufziehschlüssel). Die Viertel schlafen, bis ihr Uhrteil wieder im Uhrturm sitzt.",
     "uuid": "4b69bbb1-6c0b-4022-8e1e-9930d8bbe794",
-    "version": [0, 5, 2],
+    "version": [0, 6, 0],
     "min_engine_version": [1, 26, 60]
   },
   "modules": [
-    { "type": "data", "uuid": "52cda0cf-503d-4cc4-92f0-d0dd393cf45e", "version": [0, 5, 2] },
-    { "type": "script", "language": "javascript", "uuid": "1399908c-8d77-4bb1-a168-d7831d40bcce", "version": [0, 5, 2], "entry": "scripts/main.js" }
+    { "type": "data", "uuid": "52cda0cf-503d-4cc4-92f0-d0dd393cf45e", "version": [0, 6, 0] },
+    { "type": "script", "language": "javascript", "uuid": "1399908c-8d77-4bb1-a168-d7831d40bcce", "version": [0, 6, 0], "entry": "scripts/main.js" }
   ],
   "dependencies": [
     { "module_name": "@minecraft/server", "version": "@SERVER_API@" },
-    { "uuid": "b852e695-9a37-4e23-bf94-1e1c46ad8700", "version": [0, 5, 2] }
+    { "uuid": "b852e695-9a37-4e23-bf94-1e1c46ad8700", "version": [0, 6, 0] }
   ]
 }
