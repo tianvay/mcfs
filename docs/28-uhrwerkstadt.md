@@ -1,6 +1,6 @@
 # Uhrwerkstadt (Änderung M29)
 
-Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.8.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.8.2 (Grafik) ·
+Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.9.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.9.2 (Grafik) ·
 im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM, noch nicht auf dem Familienserver**
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
@@ -142,6 +142,28 @@ Blöcke entfernt und nie näher als 14 Blöcke an irgendeinem Spieler. Weit weg 
 sie von selbst. Wacht ein Viertel auf, verschwinden seine Feinde sofort mit einem Funken. Zum Ausprobieren gibt es
 im Kreativ-Inventar für jedes Wesen ein Spawn-Ei.
 
+**Dunst über schlafenden Vierteln (seit 0.9.0).** Wer ein schlafendes Viertel betritt, steht in dichtem Dunst: Die
+Sicht reicht nur 38 bis 46 Blöcke, dahinter verschwinden Häuser und Wahrzeichen. Sitzt das Uhrteil im Turm, reißt der
+Dunst auf und das Viertel hat die weite Sicht der Altstadt. Auf den Brücken zwischen den Vierteln liegt kein Dunst.
+Kosten für den Server: ein Befehl je Spieler beim Wechsel des Gebiets (`fog @s push …`), sonst nichts – gezeichnet
+wird beim Spieler.
+
+Die Farbe hängt von der Grafik-Einstellung des Spielers ab:
+
+- **Ohne Lebendige Grafik** hat jedes Viertel seine eigene Dunstfarbe: Wetterwerk blaugrau, Gießerei rußig,
+  Kanalviertel grünlich-trüb, Glashaus-Garten fahl, Luftschiffhafen grau, Erfinderviertel violett
+  (`scripts/haze.js`; daraus die Dateien `fogs/mcfs_uhrwerk_<viertel>_fog_setting.json`).
+- **Mit Lebendiger Grafik** nimmt das Spiel die Dunstfarbe nicht aus der Nebel-Datei, sondern vom Horizont der
+  Atmosphäre: Der Dunst ist dann in allen schlafenden Vierteln gleich gefärbt und wechselt mit der Tageszeit
+  (mittags stahlgrau, nachmittags sandfarben, nachts fast schwarz). Eine eigene Farbe je Viertel geht dort nicht –
+  die Atmosphäre gilt je Biom, und die Stadt ist ein einziges Biom.
+
+**Eigene Atmosphäre (seit 0.9.1).** Der Horizont des Spiels ist mittags weiß; über der Stadt blich das den Himmel aus
+und machte dichten Dunst zu einer weißen Wand (so in 0.5.0 und in der ersten Fassung von 0.9.0 gesehen). Die Stadt
+bringt deshalb `atmospherics/mcfs_uhrwerk_atmospherics.json` mit (stahlgrauer Horizont am Mittag, dunkleres Blau im
+Zenit) und nennt sie in `biomes/uhrwerk.client_biome.json` (`minecraft:atmosphere_identifier`). Das wirkt nur mit
+Lebendiger Grafik und nur in dieser Dimension.
+
 ## Warum
 
 Die Familie wollte nach der Himmelswelt eine zweite, ganz andere Welt: gebaut statt gewachsen, zum Laufen und
@@ -163,12 +185,13 @@ Verhaltenspack `mcportal/minecraft-pack/mcportal_uhrwerk/`:
 | `scripts/parts.js`, `scripts/landmarks.js` | Platten, Straßen, Brücken, Hochbahn, Bahnhöfe, Häuser; Uhrturm und Wahrzeichen |
 | `scripts/main.js` | Aufbau im Hintergrund, Uhrteile, Tore, `/uhrwerk`, Viertel-Namen, Schutz vor dem Sturz in den Dampf |
 | `entities/uw_*.json`, `loot_tables/entities/mcfs_uw_foe.json` | die 23 Wesen (erzeugt von `tools/make_uhrwerk_fauna.py` aus Mojangs `bedrock-samples`: Verhalten des Spieltiers, eigene Größe, Familien `mcfs_uw`, `mcfs_uw_foe`/`mcfs_uw_friend`); was Feinde fallen lassen |
+| `scripts/haze.js` | welcher Dunst wo liegt, Farbe und Reichweite je Viertel (ohne Spiel prüfbar) |
 | `scripts/fauna.js`, `scripts/fauna_game.js` | wer wo lebt und wie viele (ohne Spiel prüfbar); das Bevölkern und Wegräumen im Spiel |
-| `tests/gen.test.mjs`, `tests/survey.js` | fünfzehn Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
+| `tests/gen.test.mjs`, `tests/survey.js` | sechzehn Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
 
 Grafik-Pack `mcportal/minecraft-pack/mcportal_uhrwerk_rp/` (für die Wesen: `entity/uw_*.entity.json`, `models/entity/mcfs_uw_*.geo.json`, `textures/entity/mcfs_uw_*.png`, `animations/mcfs_uw_fauna.animation.json`, `render_controllers/mcfs_uw_fauna.render_controllers.json` – alles erzeugt, nichts von Hand): `textures/blocks/mcfs_uw_*.png`, `blocks.json`,
 `textures/terrain_texture.json`, `texts/`, `biomes/uhrwerk.client_biome.json` (Himmelsfarbe),
-`fogs/mcfs_uhrwerk_fog_setting.json` (warmer Dunst); für das Tor `textures/blocks/mcfs_uw_gate_0…5.png` (je Kachel
+`fogs/mcfs_uhrwerk_fog_setting.json` (warmer Dunst), sechs `fogs/mcfs_uhrwerk_<viertel>_fog_setting.json` (Dunst der schlafenden Viertel), `atmospherics/mcfs_uhrwerk_atmospherics.json` (Himmel und Dunstfarbe mit Lebendiger Grafik); für das Tor `textures/blocks/mcfs_uw_gate_0…5.png` (je Kachel
 64 Bilder untereinander), `textures/flipbook_textures.json`, `models/blocks/mcfs_uw_gate_sheet.geo.json`,
 `textures/items/mcfs_aufziehschluessel.png`, `textures/item_texture.json`.
 
@@ -318,6 +341,17 @@ Aufwachen im Spiel (nur als Test ohne Spiel), Zähmen der Katzen, Kanalotter im 
 die Kosten auf dem schwachen Familien-Laptop. Bekannte Grenzen: Jungtiere sehen aus wie ausgewachsene; eine
 gezähmte Katze sitzt nicht sichtbar; was ein Zombie-artiges Wesen in der Hand oder als Rüstung trägt, wird nicht
 gezeichnet; es gibt keine Angriffsbewegung.
+
+**0.9.2 (3.12.2026, Dunst und Atmosphäre):** Die erste Fassung (0.9.0) war mittags mit Lebendiger Grafik eine weiße
+Wand, auch mit dunkler Farbe und sogar mit dem dunkelroten Nether-Dunst des Spiels – so zeigte sich, dass die Farbe
+dort vom Horizont der Atmosphäre kommt. Mit eigener Atmosphäre auf der Test-VM angesehen (Lebendige Grafik an):
+schlafendes Wetterwerk von oben bei Mittag und Nachmittag, von der Straße bei Mittag und Nacht, Kanalviertel von der
+Straße, Altstadt bei Mittag (Himmel jetzt stahlblau statt weiß). Ohne Lebendige Grafik war der Dunst mit 52 bis 64 Blöcken Reichweite (0.9.0/0.9.1) kaum als Nebel zu erkennen
+(Rückmeldung: „ohne vibrant visuals sehe ich keinen nebel“); seit 0.9.2 reicht er 38 bis 46 Blöcke. So ohne Lebendige
+Grafik bei Mittag angesehen: Wetterwerk (blaugrau) und Erfinderviertel (violett, Häuser nur noch als Schatten).
+**Nicht geprüft:** die übrigen vier Farben ohne Lebendige Grafik, der dichtere Dunst (0.9.2) mit Lebendiger Grafik,
+das Aufreißen beim Einsetzen eines Uhrteils im Spiel (nur als Test ohne Spiel), Regen, die
+Übergänge an der Viertelgrenze zu Fuß, Sonnenauf- und -untergang.
 
 An der Konsole:
 

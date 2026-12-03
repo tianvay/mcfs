@@ -17,6 +17,7 @@ import {
 } from "@minecraft/server";
 import { along, findGate, frameBlocks, opening } from "./gateplan.js";
 import { startFauna } from "./fauna_game.js";
+import { HAZE_TAG, hazeAt } from "./haze.js";
 import { BLOCKS, L0, QUARTERS, REGION, SEA_Y, SLEEP_R, diffJob, planCity, regionJob, regions, touched } from "./gen.js";
 
 const TAG = "[mcportal-uhrwerk]";
@@ -578,6 +579,8 @@ system.runInterval(() => {
   for (const p of world.getPlayers()) {
     try {
       const l = p.location, at = { x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) };
+      const range = p.dimension.heightRange; // above or below the world there is no block to ask for
+      if (at.y < range.min || at.y + 1 >= range.max) { inGate.delete(p.id); continue; }
       const inside = p.dimension.getBlock(at)?.typeId === SHEET || p.dimension.getBlock({ x: at.x, y: at.y + 1, z: at.z })?.typeId === SHEET;
       const st = inGate.get(p.id) ?? { ticks: 0, rest: false };
       inGate.set(p.id, st);
@@ -607,9 +610,12 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
   }, 300);
 });
 
-// ---- quarters: their name on the screen; and where a player last stood safely -----------------------------------------
+// ---- quarters: their name on the screen, their haze; and where a player last stood safely -----------------------------
+// A sleeping quarter lies under a dense haze of its own colour (haze.js; the files are in fogs/ of the graphics pack).
+// It is one entry on the player's fog stack, set when it changes - the server does nothing in between.
 
 const where = new Map(); // player id -> name of the quarter they stand in
+const hazed = new Map(); // player id -> the haze that is set for them (null: the haze of the dimension)
 const safe = new Map();  // player id -> last place on solid ground in the city
 
 system.runInterval(() => {
@@ -617,7 +623,14 @@ system.runInterval(() => {
   for (const p of world.getPlayers()) {
     here.add(p.id);
     try {
-      if (p.dimension.id !== DIM) { where.delete(p.id); continue; }
+      const inTownNow = p.dimension.id === DIM;
+      const haze = inTownNow ? hazeAt(p.location.x, p.location.z, QUARTERS, state()) : null;
+      if (!hazed.has(p.id) || hazed.get(p.id) !== haze) { // also once for everybody who comes in: nothing is left over
+        hazed.set(p.id, haze);
+        p.runCommand(`fog @s remove ${HAZE_TAG}`);
+        if (haze) p.runCommand(`fog @s push ${haze} ${HAZE_TAG}`);
+      }
+      if (!inTownNow) { where.delete(p.id); continue; }
       const l = p.location, q = quarterAt(l.x, l.z), qi = QUARTERS.indexOf(q), on = qi >= 0 && state()[qi];
       if (p.isOnGround && l.y > SEA_Y + 4) safe.set(p.id, { x: l.x, y: l.y + 0.2, z: l.z });
       if (where.get(p.id) !== q.name) {
@@ -627,6 +640,7 @@ system.runInterval(() => {
     } catch (e) { log({ error: errText(e), where: "quarter" }); }
   }
   for (const id of where.keys()) if (!here.has(id)) { where.delete(id); safe.delete(id); } // left the server
+  for (const id of hazed.keys()) if (!here.has(id)) hazed.delete(id);
 }, 20);
 
 // ---- never lose a player to the steam ----------------------------------------------------------------------------------

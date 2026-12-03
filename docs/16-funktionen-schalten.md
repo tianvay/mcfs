@@ -96,7 +96,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_shop` | `mcportal_shop_rp` | Bilder der Gegenstände; Modell und Nebel des Taucherhelms (Shop 1.3.0 braucht Grafik 1.1.0) |
 | `mcportal_graves` | `mcportal_graves_rp` | Modell und die zwei Texturen des Grabsteins (voll, leer), Text am Interaktions-Knopf |
 | `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, der fahle und der farbige Dunst der Reiche, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Regenbogen-Schimmer der Regenbogenelytra (ersetzt dafür die Elytra-Definition des Spiels), Namen, Dunst der sechs Reiche |
-| `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der dreizehn Blöcke, Himmelsfarbe und Dunst der Stadt, Modelle und Texturen der 23 Wesen (ohne das Grafik-Pack sind sie unsichtbar) |
+| `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der dreizehn Blöcke, Himmelsfarbe, Atmosphäre und Dunst der Stadt (auch der dichte Dunst der schlafenden Viertel), Modelle und Texturen der 23 Wesen (ohne das Grafik-Pack sind sie unsichtbar) |
 
 Alle Grafik-Packs sind für Lebendige Grafik gekennzeichnet ([M30](29-lebendige-grafik.md)). Ein einziges aktives
 Grafik-Pack ohne das Kennzeichen sperrt den Schalter für die ganze Welt.

@@ -6,6 +6,7 @@ import { chain, railShape, BULB, LANTERN, LANTERN_H, GLOW, CAMPFIRE, SHROOM, MAG
 import { findGate, frameBlocks, opening } from "../scripts/gateplan.js";
 import { AREAS, AREA_R, KINDS, NEAR_MAX, areaAt, herdSize, isFree, mayStay, pickKind, room } from "../scripts/fauna.js";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { HAZES, hazeAt, hazeId } from "../scripts/haze.js";
 import { survey, walk, railFaults } from "./survey.js";
 
 const sv = survey(1), { city } = sv;
@@ -205,4 +206,22 @@ test("FAUNA: foes only where a quarter sleeps, peaceful ones only where it is aw
   assert.ok(mayStay(true, 1, one) && !mayStay(true, 3, one) && !mayStay(true, 0, one) && !mayStay(true, -1, one), "foes");
   assert.ok(mayStay(false, 3, one) && mayStay(false, 0, one) && mayStay(false, -1, one) && !mayStay(false, 1, one), "friends");
   assert.equal(room(NEAR_MAX, 0), 0); assert.equal(room(0, 0), NEAR_MAX); assert.equal(herdSize("uhrwerk_kobold", 1, 0.99), 1);
+});
+
+test("HAZE: a sleeping quarter has its own haze, an awake one, the old town and the bridges have none; every haze has its file", () => {
+  const NONE = QUARTERS.map(() => false);
+  assert.deepEqual(Object.keys(HAZES).sort(), QUARTERS.map((q) => q.id).sort());
+  assert.equal(hazeAt(0, 40, QUARTERS, NONE), null, "old town");
+  QUARTERS.forEach((q, i) => {
+    assert.equal(hazeAt(q.x, q.z, QUARTERS, NONE), hazeId(q.id));
+    assert.equal(hazeAt(q.x, q.z, QUARTERS, NONE.map((_, j) => j === i)), null, "awake");
+    assert.equal(hazeAt(q.x / 2, q.z / 2, QUARTERS, NONE), null, "on the bridge");
+    const file = new URL(`../../mcportal_uhrwerk_rp/fogs/mcfs_uhrwerk_${q.id}_fog_setting.json`, import.meta.url);
+    const fog = JSON.parse(readFileSync(file, "utf8"))["minecraft:fog_settings"];
+    assert.equal(fog.description.identifier, hazeId(q.id));
+    assert.equal(fog.distance.air.fog_color, HAZES[q.id].colour);
+    assert.equal(fog.distance.air.fog_end, HAZES[q.id].end);
+    const [r, g, b] = [1, 3, 5].map((n) => parseInt(HAZES[q.id].colour.slice(n, n + 2), 16));
+    assert.ok(Math.max(r, g, b) <= 112, `${q.id}: a pale haze turns the day white`);
+  });
 });
