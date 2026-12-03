@@ -1,0 +1,11 @@
+tile.mcfs:steam.name=Steam
+tile.mcfs:brass_plate.name=Brass Plate
+tile.mcfs:rivet_plate.name=Riveted Plate
+tile.mcfs:dial.name=Clock Dial
+tile.mcfs:clock_hand.name=Clock Hand
+tile.mcfs:gear.name=Gear
+tile.mcfs:gear_copper.name=Copper Gear
+tile.mcfs:gear_copper_r.name=Copper Gear (offset)
+tile.mcfs:clock_socket.name=Empty Clock Socket
+tile.mcfs:clock_part.name=Clock Part
+tile.mcfs:post_tube.name=Pneumatic Tube

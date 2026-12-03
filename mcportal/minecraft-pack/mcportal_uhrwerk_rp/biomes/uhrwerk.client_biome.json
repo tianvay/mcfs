@@ -1,0 +1,13 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:client_biome": {
+    "description": { "identifier": "mcfs:uhrwerk" },
+    "components": {
+      "minecraft:sky_color": { "sky_color": "#93aecb" },
+      "minecraft:fog_appearance": { "fog_identifier": "mcfs:uhrwerk" },
+      "minecraft:water_appearance": { "surface_color": "#3f8f8a" },
+      "minecraft:grass_appearance": { "color": "#7a9a4c" },
+      "minecraft:foliage_appearance": { "color": "#6f8f44" }
+    }
+  }
+}

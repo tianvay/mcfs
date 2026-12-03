@@ -1,0 +1,257 @@
+# Uhrwerkstadt (Änderung M29)
+
+Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.5.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.5.2 (Grafik) ·
+im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM, noch nicht auf dem Familienserver**
+
+> **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
+> ausgeschaltet**. Einschalten: Portal → Tab „Funktionen“ → „Uhrwerkstadt“ → Schalter, dann der angebotene Neustart.
+> Erst dann entsteht die Dimension. Sie lässt sich danach nicht mehr rückstandslos aus der Welt nehmen
+> ([Installation](15-installation.md), [Funktionen schalten](16-funktionen-schalten.md#zusammenspiel-mit-den-scripts)).
+>
+> **Abhängigkeiten:** `mcportal_uhrwerk` braucht sein Grafik-Pack `mcportal_uhrwerk_rp` (im Manifest), dort liegen
+> die Texturen und Namen der elf eigenen Blöcke und der Dunst der Stadt. Andere Packs braucht es nicht, und kein
+> anderes Pack baut darauf auf – auch nicht die Himmelswelt (M27) oder die Grabsteine (M28); die drei haben nichts
+> miteinander zu tun. **Einzeln entfernen geht nicht folgenlos:** Ohne das Pack löscht Minecraft die eigenen Blöcke
+> der Stadt (Dampf, Messingplatten, Nietenblech, Zifferblätter, Zeiger, Zahnräder aus Messing und Kupfer, Sockel, Uhrteile, Rohrpost-Röhren),
+> sobald es die Chunks lädt; alles aus Blöcken des Spiels bleibt stehen. Übersicht:
+> [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
+
+## Was
+
+Eine zweite eigene Dimension `mcfs:uhrwerk`: eine Stadt, die von oben wie ein Zifferblatt aussieht, auf Platten über
+einem Meer aus Dampf. Durchmesser rund 1.500 Blöcke (Radius 768).
+
+- In der Mitte der **Große Uhrturm** mit dem Uhrenraum und sechs leeren Sockeln, darum die Altstadt.
+- Sechs **Viertel**, wo auf der Uhr 1, 3, 5, 7, 9 und 11 stünden: Wetterwerk, Gießerei, Kanalviertel,
+  Glashaus-Garten, Luftschiffhafen, Erfinderviertel. Jedes hat ein Wahrzeichen und den Fundort eines Uhrteils
+  (Sturmfeder, Großes Zahnrad, Ankerhemmung, Uhrglas, Zeiger, Pendel).
+- Sechs **Alleen** führen wie Zeiger vom Turm in die Viertel, mit Rastplatz auf halbem Weg.
+- Eine **Hochbahn**: die Ringbahn durch alle sechs Bahnhöfe und sechs Zeigerbahnen vom Turm hinaus.
+- Rund 1.100 Häuser entlang der Straßen, Tür zum Gehweg – weniger dicht als zuerst, dafür jedes mit Eingang,
+  Gesims und überstehendem Dach.
+- **Zahnräder aus Kupfer:** an den Häusern (Türsturz, Ladenschild, Attika), paarweise in den Höfen und sechs
+  Riesenzahnräder (Radius 24, mit kleinem Partner) neben den Brücken. Sie stehen still und ruhen auf Lagerböcken,
+  die aus dem Dampf aufragen.
+- Die **Gießerei** ist eine große Schmelze: zwei Hochöfen mit Schrägaufzug und Winderhitzern, glühende Gießrinnen
+  zur Gießgrube unter einem Kran, drei hohe Schlote, Halden aus Kohle und Erz, dazu kleine rauchende Schlote in den
+  Höfen des ganzen Viertels.
+- **Jedes Viertel hat eigene Bauten in den Höfen**, je zwei Sorten: Wetterwerk – Windräder und Sturmkugeln;
+  Gießerei – Schlote; Kanalviertel – Wasserbecken und Ladekräne mit Fässern; Glashaus-Garten – Bäume und Beete
+  mit Glasglocke; Luftschiffhafen – Fesselballons und Windsäcke über Frachtstapeln; Erfinderviertel – Spulentürme
+  und kleine Sternwarten.
+- **Auch die Häuser gehören zu ihrem Viertel:** Wetterwerk – Windmesser und Blitzfänger auf jedem Dach, viele
+  Flachdächer mit Regenmesser; Gießerei – vergitterte Fenster, Kohle an der Tür, jedes Haus raucht, Schlote auf
+  den Flachdächern; Kanalviertel – schmale, hohe Häuser mit Treppengiebel und Lastbalken; Glashaus-Garten –
+  Gewächshäuser auf den Flachdächern, Ranken an den Ecken; Luftschiffhafen – Ausguck mit Flagge auf dem Dach,
+  Fässer an der Tür; Erfinderviertel – Apparat mit Zahnrädern auf dem First, Kupferleitung quer über die Front.
+- **Alles ist zu Fuß erreichbar**, ohne Elytra – das prüft ein Test bei jeder Änderung (siehe unten).
+
+**Was die erste Fassung kann:** Die Stadt wird gebaut und lässt sich erkunden. `/uhrwerk` bringt Operatoren hin,
+`/uhrwerk heim` jeden zurück an den Ort des Aufbruchs, `/uhrwerk info` zeigt Viertel und Koordinaten. Beim Betreten
+eines Viertels erscheint sein Name. Wer in den Dampf fällt, steht wieder dort, wo er zuletzt festen Boden hatte.
+
+**Uhrteile und schlafende Viertel (seit 0.5.0).** Die Große Uhr steht, weil ihr sechs Teile fehlen. Solange das
+Teil eines Viertels fehlt, **schläft** das Viertel: kein Licht, kalte Feuer – nachts ist es
+schwarz, und nur das Uhrteil selbst leuchtet und funkelt an seinem Fundort. Wer das leuchtende Teil benutzt
+(Rechtsklick), bekommt es als Gegenstand; oben in der Uhrstube des Turms setzt ein Rechtsklick auf einen leeren
+Sockel es ein. Dann **erwacht** das Viertel, für alle sichtbar und hörbar, und das Licht breitet sich vom
+Wahrzeichen aus über das Viertel aus (auf der Test-VM 21 bis 23 Sekunden). Der Uhrturm selbst wird mit jedem Teil ein
+Stück höher hell; mit dem sechsten leuchtet die Laterne in der Turmspitze, die Glocke schlägt sechsmal.
+
+| Viertel | Uhrteil | schläft | erwacht |
+|---|---|---|---|
+| Wetterwerk | Sturmfeder | Sturmkugeln dunkel | Licht, Funken an den Sturmkugeln, ab und zu ferner Donner |
+| Gießerei | Großes Zahnrad | Öfen und Gießrinnen kalt (Basalt), kein Rauch | Glut und Pilzlicht, Rauch aus allen Schloten, Funkenflug, Knistern |
+| Kanalviertel | Ankerhemmung | Kanäle und Becken verschlammt | Wasser in Kanälen und Becken, Spritzer an den Brunnen |
+| Glashaus-Garten | Uhrglas | kahle Bäume, nackte Erde | Laub, Blüten und Moos, grünes Glitzern in den Kronen |
+| Luftschiffhafen | Zeiger | nur die Ankermasten | die beiden Luftschiffe liegen an, Lichtpunkte an den Windsäcken |
+| Erfinderviertel | Pendel | Spulentürme und Apparate dunkel | Licht, Funken an den Spulentürmen, Lampen klicken |
+
+Die Altstadt, die Alleen bis zu den Brücken und der Ring der Hochbahn bleiben immer beleuchtet. Ein Teil geht
+nicht verloren: Es bleibt beim Tod im Inventar, lässt sich nicht als Block setzen, und der Fundort gibt es neu
+heraus, solange das Viertel schläft. `/uhrwerk info` zeigt, welche Viertel schon wach sind.
+
+**Was noch fehlt** (kommt in späteren Fassungen, die Blöcke dafür sind schon da): ein Weg hinein für alle Spieler,
+Rohrpost als Schnellreise (je Viertel erst nach dem Einsetzen des
+Uhrteils), fahrende Loren und Halt am Bahnhof, Elytra-Sperre bis das Wetterwerk repariert ist, Aufzüge, Innenräume,
+Erfolge, Zurücksetzen im Portal.
+
+## Warum
+
+Die Familie wollte nach der Himmelswelt eine zweite, ganz andere Welt: gebaut statt gewachsen, zum Laufen und
+Bahnfahren statt zum Fliegen. Bedrock kann in einer eigenen Dimension kein Gelände erzeugen, deshalb plant ein
+Script die Stadt und setzt sie einmal, Region für Region.
+
+## Welche Dateien
+
+Verhaltenspack `mcportal/minecraft-pack/mcportal_uhrwerk/`:
+
+| Datei | Inhalt |
+|---|---|
+| `dimensions/uhrwerk.json`, `biomes/uhrwerk.biome.json` | die leere Dimension `mcfs:uhrwerk` und ihr Biom |
+| `blocks/*.json` | elf eigene Blöcke (erzeugt von `tools/make_uhrwerk.py`) |
+| `scripts/core.js` | Maße, Blockliste, Puffer einer Region → Quader, Schienenformen |
+| `scripts/gen.js` | der Stadtplan: `planCity(seed)` (in Schritten), `regions(city)`, `regionJob(city, rx, rz)` |
+| `scripts/parts.js`, `scripts/landmarks.js` | Platten, Straßen, Brücken, Hochbahn, Bahnhöfe, Häuser; Uhrturm und Wahrzeichen |
+| `scripts/main.js` | Aufbau im Hintergrund, `/uhrwerk`, Viertel-Namen, Schutz vor dem Sturz in den Dampf |
+| `tests/gen.test.mjs`, `tests/survey.js` | sieben Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
+
+Grafik-Pack `mcportal/minecraft-pack/mcportal_uhrwerk_rp/`: `textures/blocks/mcfs_uw_*.png`, `blocks.json`,
+`textures/terrain_texture.json`, `texts/`, `biomes/uhrwerk.client_biome.json` (Himmelsfarbe),
+`fogs/mcfs_uhrwerk_fog_setting.json` (warmer Dunst).
+
+Werkzeuge: `mcportal/tools/make_uhrwerk.py` zeichnet die elf Texturen und schreibt die Blockdefinitionen (keine
+fremde Grafik); `mcportal/tools/uhrwerk_preview.mjs` malt die Stadt als Bilder, ohne dass ein Server läuft.
+
+Die elf Blöcke: Dampf (`mcfs:steam`, ohne Kollision), Messingplatte, Nietenblech, Zifferblatt (leuchtet schwach),
+Uhrzeiger, Zahnrad, Kupferzahnrad und Kupferzahnrad (versetzt) – beide durchsichtig zwischen den Speichen; die
+sieben nach dem Dampf stehen im Baumenü und lassen sich abbauen. Leerer Uhrsockel, Uhrteil und
+Rohrpost-Röhre gehören zur Spielmechanik: unzerstörbar und nicht im Baumenü (damit auch nicht im Tab „Spenden“).
+
+```bash
+python mcportal/tools/make_uhrwerk.py example/uhrwerk_blocks.png      # Texturen und Blöcke neu schreiben
+node mcportal/tools/uhrwerk_preview.mjs example/uhrwerk               # 19 Bilder der Stadt
+node --test mcportal/minecraft-pack/mcportal_uhrwerk/tests/gen.test.mjs
+```
+
+Der Test „ON FOOT“ läuft vom Startpunkt aus alle rund 2.350 Prüfpunkte ab (jede Haustür, jeder Bahnhof, jeder
+Sockel, jeder Fundort, die Piers), einmal mit und einmal ohne die Decks der Hochbahn. **Nach jeder Änderung am
+Generator laufen lassen.**
+
+## Aufbau im Spiel
+
+Nach dem Start plant das Script die Stadt (in Node 0,4 s; im Spiel über viele Ticks verteilt, höchstens 12 ms je
+Tick) und setzt dann 420 Regionen von je 64 × 64 Blöcken, die dem Turm nächsten zuerst – zusammen rund 4,6 Mio.
+Blöcke. Betretbar ist die Stadt, sobald die neun Regionen um den Turm stehen. Der Fortschritt steht in der
+Welt-Eigenschaft `uw:built`; nach einem Neustart geht es dort weiter. Gemessen auf der Test-VM am 3.12.2026: Plan in 6 s, betretbar 5 s danach, alle 420 Regionen (609.747 Quader) in
+**191 s**, kein unbekannter Block. Auf dem Familien-Laptop (Blöcke setzen etwa 2-mal, Rechnen etwa 3,7-mal langsamer)
+ist mit rund 7 bis 12 Minuten zu rechnen – **dort noch nicht gemessen**.
+
+Im Spiel angesehen (VM, 3.12.2026): Uhrturm, Galerie, Alleen, Häuser, das Zahnrad der Gießerei, Straßenlaternen
+(hängende Kupferlaternen sitzen richtig) und Rauch aus den Schornsteinen stehen. Aufgefallen: Der Dunst färbt alles
+ab etwa 100 Blöcken lachsfarben und der Himmel ist fast weiß – Dunst und Himmelsfarbe müssen nachgestellt werden.
+
+
+**0.2.x (3.12.2026, nach der ersten Rückmeldung „Häuser müssen viel besser aussehen, der Turm wirkt flach“):**
+Häuser in drei Fassaden mit Tiefe – Fachwerk mit vorkragenden Obergeschossen, Steinpfeiler mit Gesimsen, Fensterbänken
+und Blumenkästen, Erker über der Tür mit kleinen Balkonen – dazu Glasscheiben statt Glasblöcken, Ecksteine statt
+Kupferraster und vier Dachformen (Giebel, Treppengiebel, Traufdach mit Gauben, Flachdach mit Attika). Der Uhrturm hat
+einen gestuften Sockel, Strebepfeiler, hohe Fenster in Steinrahmen, einen auskragenden Uhrenraum mit Balkon, zurückgesetzte
+Zifferblätter und eine steile Kupferspitze mit Laterne. **Schienen:** In 0.1.0 lagen an einer Stelle Schienen als
+Gegenstände herum – sie waren einen Tick vor ihrem Unterbau gesetzt worden. Seitdem setzt `Buf.boxes()` alles, was Halt
+braucht (Schienen, Laternen, Scheiben, Zäune), nach den festen Blöcken. Dunst jetzt himmelblau ab 200 Blöcken; direkt
+über dem Kopf bleibt der Himmel mittags weiß (offen). `GEN_VERSION` 2: eine Stadt aus 0.1.0 wird geleert und neu gesetzt.
+
+**0.3.0 (3.12.2026, nach der zweiten Rückmeldung „Dächer fehlen, Dach bündig mit der Fassade, Eingang fehlt,
+Zahnräder aus Kupfer, lieber weniger und dafür detailreichere Häuser“):** Häuser neu gezeichnet – vier Fassaden
+(Fachwerk mit Vorkragung, Pfeiler, Erker, schlicht), jede Decke geschlossen, echte Türen unter einem Zahnrad-Sturz,
+Vordach auf Mauerpfosten mit Kupferdach und Kupferlampe (die hängende Laterne an der Tür war in 0.2.1 als Gegenstand
+ins Haus gefallen), Ladenschilder, Gesims, und alle Dächer stehen einen Block über (Giebel, Treppengiebel, Traufdach
+mit Gauben, Kuppel mit kleiner Uhr, Flachdach mit Attika und Zahnrädern), Kaminzug an der Seitenwand. Die
+Grundstücke sind breiter: 1.081 statt 1.555 Häuser. Neu sind zwei Kupferzahnrad-Blöcke, Zahnradpaare in den Höfen
+und sechs Riesenzahnräder neben den Brücken (`bigGear` in `landmarks.js`, Orte in `meta.gears`). `GEN_VERSION` 3:
+eine ältere Stadt wird geleert und neu gesetzt. Gemessen auf der Test-VM: Plan 7,5 s, Leeren und alle 420 Regionen
+(557.854 Quader) in 326 s, kein unbekannter Block.
+Im Spiel angesehen (VM): Platz und Uhrturm mit Spitze, die Straße südlich des Platzes (Fassaden, Türen, Vordächer,
+Dachüberstand, geschlossene Dächer von oben), zwei der sechs Riesenzahnräder. Offen: Der Himmel ist mittags weiter
+weiß. Noch nicht angesehen: ob die Schienenstelle jetzt hält, Bahnhöfe, Schienenformen, Treppenrichtungen, die
+Wahrzeichen der Viertel, die Zahnradpaare in den Höfen, die Stadt bei Nacht.
+
+**0.3.1 (3.12.2026, Rückmeldung „das Zahnrad sollte nicht frei in der Luft schweben; die Gießerei braucht mehr
+den Look einer riesigen industriellen Schmelze“):** Jedes Riesenzahnrad steht auf zwei A-förmigen Lagerböcken
+(`gearStand` in `landmarks.js`, vom Dampf bis zur Nabe, Achse durch beide). Das Wahrzeichen der Gießerei ist neu
+(`foundry`): Hochöfen mit Glut hinter Gittern, Schrägaufzüge, Winderhitzer, Gasleitung zu den Schloten, Gießrinnen
+und Gießgrube aus Pilzlicht (leuchtet, tut nicht weh, brennt nichts an – kein Lava), Kran mit Gießpfanne, Halden;
+das Große Zahnrad steht auf einem Bock in der Mitte. In den Höfen des Viertels stehen Schlote (`smokestack`,
+Lagerfeuer auf Heuballen für hohen Rauch) statt der Hälfte der Tanks. Sechs Blöcke des Spiels kamen dazu (Magma,
+Pilzlicht, Heuballen, Kohle-, Roheisen-, Rohkupferblock). `GEN_VERSION` 4.
+
+**0.3.2 (3.12.2026, Rückmeldung „die anderen Gebiete brauchen mehr Varianz, sie sollten mehr in die Richtung
+gehen, wie sie heißen“):** `yardProp` in `landmarks.js` setzt in die Höfe von fünf Vierteln, was der Name
+verspricht (Liste oben); die Gießerei behält ihre Schlote. In den Vierteln wird fünfmal so oft nach einem freien
+Hof gesucht wie bisher: 40 bis 113 solcher Bauten je Viertel statt einer Handvoll Kupfertanks (Zahlen in
+`meta.yards`). Ein Block des Spiels kam dazu (Fass). `GEN_VERSION` 5.
+
+**0.4.0 (3.12.2026, „Ja, Häuser je Viertel“):** Jedes Haus kennt sein Viertel (`lot.q`, 0 = Altstadt). `house()`
+in `parts.js` wählt danach die Dachform (Kanal: Treppengiebel oder Giebel; Garten, Gießerei, Wetterwerk: mehr
+Flachdächer) und setzt am Ende die Eigenheiten des Viertels (Liste oben). Im Kanalviertel sind die Häuser schmaler
+(halbe Breite 3, selten 4) und 3 bis 5 Stockwerke hoch. Die Altstadt bleibt, wie sie war. 1.095 Häuser.
+`GEN_VERSION` 6.
+
+**0.5.0 (3.12.2026, Uhrteile und schlafende Viertel):** Der Generator malt die Stadt wie bisher wach; danach
+dunkelt `sleepPass` in `gen.js` ab, was im Umkreis von 184 Blöcken um ein Viertel ohne Uhrteil liegt (Kupferlampe →
+dunkle Redstone-Lampe, Laternen weg, Seelaterne → getöntes Glas, Lagerfeuer gelöscht, Magma und Pilzlicht → Basalt;
+Garten: Laub weg, Moos → Erde; Kanal: Wasser → Schlamm), und im Uhrturm alles Licht oberhalb der Höhe, die der
+Zahl der Teile entspricht. Luftschiffe und die Sockel im Turm hängen direkt am Zustand. Der Zustand steht in der
+Welt-Eigenschaft `uw:parts` (Bit je Viertel). Beim Einsetzen rechnet `diffJob` für die rund 50 betroffenen Regionen
+nur den **Unterschied** zwischen vorher und nachher aus (1.000 bis 8.000 Quader, etwa 0,3 s Rechenzeit auf dem
+Entwicklungsrechner, in Scheiben über die Ticks verteilt) und setzt nur ihn – was Spieler gebaut haben, bleibt
+stehen. Ein Block kam dafür dazu, der im Unterschied „Luft setzen“ bedeutet. Eine ausgeschaltete Kupferlampe
+(`lit:false`) ging auf dem Server von selbst an, deshalb die Redstone-Lampe.
+Eine laufende Umstellung steht in `uw:relight` und wird nach einem Neustart zu Ende geführt (auf der VM mit einem
+Neuladen mitten im Aufwachen geprüft).
+Die Lebenszeichen wacher Viertel sind Partikel und Klänge an festen Orten (`meta.fx`, 23 bis 116 je Viertel),
+einmal je Sekunde an höchstens sechs Orten nahe jedem Spieler: nichts wird gesetzt oder bewegt.
+Ein Dunst über schlafenden Vierteln war versucht und ist wieder heraus: bei Tag wurde das Bild davon weiß.
+`GEN_VERSION` 7: Eine Stadt aus 0.4.x wird geleert und schlafend neu gesetzt.
+
+Geprüft am 3.12.2026 auf der Test-VM: Aufbau schlafend (320 s), alle sechs Viertel nacheinander über die Konsole
+geweckt (`insert`), bei Nacht vorher und nachher angesehen, wieder schlafen gelegt (`sleep all`), Uhrteil als
+Gegenstand ausgehändigt (`give`). **Nicht geprüft:** das Nehmen und Einsetzen per Rechtsklick (lässt sich bei der
+Fernsteuerung des Spiels nicht auslösen), die Klänge, die Dauer auf dem Familien-Laptop (er ist zwei- bis knapp
+viermal langsamer als die VM). Bei Tag ist der Unterschied zwischen schlafend und wach deutlich schwächer als
+bei Nacht (kein Rauch, kein Laub, kein Wasser, keine Luftschiffe – aber kein anderes Licht).
+
+**0.5.1 und 0.5.2 (3.12.2026, Zifferblätter):** Wunsch nach einem Bild des Uhrturms bei Nacht: die Zeiger sollen
+vor dem Zifferblatt stehen, und durch das Zifferblatt soll man von innen hinaussehen können. Die beiden Zeiger und
+ihre Nabe stehen jetzt einen Block vor der Wand (`dialFace` in `landmarks.js`), die Stundenmarken bleiben in der
+Scheibe. Der Block Zifferblatt ist milchiges Glas (`render_method` `blend`, Deckkraft 120 von 255, `light_dampening`
+0, leuchtet weiter mit 7) mit einem dünnen Messingrand je Scheibe; die schwarzen Striche auf jedem Block sind seit
+0.5.2 weg, weil sie durch das Glas unruhig wirkten. Das gilt auch für die kleinen Hausuhren. Im Spiel angesehen:
+von außen bei Tag und Nacht, von innen aus der Uhrstube. `GEN_VERSION` 8.
+
+An der Konsole:
+
+```
+scriptevent mcfs:uhrwerk selftest                      Boden am Startpunkt, eigene Blöcke, Zahlen des Plans
+scriptevent mcfs:uhrwerk rebuild                       alle Regionen leeren und neu setzen (nach Änderung am Generator)
+scriptevent mcfs:uhrwerk tp <Spieler> <x> <y> <z>      einen Spieler in die Stadt setzen (zum Ansehen)
+scriptevent mcfs:uhrwerk give <Spieler> <1-6>          das Uhrteil eines Viertels aushändigen
+scriptevent mcfs:uhrwerk insert <1-6>                  das Teil eines Viertels einsetzen: das Viertel erwacht
+scriptevent mcfs:uhrwerk sleep <1-6|all>               ein Viertel schläft wieder ein (zum Ausprobieren)
+scriptevent mcfs:uhrwerk fx <Spieler> <Partikel>       einen Partikel vor einem Spieler zeigen
+```
+
+Log-Zeilen: `[mcportal-uhrwerk] {"v":1,…}` – `started`, `city: planned`, `build: start|progress|done|retry|error`,
+`travel`, `caught`, `part: taken|set`, `relight: done|error`.
+
+## Installation
+
+Über `provision/packs.list` kommen beide Packs mit, **ausgeschaltet** (drittes Wort `off`). Keine Spielregel, kein
+`server.properties`-Wert, kein Systempaket, kein Experimente-Schalter, nur `@minecraft/server` (stabil).
+Auf einem bestehenden Server:
+
+```bash
+sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_uhrwerk_rp apply
+sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_uhrwerk apply
+```
+
+Danach im Portal einschalten (oder `ENABLE=1` vor beide Befehle setzen).
+
+## Sicherung
+
+`world-pack.sh` sichert `world_behavior_packs.json` und `world_resource_packs.json` nach `mcportal-backups/`.
+Vor dem **ersten Einschalten** auf dem Familienserver zusätzlich die ganze Welt sichern, weil eine neue Dimension
+nicht rückstandslos zurückgeht (Server gestoppt):
+
+```bash
+sudo tar -C /opt/minecraft/bedrock -czf /opt/minecraft/mcportal-backups/vor-uhrwerkstadt.tar.gz worlds
+```
+
+## Rückweg
+
+- Ausschalten: Portal → „Funktionen“ → „Uhrwerkstadt“ aus, Neustart. Die Dimension bleibt in der Welt liegen, ist
+  aber nicht mehr erreichbar; die Oberwelt ist nicht berührt.
+- Von Hand: `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_uhrwerk rollback`, dann dasselbe mit
+  `mcportal_uhrwerk_rp`.
+- Ganz weg, einschließlich der Dimension: die Sicherung der Welt von vor dem ersten Einschalten zurückspielen.

@@ -1,13 +1,13 @@
-// Clockwork city (working number M28, second own dimension) - the plan of the city.
+// Clockwork city (M29, second own dimension) - the plan of the city.
 // makeCity(seed) lays everything out (plates, streets, railway, lots) but paints nothing; genRegion() paints one region
 // of 64 x 64 columns and returns it as boxes, so the game can build region by region and stop anywhere.
-// Pure: no @minecraft/server. Looks: parts.js and landmarks.js. Pictures: ../uhrwerk_preview.mjs.
+// Pure: no @minecraft/server. Looks: parts.js and landmarks.js. Pictures: tools/uhrwerk_preview.mjs.
 //
 // The city from above is a clock face: the tower in the middle, six quarters where 1, 3, 5, 7, 9 and 11 would be.
 // Streets and rails of Minecraft only run straight or diagonal, so the "hands" to 1, 5, 7 and 11 leave the square
 // diagonally and turn north or south at the quarter.
 import {
-  REGION, WORLD_RADIUS, L0, RAIL, Buf, rng, seg, toSeg, frame, chain, dirOf, DIRV, E, S, W, N,
+  SEA_Y, REGION, WORLD_RADIUS, L0, RAIL, Buf, rng, seg, toSeg, frame, chain, dirOf, DIRV, E, S, W, N,
   BRICK, STONE, TUFFB, TUFF, CALC, BLACK, DBRICK, MUD, T_ORANGE, T_WHITE, T_PURPLE, SPRUCE, DOAK, CU, CU_CUT, CU_EXP, CU_WEA, CU_OXI,
   GLASS, TINTED, WOOL_RED, WOOL_YEL, WOOL_CYAN, DIAL, LANTERN, SLAB,
 } from "./core.js";
@@ -15,6 +15,7 @@ import * as P from "./parts.js";
 import * as LM from "./landmarks.js";
 
 export { BLOCKS, KIND, REGION, WORLD_RADIUS, L0, RAIL, SEA_Y, Y0, H } from "./core.js";
+import * as C from "./core.js";
 export const CENTRE_R = 150, SQUARE_R = 56, GALLERY = [62, 88], Q_DIST = 520, Q_R = 170, STATION_IN = 120;
 
 // The quarters clockwise from one o'clock. part: the piece of the clock that lies there. plaza: room the landmark takes.
@@ -32,7 +33,7 @@ const STYLES = [
   { walls: [BRICK, STONE, TUFFB], bases: [STONE, DBRICK], trim: CU_CUT, roofs: ["tile", "cut"], roofBlock: CU_CUT, awn: [WOOL_RED, WOOL_YEL], kinds: { town: 0.85, tower: 0.15 }, floors: [3, 5] },
   { walls: [STONE, CALC, TUFF], bases: [STONE], trim: CU_WEA, roofs: ["wea", "stone"], roofBlock: CU_WEA, awn: [WOOL_CYAN], kinds: { town: 0.8, tower: 0.2 }, floors: [2, 4] },
   { walls: [BLACK, BRICK], bases: [BLACK, DBRICK], trim: CU_EXP, roofs: ["exp", "brick"], roofBlock: CU_EXP, awn: [WOOL_RED], kinds: { town: 0.55, hall: 0.4, tower: 0.05 }, floors: [2, 3] },
-  { walls: [BRICK, MUD, T_ORANGE], bases: [STONE, MUD], trim: CU_OXI, roofs: ["oxi", "brick"], roofBlock: CU_OXI, awn: [WOOL_YEL, WOOL_CYAN], kinds: { town: 0.95, tower: 0.05 }, floors: [2, 4] },
+  { walls: [BRICK, MUD, T_ORANGE], bases: [STONE, MUD], trim: CU_OXI, roofs: ["oxi", "brick"], roofBlock: CU_OXI, awn: [WOOL_YEL, WOOL_CYAN], kinds: { town: 0.95, tower: 0.05 }, floors: [3, 5] },
   { walls: [CALC, T_WHITE], bases: [CALC, STONE], trim: CU_OXI, roofs: ["oxi", "cut"], roofBlock: CU_OXI, awn: [WOOL_YEL], kinds: { town: 0.45, green: 0.55 }, floors: [2, 3] },
   { walls: [SPRUCE, TUFFB, DOAK], bases: [TUFFB, STONE], trim: CU_CUT, roofs: ["oak", "cut"], roofBlock: CU_CUT, awn: [WOOL_RED, WOOL_CYAN], kinds: { town: 0.8, hall: 0.15, tower: 0.05 }, floors: [2, 3] },
   { walls: [T_PURPLE, MUD, TUFFB], bases: [TUFFB, MUD], trim: CU, roofs: ["cut", "tile"], roofBlock: CU_EXP, awn: [WOOL_YEL], kinds: { town: 0.6, tower: 0.4 }, floors: [2, 4] },
@@ -42,11 +43,13 @@ const rad = (deg) => deg * Math.PI / 180;
 const polar = (cx, cz, deg, r) => ({ x: Math.round(cx + r * Math.sin(rad(deg))), z: Math.round(cz - r * Math.cos(rad(deg))) });
 const pt = ([x, z]) => ({ x, z });
 
-export function makeCity(seed = 1) {
+// A generator: the game runs it a few milliseconds per tick (yield = "may pause here"); makeCity() runs it in one go.
+export function* planCity(seed = 1) {
   const rnd = rng(seed * 7919 + 13), features = [];
   const meta = { spawn: { x: 0, y: L0 + 1, z: 34 }, homeGate: { x: 0, y: L0 + 1, z: 44 }, stations: [], tubes: [], sockets: [], sources: [], landmarks: [], checks: [], rails: [], houses: 0, lots: 0 };
-  const city = { seed, features, meta, index: new Map() };
-  const add = (layer, [x0, z0, x1, z1], draw) => features.push({ layer, x0: Math.floor(x0), z0: Math.floor(z0), x1: Math.ceil(x1), z1: Math.ceil(z1), draw });
+  const city = { seed, features, meta, index: new Map(), awake: [true, true, true, true, true, true] };
+  // draw(b, awake); dyn: what it paints depends on which quarters are awake
+  const add = (layer, [x0, z0, x1, z1], draw, dyn = false) => features.push({ layer, x0: Math.floor(x0), z0: Math.floor(z0), x1: Math.ceil(x1), z1: Math.ceil(z1), draw, dyn });
   const box = (s, m) => [Math.min(s.ax, s.bx) - m, Math.min(s.az, s.bz) - m, Math.max(s.ax, s.bx) + m, Math.max(s.az, s.bz) + m];
   const check = (what, x, y, z, near = 1) => meta.checks.push({ what, x, y, z, near });
 
@@ -177,35 +180,52 @@ export function makeCity(seed = 1) {
   const posAt = (st, T) => { for (const s of st.pieces) if (T <= s.t0 + s.len) return { x: s.ax + s.ux * (T - s.t0), z: s.az + s.uz * (T - s.t0), ux: s.ux, uz: s.uz }; const s = st.pieces[st.pieces.length - 1]; return { x: s.bx, z: s.bz, ux: s.ux, uz: s.uz }; };
   for (const cls of ["avenue", "street", "lane"]) for (const st of streets) {
     if (st.cls !== cls) continue;
+    yield;
     for (const side of [-1, 1]) for (let T = 4; T < st.total - 4;) {
-      const mid = posAt(st, T + 4), sty = STYLES[district(Math.round(mid.x), Math.round(mid.z))];
+      const mid = posAt(st, T + 4), di = district(Math.round(mid.x), Math.round(mid.z)), sty = STYLES[di];
       let kind = "town", roll = rnd(); for (const [k, w] of Object.entries(sty.kinds)) { if (roll < w) { kind = k; break; } roll -= w; }
-      const a = kind === "hall" ? 8 + 2 * Math.floor(rnd() * 2) : kind === "tower" ? 3 : kind === "green" ? 4 + Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 3);
+      const a = kind === "hall" ? 8 + 2 * Math.floor(rnd() * 2) : kind === "tower" ? 3 : kind === "green" ? 4 + Math.floor(rnd() * 3) : di === 3 ? 3 + (rnd() < 0.25 ? 1 : 0) : 3 + Math.floor(rnd() * 3); // canal houses are narrow
       const d = kind === "hall" ? 14 + Math.floor(rnd() * 5) : kind === "tower" ? 7 : kind === "green" ? 10 + Math.floor(rnd() * 7) : 8 + Math.floor(rnd() * 5);
-      const pos = posAt(st, T + a), nx = -pos.uz * side, nz = pos.ux * side, dir = dirOf(nx, nz);
+      const pos = posAt(st, T + a + 1), nx = -pos.uz * side, nz = pos.ux * side, dir = dirOf(nx, nz);
       let lot = null;
       for (let off = 0; off <= 3 && !lot; off++) {
-        const L = P.reach(cls) + 1.5 + off, F = frame(Math.round(pos.x + nx * L), Math.round(pos.z + nz * L), dir), b4 = F.bounds(-a, -1, a, d - 1);
+        // a house keeps two blocks in front (porch, bay, sign) and one all round (eaves, chimney) to itself
+        const L = P.reach(cls) + 3 + off, F = frame(Math.round(pos.x + nx * L), Math.round(pos.z + nz * L), dir), b4 = F.bounds(-a - 1, -2, a + 1, d);
         if (fits(b4)) lot = { kind, F, a, d, b4 };
       }
       if (!lot) { T += 3; continue; }
       const [f0, f1] = sty.floors, floorsN = kind === "tower" ? 5 + Math.floor(rnd() * 4) : f0 + Math.floor(rnd() * (f1 - f0 + 1));
       Object.assign(lot, {
+        q: di,
         floors: floorsN, door: 0, shop: kind === "town" && cls !== "lane" && rnd() < 0.55, bay: rnd() < 0.3, pipe: rnd() < 0.35, smoke: rnd() < 0.35, green: rnd() < 0.3,
         roof: kind === "tower" ? "dome" : rnd() < 0.7 ? "gable" : "flat", chimney: 14 + Math.floor(rnd() * 11), lit: Array.from({ length: 9 }, () => rnd() < 0.6),
         st: { wall: pick(sty.walls), base: pick(sty.bases), trim: sty.trim, floor: rnd() < 0.5 ? SPRUCE : DOAK, glass: rnd() < 0.25 ? TINTED : GLASS, roof: pick(sty.roofs), roofBlock: sty.roofBlock, awning: pick(sty.awn) },
       });
       claim(lot); meta.houses++;
       const [dx, dz] = lot.F.p(0, -1); check("door", dx, L0 + 1, dz, 0);
-      T += 2 * a + 1 + (rnd() < 0.3 ? 1 + Math.floor(rnd() * 3) : 0);
+      T += 2 * a + 3 + (rnd() < 0.3 ? 1 + Math.floor(rnd() * 3) : 0);
     }
   }
-  for (const s of [shapes[0], ...Q.map((q) => shapes[q.i + 1])]) for (let n = 0; n < s.r * s.r / 70; n++) { // yards: tanks where room is left
+  for (const s of [shapes[0], ...Q.map((q) => shapes[q.i + 1])]) for (let n = 0; n < s.r * s.r / (s === shapes[0] ? 70 : 14); n++) { // yards: whatever fits the quarter, where room is left
     const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (s.r - 8), x = Math.round(s.ax + r * Math.cos(a)), z = Math.round(s.az + r * Math.sin(a)), b4 = [x - 3, z - 3, x + 3, z + 3];
     const h = 3 + Math.floor(rnd() * 4);
-    if (fits(b4)) claim({ kind: "tank", x, z, h, b4 });
+    if (n % 16 === 0) yield;
+    const alongX = rnd() < 0.5, g4 = alongX ? [x - 12, z - 2, x + 12, z + 2] : [x - 2, z - 12, x + 2, z + 12];
+    if (n % 3 === 0 && fits(g4)) claim({ kind: "gears", x, z, alongX, big: 6 + (h & 1), b4: g4 });
+    else if (fits(b4)) { // the foundry smokes; the other quarters get what their name promises, a tank now and then
+      const q = shapes.indexOf(s);
+      claim({ kind: q === 2 ? (n % 2 ? "stack" : "tank") : q > 0 && n % 7 !== 1 ? "prop" : "tank", q, x, z, h, alongX, b4 });
+    }
   }
-  meta.lots = lots.length;
+  meta.lots = lots.length; meta.yards = {}; for (const l of lots) if (l.q !== undefined) { const k = `${l.q}:${l.kind}`; meta.yards[k] = (meta.yards[k] ?? 0) + 1; }
+  meta.fx = Q.map(() => []); // where an awake quarter shows that it lives: sparks, flames, spray, leaves (main.js)
+  for (const l of lots) {
+    const odd = l.h & 1;
+    const y = l.kind === "stack" ? L0 + 26 + l.h * 3 : l.kind !== "prop" ? 0
+      : l.q === 1 ? (odd ? 0 : L0 + 8 + l.h) : l.q === 3 ? (odd ? L0 + 3 : 0) : l.q === 4 ? L0 + 5 + (l.h >> 1)
+        : l.q === 5 ? (odd ? 0 : L0 + 9 + l.h) : l.q === 6 ? (odd ? L0 + 12 + l.h : 0) : 0;
+    if (y) meta.fx[l.q - 1].push([l.x, y, l.z]);
+  }
 
   // --- features, bottom layer first ------------------------------------------------------------------------------------------
   for (const s of shapes) { const wide = { ...s, r: s.r + 44 }; add(0, box(s, wide.r), (b) => P.sea(b, wide)); add(1, box(s, s.r), (b) => P.plate(b, s, city)); }
@@ -216,24 +236,46 @@ export function makeCity(seed = 1) {
     add(3, box(s, s.R + 1), (b) => P.pavement(b, s, city)); add(3.5, box(s, s.R), (b) => P.walkway(b, s)); add(4, box(s, s.R), (b) => P.carriageway(b, s)); add(6, box(s, s.R + 2), (b) => P.furniture(b, s, city));
   }
   add(5, [-SQUARE_R, -SQUARE_R, SQUARE_R, SQUARE_R], (b) => LM.square(b, SQUARE_R));
-  const PAINT = { town: P.house, tower: P.house, hall: P.hall, green: P.greenhouse, tank: P.tank };
+  const gearPair = (b, lot) => { // half sunk into the plate: a big wheel and a small one that meshes with it
+    const r = lot.big, o = r + 3 + 1, at = (k) => (lot.alongX ? [lot.x + k, lot.z] : [lot.x, lot.z + k]);
+    const [ax, az] = at(-3), [bx, bz] = at(-3 + o);
+    LM.bigGear(b, ax, L0 + 3, az, r, lot.alongX, 1, 0); LM.bigGear(b, bx, L0 + 2, bz, 3, lot.alongX, 1, Math.PI);
+  };
+  const PAINT = { town: P.house, tower: P.house, hall: P.hall, green: P.greenhouse, tank: P.tank, gears: gearPair, prop: LM.yardProp, stack: (b, lot) => LM.smokestack(b, lot.x, lot.z, L0 + 1, 24 + lot.h * 3, 2.3) };
   for (const lot of lots) add(7, [lot.b4[0] - 2, lot.b4[1] - 2, lot.b4[2] + 2, lot.b4[3] + 2], (b) => PAINT[lot.kind](b, lot));
-  add(8, [-13, -13, 13, 13], LM.tower);
+  add(8, [-15, -15, 15, 15], (b, aw) => LM.tower(b, aw), true);
   add(8, [-GALLERY[1] - 9, -GALLERY[1] - 9, GALLERY[1] + 9, GALLERY[1] + 9], (b) => P.gallery(b, city, GALLERY[0], GALLERY[1]));
   const big = (q, r, draw) => add(8, [q.x - r, q.z - r, q.x + r, q.z + r], (b) => draw(b, q.F));
   big(Q[0], 46, LM.weatherWorks); big(Q[1], 40, LM.foundry); big(Q[2], 24, LM.bellBoat); big(Q[3], 24, LM.glassDome); big(Q[4], 8, LM.harbourLight); big(Q[5], 10, LM.pendulumTower);
-  for (const u0 of [-88, 88]) add(8, Q[4].F.bounds(u0 - 18, 160, u0 + 18, 232), (b) => LM.airship(b, Q[4].F, u0, 186));
+  for (const u0 of [-88, 88]) add(8, Q[4].F.bounds(u0 - 18, 160, u0 + 18, 232), (b, aw) => LM.airship(b, Q[4].F, u0, 186, aw[4]), true);
   for (const q of Q) {
     add(8, q.SF.bounds(-26, -15, 26, 16), (b) => P.station(b, q.SF));
     add(8, [q.rest.x - 12, q.rest.z - 12, q.rest.x + 12, q.rest.z + 12], (b) => { // a small clock and a bench on each side of the resting place
       for (const s of [-1, 1]) { const x = Math.round(q.rest.x + s * q.rest.px), z = Math.round(q.rest.z + s * q.rest.pz); b.col(x, z, L0 + 1, L0 + 3, CU_CUT); b.set(x, L0 + 4, z, DIAL); b.set(x, L0 + 5, z, LANTERN); b.set(x + 1, L0 + 1, z, SLAB); b.set(x - 1, L0 + 1, z, SLAB); }
     });
   }
+  meta.gears = [];
+  for (const q of Q) { // beside every bridge two giants stand in the steam and reach up past the street
+    const len = Math.hypot(q.rest.px, q.rest.pz), free = (x0, x1, z) => { for (let x = x0; x <= x1; x++) if (!clearOf(x, z) || city.onPlate(x, z, -6)) return false; return true; };
+    for (const s of [1, -1]) {
+      const r = 24, r2 = 11, gx = Math.round(q.rest.x + s * q.rest.px / len * 34), gz = Math.round(q.rest.z + s * q.rest.pz / len * 34), cy = L0 - 10;
+      if (!free(gx - r - 3, gx + r + 3, gz) || !free(gx - r - 3, gx + r + 3, gz + 1) || !free(gx - 20, gx + 20, gz - 3) || !free(gx - 20, gx + 20, gz + 4)) continue;
+      const wide = seg(gx - r - 26, gz, gx + r + 26, gz, { r: 18 });
+      add(0, box(wide, wide.r), (b) => P.sea(b, wide));
+      add(8, [gx - r - 3, gz - 4, gx + r + 3, gz + 5], (b) => LM.bigGear(b, gx, cy, gz, r, true, 2, 0, SEA_Y - 1));
+      const side = free(gx + r + 1, gx + r + 2 * r2 + 5, gz) ? 1 : free(gx - r - 2 * r2 - 5, gx - r - 1, gz) ? -1 : 0;
+      if (side) { const hx = gx + side * (r + r2 + 2); add(8, [hx - r2 - 16, gz - 4, hx + r2 + 16, gz + 5], (b) => LM.bigGear(b, hx, cy - 6, gz, r2, true, 2, Math.PI, SEA_Y - 1)); }
+      meta.gears.push({ x: gx, y: cy, z: gz, r });
+      break;
+    }
+  }
   for (const l of lines) for (let i = 0; i < l.cells.length; i += 32) {
     const i1 = Math.min(l.cells.length, i + 32), part = l.cells.slice(i, i1), xs = part.map((c) => c[0]), zs = part.map((c) => c[1]);
     add(9, [Math.min(...xs) - 3, Math.min(...zs) - 3, Math.max(...xs) + 3, Math.max(...zs) + 3], (b) => P.viaduct(b, l, i, i1, city));
   }
+  yield;
   features.sort((a, c) => a.layer - c.layer);
+  yield;
   for (const [n, f] of features.entries()) for (let rx = Math.floor(f.x0 / REGION); rx <= Math.floor(f.x1 / REGION); rx++) for (let rz = Math.floor(f.z0 / REGION); rz <= Math.floor(f.z1 / REGION); rz++) {
     const k = `${rx},${rz}`; (city.index.get(k) ?? city.index.set(k, []).get(k)).push(n);
   }
@@ -256,17 +298,81 @@ export function makeCity(seed = 1) {
   meta.streets = streets.length;
   return city;
 }
+export function makeCity(seed = 1) {
+  const job = planCity(seed);
+  for (;;) { const step = job.next(); if (step.done) return step.value; }
+}
 
 /** The regions that hold anything, the nearest to the tower first. */
 export function regions(city) {
   const mid = (r) => Math.hypot(r[0] * REGION + REGION / 2, r[1] * REGION + REGION / 2);
   return [...city.index.keys()].map((k) => k.split(",").map(Number)).filter((r) => mid(r) <= WORLD_RADIUS + REGION).sort((a, c) => mid(a) - mid(c));
 }
-/** One region painted: a buffer (core.js: Buf). */
-export function regionBuf(city, rx, rz) {
-  const b = new Buf(rx, rz);
-  for (const n of city.index.get(`${rx},${rz}`) ?? []) city.features[n].draw(b);
+// --- sleeping quarters ------------------------------------------------------------------------------------------------
+// A quarter whose clock part is missing sleeps: no light, cold fires, and what its name promises is not there yet
+// (bare trees, silted canals, no airships). The city is painted awake, then this pass darkens what sleeps. The tower
+// is lit from the foot upwards, a few floors for every part that sits in it.
+export const SLEEP_R = Q_R + 14;
+const TOWER_R = 20, TOWER_LIT = [12, 21, 30, 39, 48, 70];
+const REACH = C.REGION * 0.71; // from the middle of a region to its corner
+const darkMap = (more = []) => {
+  const m = new Uint8Array(256); for (let i = 0; i < 256; i++) m[i] = i;
+  for (const [a, b] of [[C.BULB, C.BULB_OFF], [C.LANTERN, C.AIR], [C.LANTERN_H, C.AIR], [C.GLOW, C.TINTED], [C.CAMPFIRE, C.EMBERS], [C.SHROOM, C.BASALT], [C.MAGMA, C.BASALT], ...more]) m[a] = b;
+  return m;
+};
+const DARK = darkMap();
+const DARK_Q = [darkMap([[C.SKY_GLASS, C.TINTED]]), DARK, darkMap([[C.WATER, C.MUDDY]]), darkMap([[C.LEAF, C.AIR], [C.LEAF_F, C.AIR], [C.MOSS, C.DIRT]]), DARK, DARK];
+export function sleepPass(b, awake) {
+  const n = awake.filter(Boolean).length;
+  if (n === 6) return b;
+  const mx = b.x0 + C.REGION / 2, mz = b.z0 + C.REGION / 2;
+  const qs = QUARTERS.map((q, i) => i).filter((i) => !awake[i] && Math.hypot(mx - QUARTERS[i].x, mz - QUARTERS[i].z) <= SLEEP_R + REACH);
+  const tower = Math.hypot(mx, mz) <= TOWER_R + REACH;
+  if (!qs.length && !tower) return b;
+  const lit = L0 + TOWER_LIT[n] - C.Y0, d = b.d;
+  for (let lx = 0; lx < C.REGION; lx++) for (let lz = 0; lz < C.REGION; lz++) {
+    const x = b.x0 + lx, z = b.z0 + lz;
+    let map = null, from = 0;
+    for (const i of qs) if (Math.hypot(x - QUARTERS[i].x, z - QUARTERS[i].z) <= SLEEP_R) { map = DARK_Q[i]; break; }
+    if (!map && tower && Math.hypot(x, z) <= TOWER_R) { map = DARK; from = lit + 1; }
+    if (!map) continue;
+    const o = (lx * C.REGION + lz) * C.H;
+    for (let y = from; y < C.H; y++) { const v = d[o + y]; if (v) d[o + y] = map[v]; }
+  }
   return b;
+}
+function* paint(city, rx, rz, awake) {
+  const b = new Buf(rx, rz);
+  for (const n of city.index.get(`${rx},${rz}`) ?? []) { city.features[n].draw(b, awake); yield; }
+  return b;
+}
+/** One region painted: a buffer (core.js: Buf). awake[i]: quarter i has its clock part (default: all of them). */
+export function regionBuf(city, rx, rz, awake = city.awake) {
+  const job = paint(city, rx, rz, awake);
+  for (;;) { const step = job.next(); if (step.done) return sleepPass(step.value, awake); }
+}
+/** One region as boxes, as a generator that may pause after every feature it painted. */
+export function* regionJob(city, rx, rz, awake = city.awake) {
+  return sleepPass(yield* paint(city, rx, rz, awake), awake).boxes();
+}
+/** Can a region look different between two states? (The tower, the airships, and around a quarter that changed.) */
+export function touched(city, rx, rz, before, after) {
+  const mx = rx * C.REGION + C.REGION / 2, mz = rz * C.REGION + C.REGION / 2;
+  if (Math.hypot(mx, mz) <= TOWER_R + REACH) return true;
+  if ((city.index.get(`${rx},${rz}`) ?? []).some((n) => city.features[n].dyn)) return true;
+  return QUARTERS.some((q, i) => before[i] !== after[i] && Math.hypot(mx - q.x, mz - q.z) <= SLEEP_R + REACH);
+}
+/** The boxes that turn a region from one state into another - only what differs, so nothing a player built is touched. */
+export function* diffJob(city, rx, rz, before, after) {
+  const dyn = (city.index.get(`${rx},${rz}`) ?? []).some((n) => city.features[n].dyn);
+  const to = yield* paint(city, rx, rz, after);
+  let from;
+  if (dyn) from = yield* paint(city, rx, rz, before); else { from = new Buf(rx, rz); from.d.set(to.d); }
+  sleepPass(from, before); sleepPass(to, after);
+  const diff = new Buf(rx, rz);
+  let n = 0;
+  for (let i = 0; i < to.d.length; i++) if (from.d[i] !== to.d[i]) { diff.d[i] = to.d[i] || C.VOID; n++; }
+  return n ? diff.boxes() : [];
 }
 /** One region as boxes [x0, y0, z0, x1, y1, z1, block index]. */
 export const genRegion = (city, rx, rz) => regionBuf(city, rx, rz).boxes();

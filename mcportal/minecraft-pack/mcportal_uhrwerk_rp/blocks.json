@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.40",
+  "mcfs:steam": {
+    "sound": "powder_snow"
+  },
+  "mcfs:brass_plate": {
+    "sound": "copper"
+  },
+  "mcfs:rivet_plate": {
+    "sound": "netherite"
+  },
+  "mcfs:dial": {
+    "sound": "glass"
+  },
+  "mcfs:clock_hand": {
+    "sound": "netherite"
+  },
+  "mcfs:gear": {
+    "sound": "copper"
+  },
+  "mcfs:gear_copper": {
+    "sound": "copper"
+  },
+  "mcfs:gear_copper_r": {
+    "sound": "copper"
+  },
+  "mcfs:clock_socket": {
+    "sound": "copper"
+  },
+  "mcfs:clock_part": {
+    "sound": "amethyst_block"
+  },
+  "mcfs:post_tube": {
+    "sound": "glass"
+  }
+}

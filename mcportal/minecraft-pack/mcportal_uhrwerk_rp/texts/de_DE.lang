@@ -1,0 +1,11 @@
+tile.mcfs:steam.name=Dampf
+tile.mcfs:brass_plate.name=Messingplatte
+tile.mcfs:rivet_plate.name=Nietenblech
+tile.mcfs:dial.name=Zifferblatt
+tile.mcfs:clock_hand.name=Uhrzeiger
+tile.mcfs:gear.name=Zahnrad
+tile.mcfs:gear_copper.name=Kupferzahnrad
+tile.mcfs:gear_copper_r.name=Kupferzahnrad (versetzt)
+tile.mcfs:clock_socket.name=Leerer Uhrsockel
+tile.mcfs:clock_part.name=Uhrteil
+tile.mcfs:post_tube.name=Rohrpost-Röhre

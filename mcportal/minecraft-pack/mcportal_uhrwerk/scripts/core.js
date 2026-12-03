@@ -26,6 +26,8 @@ export const AIR = 0;
 // own blocks of the pack (planned, they do not exist yet)
 export const STEAM = B("mcfs:steam", null, "o"), BRASS = B("mcfs:brass_plate"), RIVET = B("mcfs:rivet_plate");
 export const DIAL = B("mcfs:dial"), HAND = B("mcfs:clock_hand"), GEAR = B("mcfs:gear");
+// copper gear wheels one can see through; _r has its teeth half a tooth further, so two side by side mesh
+export const GEAR_CU = B("mcfs:gear_copper", null, "o"), GEAR_CU_R = B("mcfs:gear_copper_r", null, "o");
 export const SOCKET = B("mcfs:clock_socket"), SOURCE = B("mcfs:clock_part"), TUBE = B("mcfs:post_tube", null, "o");
 // Names as the Bedrock server has them (compared with the server program of the test VM, 2026-12-02).
 // stone
@@ -38,9 +40,12 @@ export const CU_WEA = mc("waxed_weathered_cut_copper"), CU_OXI = mc("waxed_oxidi
 export const GRATE = mc("waxed_copper_grate"), IRON = mc("iron_block"), GOLD = mc("gold_block"), REDSTONE = mc("redstone_block");
 export const ROD = mc("lightning_rod", null, "o"), BARS = mc("iron_bars", null, "o"), FENCE = mc("nether_brick_fence", null, "o");
 // glass and light
-export const GLASS = mc("glass"), TINTED = mc("tinted_glass"), SKY_GLASS = mc("light_blue_stained_glass"), TUBE_GLASS = mc("cyan_stained_glass");
+export const PANE = mc("glass_pane", null, "o"), GLASS = mc("glass"), TINTED = mc("tinted_glass"), SKY_GLASS = mc("light_blue_stained_glass"), TUBE_GLASS = mc("cyan_stained_glass");
 export const GLOW = mc("sea_lantern"), LANTERN = mc("waxed_copper_lantern", null, "o"), LANTERN_H = mc("waxed_copper_lantern", { hanging: true }, "o");
 export const CAMPFIRE = mc("campfire", null, "o");
+// the foundry: what glows, what lies in heaps; a campfire on hay sends its smoke far up
+export const MAGMA = mc("magma"), SHROOM = mc("shroomlight"), HAY = mc("hay_block");
+export const BARREL = mc("barrel"), COAL = mc("coal_block"), RAW_FE = mc("raw_iron_block"), RAW_CU = mc("raw_copper_block");
 // wood, cloth, green, water
 export const SPRUCE = mc("spruce_planks"), DOAK = mc("dark_oak_planks"), SLAB = mc("spruce_slab"), SLAB_TOP = mc("spruce_slab", { "minecraft:vertical_half": "top" });
 export const WOOL = mc("white_wool"), WOOL_RED = mc("red_wool"), WOOL_YEL = mc("yellow_wool"), WOOL_CYAN = mc("cyan_wool");
@@ -52,14 +57,34 @@ export const MOSS = mc("moss_block"), WATER = mc("water", null, "o");
 export const E = 0, W = 1, S = 2, N = 3;
 export const DIRV = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export const dirOf = (dx, dz) => (Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? E : W) : (dz > 0 ? S : N));
-const stairSet = (name) => [0, 1, 2, 3].map((d) => mc(`${name}_stairs`, { weirdo_direction: d }));
-export const STAIRS = {
-  stone: stairSet("stone_brick"), brick: stairSet("brick"), tile: stairSet("deepslate_tile"), oak: stairSet("dark_oak"),
-  cut: stairSet("waxed_cut_copper"), exp: stairSet("waxed_exposed_cut_copper"), wea: stairSet("waxed_weathered_cut_copper"), oxi: stairSet("waxed_oxidized_cut_copper"),
+const stairSet = (name, up = false) => [0, 1, 2, 3].map((d) => mc(`${name}_stairs`, up ? { weirdo_direction: d, upside_down_bit: true } : { weirdo_direction: d }));
+const STAIR_NAMES = {
+  stone: "stone_brick", brick: "brick", tile: "deepslate_tile", oak: "dark_oak", deep: "polished_deepslate", spruce: "spruce",
+  cut: "waxed_cut_copper", exp: "waxed_exposed_cut_copper", wea: "waxed_weathered_cut_copper", oxi: "waxed_oxidized_cut_copper",
 };
+export const STAIRS = {}, STAIRS_U = {}; // STAIRS_U: upside down - cornices, corbels, the underside of an overhang
+for (const [k, name] of Object.entries(STAIR_NAMES)) STAIRS[k] = stairSet(name);
+for (const k of ["stone", "brick", "oak", "deep", "spruce", "cut"]) STAIRS_U[k] = stairSet(STAIR_NAMES[k], true);
+// slabs as [lower half, upper half]
+const slabSet = (name) => [mc(`${name}_slab`), mc(`${name}_slab`, { "minecraft:vertical_half": "top" })];
+export const SLABS = { stone: slabSet("stone_brick"), brick: slabSet("brick"), oak: slabSet("dark_oak"), deep: slabSet("polished_deepslate"), spruce: [SLAB, SLAB_TOP], cut: slabSet("waxed_cut_copper") };
 // rails: 0 north-south, 1 east-west, 6 south+east, 7 south+west, 8 north+west, 9 north+east
 export const RAILS = {}; for (const d of [0, 1, 6, 7, 8, 9]) RAILS[d] = mc("rail", { rail_direction: d }, "p");
 export const POWERED = [0, 1].map((d) => mc("golden_rail", { rail_direction: d, rail_data_bit: true }, "p"));
+
+// doors: DOORS.<wood>[direction the door looks to] = [lower half, upper half]
+const DIR_NAMES = ["east", "west", "south", "north"];
+const doorSet = (name) => [0, 1, 2, 3].map((d) => [false, true].map((up) => mc(`${name}_door`, { "minecraft:cardinal_direction": DIR_NAMES[d], upper_block_bit: up }, "o")));
+export const DOORS = { spruce: doorSet("spruce"), oak: doorSet("dark_oak"), copper: doorSet("waxed_copper") };
+export const WALLS = { stone: mc("stone_brick_wall", null, "o"), brick: mc("brick_wall", null, "o"), deep: mc("polished_deepslate_wall", null, "o"), oak: mc("dark_oak_fence", null, "o"), spruce: mc("spruce_fence", null, "o") };
+export const BULB = mc("waxed_copper_bulb", { lit: true }), CU_BARS = mc("waxed_copper_bars", null, "o");
+export const LOG_OAK = mc("dark_oak_log"), LOG_SPRUCE = mc("spruce_log");
+// what a sleeping quarter has instead: a lamp that is off, a cold fire, bare earth, silted canals
+// (a copper bulb set with lit:false went on by itself on the server - seen 2026-12-03 - so a redstone lamp stands in)
+export const BULB_OFF = mc("redstone_lamp"), EMBERS = mc("campfire", { extinguished: true }, "o");
+export const DIRT = mc("coarse_dirt"), MUDDY = mc("mud");
+// air that is set on purpose: in the boxes of a difference (gen.js: diffJob) it takes a block away
+export const VOID = B("minecraft:air", {}, "p");
 
 // --- numbers --------------------------------------------------------------------------------------------------------
 export function rng(seed) {
@@ -170,7 +195,9 @@ export class Buf {
         seen.add(key);
       }
     }
-    return done;
+    // What needs something to hold on to (rails, lanterns, panes, fences) goes last: a rail that is placed a tick
+    // before the deck under it drops as an item.
+    return [...done.filter((o) => KIND[o[6]] === "s"), ...done.filter((o) => KIND[o[6]] !== "s")];
   }
 }
 

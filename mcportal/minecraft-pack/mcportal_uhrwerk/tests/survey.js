@@ -1,7 +1,7 @@
 // Clockwork city - builds the whole city in memory and walks it. Only for tests and pictures, not for the pack.
 // The walker is deliberately clumsy: one block up or down per step, never through water, never over a fence. What it
 // reaches from the spawn, a player reaches on foot without an elytra - and gets back from, the steps work both ways.
-import { makeCity, regions, regionBuf, BLOCKS, KIND, REGION, Y0, H, RAIL } from "./gen.js";
+import { makeCity, regions, regionBuf, BLOCKS, KIND, REGION, Y0, H, RAIL } from "../scripts/gen.js";
 
 export function survey(seed = 1) {
   const t0 = Date.now(), city = makeCity(seed), planMs = Date.now() - t0;

@@ -1,8 +1,8 @@
-// node --test mcportal/tools/uhrwerk/gen.test.mjs
+// node --test mcportal/minecraft-pack/mcportal_uhrwerk/tests/gen.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BLOCKS, KIND, REGION, WORLD_RADIUS, Y0, H, QUARTERS, makeCity, regions, genRegion, regionBuf } from "./gen.js";
-import { chain, railShape } from "./core.js";
+import { BLOCKS, KIND, REGION, WORLD_RADIUS, Y0, H, QUARTERS, makeCity, regions, genRegion, regionBuf, diffJob, touched } from "../scripts/gen.js";
+import { chain, railShape, BULB, LANTERN, LANTERN_H, GLOW, CAMPFIRE, SHROOM, MAGMA, LEAF, WATER, SOCKET, SOURCE, VOID, WOOL_RED } from "../scripts/core.js";
 import { survey, walk, railFaults } from "./survey.js";
 
 const sv = survey(1), { city } = sv;
@@ -76,4 +76,62 @@ test("rail shapes: straight, and the four curves of a zigzag", () => {
   assert.deepEqual(cells, [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [4, 1], [4, 2], [4, 3], [4, 4]]);
   assert.deepEqual(cells.map((c, i) => railShape(cells[i - 1], c, cells[i + 1])), [1, 1, 1, 7, 9, 7, 0, 0, 0]);
   assert.throws(() => chain([{ x: 0, z: 0 }, { x: 3, z: 1 }]));
+});
+
+// --- sleeping quarters (0.5.0) ------------------------------------------------------------------------------------------
+const NONE = [false, false, false, false, false, false], ALL = NONE.map(() => true);
+const only = (...on) => NONE.map((_, i) => on.includes(i));
+const has = (b, ...blocks) => blocks.some((bl) => b.d.includes(bl));
+const run = (job) => { for (;;) { const s = job.next(); if (s.done) return s.value; } };
+const mid = (q) => [Math.floor(q.x / REGION), Math.floor(q.z / REGION)];
+
+test("SLEEP: a quarter without its clock part has no light, no fire, no leaves, no water - the old town keeps its lamps", () => {
+  for (const q of QUARTERS) {
+    const [rx, rz] = mid(q), dark = regionBuf(city, rx, rz, NONE), lit = regionBuf(city, rx, rz, ALL);
+    assert.ok(!has(dark, BULB, LANTERN, LANTERN_H, GLOW, CAMPFIRE, SHROOM, MAGMA), q.id);
+    assert.ok(has(lit, BULB, LANTERN, LANTERN_H, GLOW, CAMPFIRE, SHROOM, MAGMA), q.id);
+    const src = city.meta.sources[QUARTERS.indexOf(q)];
+    assert.ok(has(regionBuf(city, Math.floor(src.x / REGION), Math.floor(src.z / REGION), NONE), SOURCE), `${q.id}: the part itself glows and shows the way`);
+  }
+  assert.ok(!has(regionBuf(city, ...mid(QUARTERS[3]), NONE), LEAF) && has(regionBuf(city, ...mid(QUARTERS[3]), ALL), LEAF));
+  assert.ok(!has(regionBuf(city, ...mid(QUARTERS[2]), NONE), WATER) && has(regionBuf(city, ...mid(QUARTERS[2]), ALL), WATER));
+  assert.deepEqual(regionBuf(city, 1, 1, NONE).d, regionBuf(city, 1, 1, ALL).d, "old town");
+  assert.deepEqual(regionBuf(city, ...mid(QUARTERS[1]), only(1)).d, regionBuf(city, ...mid(QUARTERS[1]), ALL).d, "one quarter awake");
+});
+
+test("SLEEP: the tower shows the parts in its sockets and is lit higher with every one; airships come with the harbour", () => {
+  const count = (b, bl) => b.d.reduce((n, v) => n + (v === bl), 0);
+  let before = -1;
+  for (let n = 0; n <= 6; n++) {
+    const aw = NONE.map((_, i) => i < n), bufs = [[0, 0], [-1, 0], [0, -1], [-1, -1]].map(([rx, rz]) => regionBuf(city, rx, rz, aw));
+    assert.equal(bufs.reduce((s, b) => s + count(b, SOCKET), 0), 6 - n);
+    const lights = bufs.reduce((s, b) => s + count(b, GLOW) + count(b, LANTERN), 0);
+    assert.ok(lights > before, `lights with ${n} parts`); before = lights;
+  }
+  const ship = regions(city).filter(([rx, rz]) => Math.hypot(rx * REGION + 32 - QUARTERS[4].x, rz * REGION + 32) > 150 && has(regionBuf(city, rx, rz, ALL), WOOL_RED) && !has(regionBuf(city, rx, rz, NONE), WOOL_RED));
+  assert.ok(ship.length >= 2, "regions that hold an airship only when the harbour is awake");
+});
+
+test("WAKE: the difference between two states, placed over the old one, is exactly the new one - both ways", () => {
+  const apply = (b, boxes) => { for (const [x0, y0, z0, x1, y1, z1, bl] of boxes) b.box(x0, y0, z0, x1, y1, z1, bl === VOID ? 0 : bl); return b; };
+  let changed = 0;
+  for (const [from, to] of [[NONE, only(4)], [only(4), NONE], [only(0, 1), only(0, 1, 2, 3)], [only(3), ALL]]) {
+    for (const [rx, rz] of regions(city)) {
+      if (!touched(city, rx, rz, from, to)) { if ((rx + rz) % 7 === 0) assert.deepEqual(regionBuf(city, rx, rz, from).d, regionBuf(city, rx, rz, to).d, `untouched ${rx},${rz}`); continue; }
+      if ((rx * 3 + rz) % 4 !== 0 && Math.hypot(rx, rz) > 2) continue; // a sample is enough
+      const boxes = run(diffJob(city, rx, rz, from, to));
+      changed += boxes.length;
+      assert.deepEqual(apply(regionBuf(city, rx, rz, from), boxes).d, regionBuf(city, rx, rz, to).d, `${rx},${rz}`);
+    }
+  }
+  assert.ok(changed > 500);
+  assert.equal(run(diffJob(city, 0, 0, ALL, ALL)).length, 0);
+});
+
+test("SLEEP: every quarter has places where it shows that it is awake, inside the quarter", () => {
+  for (const q of QUARTERS) {
+    const fx = city.meta.fx[QUARTERS.indexOf(q)];
+    assert.ok(fx.length >= 10, `${q.id} ${fx.length}`);
+    for (const [x, y, z] of fx) assert.ok(Math.hypot(x - q.x, z - q.z) < 184 && y > 100 && y < 200);
+  }
 });

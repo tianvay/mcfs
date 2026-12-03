@@ -104,8 +104,8 @@ class GroupTest(unittest.TestCase):
             features = {f["id"]: f for f in group_features(files.installed_packs())}
         self.assertEqual(set(features), {"mcportal_achievements", "mcportal_blueprint", "mcportal_daily", "mcportal_events",
                                          "mcportal_graves", "mcportal_holidays", "mcportal_shop", "mcportal_skybound",
-                                         "mcportal_spawntorch", "mcportal_stats", "mcportal_waypoints"},
-                         "eleven switches - every resource pack belongs to its behavior pack")
+                                         "mcportal_spawntorch", "mcportal_stats", "mcportal_uhrwerk", "mcportal_waypoints"},
+                         "twelve switches - every resource pack belongs to its behavior pack")
         self.assertEqual([p["folder"] for p in features["mcportal_graves"]["packs"]], ["mcportal_graves", "mcportal_graves_rp"])
         self.assertTrue(features["mcportal_graves"]["entities"], "the stones go when the pack is switched off")
         self.assertEqual(features["mcportal_daily"]["name"], "Tagesaufgaben")
@@ -314,7 +314,7 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_vanilla_with_statistics_and_achievements(self):
         for f in ("mcportal_waypoints", "mcportal_events", "mcportal_spawntorch", "mcportal_blueprint", "mcportal_shop", "mcportal_skybound",
-                  "mcportal_holidays", "mcportal_daily", "mcportal_graves"):
+                  "mcportal_holidays", "mcportal_daily", "mcportal_graves", "mcportal_uhrwerk"):
             await self.svc.set_enabled(f, False, "admin")
         self.restart()
         self.assertEqual(self.files.read_world_packs("resource"), [], "no resource packs = no extra items/looks")
@@ -372,6 +372,22 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
             await self.svc.set_enabled("mcportal_waypoints", False, "admin")
         self.assertEqual(self.files.read_world_packs("behavior"), before, "first file put back")
         self.assertEqual(self.audit.tail(1)[0]["result"], "FAILED")
+
+
+
+class VibrantVisualsTest(unittest.TestCase):
+    """M30: one resource pack without the mark locks Vibrant Visuals for the whole world."""
+
+    def test_every_resource_pack_is_marked_pbr(self):
+        seen = 0
+        for path in sorted(REPO_PACKS.glob("*/manifest.json")):
+            m = json.loads(path.read_text(encoding="utf-8"))
+            if not any(x.get("type") == "resources" for x in m["modules"]):
+                continue
+            seen += 1
+            self.assertIn("pbr", m.get("capabilities", []), path.parent.name)
+            self.assertGreaterEqual(m["header"]["min_engine_version"], [1, 21, 120], path.parent.name)
+        self.assertGreaterEqual(seen, 8)
 
 
 if __name__ == "__main__":

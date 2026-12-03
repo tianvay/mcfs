@@ -28,6 +28,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Tagesaufgaben | `mcportal_daily` | – | keine Aufgaben; Serien und Stände bleiben in der Welt |
 | Grabsteine | `mcportal_graves` + Grafik | Grabstein (Wesen `mcfs:grave`) | **vorher alle Sachen abholen:** Ohne das Pack kennt Minecraft die Grabsteine nicht und verwirft sie üblicherweise mit Inhalt, sobald es sie lädt (nicht geprüft). Die Spielregel `keepinventory` nimmt das Portal schon mit dem Klick zurück ([Grabsteine](27-grabsteine.md#die-spielregel-keepinventory)) |
 | Himmelswelt | `mcportal_skybound` + Grafik | 53 Blöcke (darunter Himmelstor-Stein, die sechs Bänder des Regenbogens und die neun des abgeschalteten Himmelswals), sechs Fundstücke, Himmelsherz, Himmelsfunke, Regenbogenelytra, Himmelsbrief, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, der Regenbogen, Fundstücke, Himmelsherzen und Himmelsbriefe werden gelöscht**; Regenbogenelytren bleiben als unzerstörbare Elytren, aber mit violettem statt buntem Schimmer; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
+| Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | elf Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre), Dimension `mcfs:uhrwerk` | **die eigenen Blöcke der Stadt** verschwinden, sobald Minecraft die Chunks ohne das Pack lädt; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -78,7 +79,8 @@ Blöcke der Funktionen, die gerade laufen – mit Namen und Bild wie bei den Rez
 
 ## Abhängigkeiten zwischen den Funktionen
 
-Stand 2026-12-03 (bis M28). Bei jedem neuen Pack wird diese Liste ergänzt.
+Stand 2026-12-03 (bis M29). Bei jedem neuen Pack wird diese Liste ergänzt. Die Uhrwerkstadt (M29) hat nur die feste
+Bindung an ihr Grafik-Pack; lose Verbindungen zu anderen Packs gibt es in der ersten Fassung keine.
 
 ### Fest: geht nur zusammen
 
@@ -94,6 +96,10 @@ entfernen**, nur gemeinsam:
 | `mcportal_shop` | `mcportal_shop_rp` | Bilder der Gegenstände; Modell und Nebel des Taucherhelms (Shop 1.3.0 braucht Grafik 1.1.0) |
 | `mcportal_graves` | `mcportal_graves_rp` | Modell und die zwei Texturen des Grabsteins (voll, leer), Text am Interaktions-Knopf |
 | `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, der fahle und der farbige Dunst der Reiche, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Regenbogen-Schimmer der Regenbogenelytra (ersetzt dafür die Elytra-Definition des Spiels), Namen, Dunst der sechs Reiche |
+| `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der elf Blöcke, Himmelsfarbe und Dunst der Stadt |
+
+Alle Grafik-Packs sind für Lebendige Grafik gekennzeichnet ([M30](29-lebendige-grafik.md)). Ein einziges aktives
+Grafik-Pack ohne das Kennzeichen sperrt den Schalter für die ganze Welt.
 
 - Das **Portal** schaltet sie deshalb immer als eine Funktion. Ein Grafik-Pack allein hat keinen Schalter.
 - **Von Hand** (`world-pack.sh … rollback`): erst das Verhaltenspack zurückrollen, dann das Grafik-Pack. Ein
@@ -172,9 +178,9 @@ folgt dann der Uhr des Geräts). Die gespeicherten Daten im Portal bleiben in je
   ohne Neustart. Einschalten geht dann im Portal.
 - Ein **Update-Rollback** stellt die Welt mitsamt ACLs wieder her (`tar --acls`).
 - Neue Server (`setup.sh --install`) starten mit allen Funktionen an (`provision/packs.list`), **außer den eigenen
-  Dimensionen**. Die Himmelswelt (und später jede weitere Dimension) steht in `packs.list` mit dem dritten Wort
-  `off`: Sie ist **bereits installiert, muss aber erst aktiviert werden** – hier im Tab „Funktionen“, Schalter
-  „Himmelswelt“, dann der angebotene Neustart. Grund: Eine Dimension lässt sich nicht rückstandslos wieder aus einer
+  Dimensionen**. Himmelswelt und Uhrwerkstadt (und später jede weitere Dimension) stehen in `packs.list` mit dem dritten Wort
+  `off`: Sie sind **bereits installiert, müssen aber erst aktiviert werden** – hier im Tab „Funktionen“, Schalter
+  „Himmelswelt“ bzw. „Uhrwerkstadt“, dann der angebotene Neustart. Grund: Eine Dimension lässt sich nicht rückstandslos wieder aus einer
   Welt nehmen (Ausschalten lässt sie und alles Gebaute in der Welt liegen), und ihr Aufbau belastet den Server
   eine halbe Stunde im Hintergrund. Ein Server, auf dem sie schon läuft, behält sie bei Updates eingeschaltet.
 

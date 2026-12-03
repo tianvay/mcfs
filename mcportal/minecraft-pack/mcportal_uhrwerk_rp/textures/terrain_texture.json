@@ -1,0 +1,41 @@
+{
+  "resource_pack_name": "mcfs_uhrwerk",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "mcfs_uw_steam": {
+      "textures": "textures/blocks/mcfs_uw_steam"
+    },
+    "mcfs_uw_brass_plate": {
+      "textures": "textures/blocks/mcfs_uw_brass_plate"
+    },
+    "mcfs_uw_rivet_plate": {
+      "textures": "textures/blocks/mcfs_uw_rivet_plate"
+    },
+    "mcfs_uw_dial": {
+      "textures": "textures/blocks/mcfs_uw_dial"
+    },
+    "mcfs_uw_clock_hand": {
+      "textures": "textures/blocks/mcfs_uw_clock_hand"
+    },
+    "mcfs_uw_gear": {
+      "textures": "textures/blocks/mcfs_uw_gear"
+    },
+    "mcfs_uw_gear_copper": {
+      "textures": "textures/blocks/mcfs_uw_gear_copper"
+    },
+    "mcfs_uw_gear_copper_r": {
+      "textures": "textures/blocks/mcfs_uw_gear_copper_r"
+    },
+    "mcfs_uw_clock_socket": {
+      "textures": "textures/blocks/mcfs_uw_clock_socket"
+    },
+    "mcfs_uw_clock_part": {
+      "textures": "textures/blocks/mcfs_uw_clock_part"
+    },
+    "mcfs_uw_post_tube": {
+      "textures": "textures/blocks/mcfs_uw_post_tube"
+    }
+  }
+}

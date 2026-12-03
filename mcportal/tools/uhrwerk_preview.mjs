@@ -1,12 +1,12 @@
-// Draws the clockwork city of tools/uhrwerk/ as PNGs, to look at it before anything is built: a map, the whole city
+// Draws the clockwork city of minecraft-pack/mcportal_uhrwerk/ as PNGs, to look at it before anything is built: a map, the whole city
 // at an angle from the south, and close-ups (old town, a street, a station, a bridge, every quarter).
 // Prints the numbers and what the walking test says.
 //   node mcportal/tools/uhrwerk_preview.mjs <out-dir> [seed]
 // The colours are rough block colours, not textures - shapes and sizes are what these pictures are for.
 import { deflateSync } from "node:zlib";
 import { writeFileSync, mkdirSync } from "node:fs";
-import { BLOCKS, QUARTERS, WORLD_RADIUS, SEA_Y, L0 } from "./uhrwerk/gen.js";
-import { survey, walk, railFaults } from "./uhrwerk/survey.js";
+import { BLOCKS, QUARTERS, WORLD_RADIUS, SEA_Y, L0 } from "../minecraft-pack/mcportal_uhrwerk/scripts/gen.js";
+import { survey, walk, railFaults } from "../minecraft-pack/mcportal_uhrwerk/tests/survey.js";
 
 const out = process.argv[2] ?? ".";
 const seed = Number(process.argv[3] ?? 1);
@@ -20,7 +20,8 @@ const COLORS = {
   waxed_oxidized_cut_copper: [80, 164, 142], waxed_chiseled_copper: [186, 102, 74], waxed_copper_grate: [150, 86, 64], iron_block: [216, 216, 216], gold_block: [246, 208, 62],
   redstone_block: [170, 28, 10], lightning_rod: [214, 134, 100], iron_bars: [128, 130, 132], nether_brick_fence: [48, 24, 28],
   glass: [196, 226, 232], tinted_glass: [52, 46, 60], light_blue_stained_glass: [140, 190, 236], cyan_stained_glass: [84, 170, 186],
-  sea_lantern: [226, 250, 244], waxed_copper_lantern: [255, 214, 120], campfire: [255, 150, 60],
+  sea_lantern: [226, 250, 244], waxed_copper_lantern: [255, 214, 120], campfire: [255, 150, 60], magma: [200, 80, 30], shroomlight: [250, 150, 60], hay_block: [200, 170, 40], barrel: [130, 95, 55],
+  coal_block: [25, 25, 28], raw_iron_block: [170, 140, 110], raw_copper_block: [160, 100, 70],
   spruce_planks: [114, 84, 48], dark_oak_planks: [66, 43, 20], spruce_slab: [120, 90, 52], white_wool: [234, 236, 236], red_wool: [160, 40, 34], yellow_wool: [248, 198, 40], cyan_wool: [22, 138, 146],
   orange_terracotta: [162, 84, 38], purple_terracotta: [118, 70, 86], white_terracotta: [210, 178, 162], cyan_terracotta: [86, 92, 92],
   azalea_leaves: [90, 124, 50], azalea_leaves_flowered: [140, 120, 110], moss_block: [90, 110, 46], water: [64, 124, 214], rail: [160, 150, 130], golden_rail: [220, 180, 70],

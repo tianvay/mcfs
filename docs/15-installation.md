@@ -96,7 +96,7 @@ Systempaket, kein Grafik-Pack.
 kommen über `packs.list` mit, **aber ausgeschaltet** (drittes Wort `off`): Die Dateien liegen in der Welt, in
 `world_behavior_packs.json` und `world_resource_packs.json` stehen sie nicht. **Wer die Himmelswelt möchte, schaltet
 sie im Portal ein: Tab „Funktionen“ → Himmelswelt → Schalter, dann der Neustart, den das Portal anbietet.** Das gilt
-für jede eigene Dimension (später auch die Uhrwerkstadt): Eine Dimension lässt sich nicht rückstandslos wieder aus
+für jede eigene Dimension (auch die Uhrwerkstadt): Eine Dimension lässt sich nicht rückstandslos wieder aus
 einer Welt nehmen, und ihr Aufbau beschäftigt den Server eine halbe Stunde im Hintergrund. `verify.sh` meldet solche
 Packs als Hinweis „installiert, ausgeschaltet“, nicht als Fehler. Ein Server, auf dem die Himmelswelt schon läuft,
 behält sie bei jedem Update eingeschaltet. `deploy/world-pack.sh <pack> apply` setzt ein solches Pack in einer Welt,
@@ -104,6 +104,17 @@ die es noch nicht hat, ebenfalls ausgeschaltet ein (`ENABLE=1` davor schaltet es
 Der erste Start nach dem Einschalten baut die eigene Dimension im Hintergrund auf (auf 2 Kernen etwa zwölf
 Minuten, betretbar nach zehn Sekunden). Mehr braucht es nicht: Dunst, Säulen und der Regenbogen über der Startinsel kommen vom Script. Rezept und Flügel der Regenbogenelytra stecken in den beiden Packs; die Erfolge der Himmelswelt zeigt das Erfolgs-Pack (ab 1.5.0, in `packs.list` enthalten). Das Erfolgs-Pack braucht seit 1.6.0 `@minecraft/server-ui` (für `/titel`), die Himmelswelt seit 2.9.0 (für den Himmelsbrief), wie schon die Wegpunkte und der Shop. Neue Spieler bekommen den Himmelsbrief von selbst; das Portal zeigt die Karte „Neu: die Himmelswelt“. Hinein führt ein Himmelstor, das die Spieler in der Oberwelt bauen; Operatoren können `/skybound` nutzen. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
 Experimente-Schalter.
+
+**Uhrwerkstadt (M29, [Uhrwerkstadt](28-uhrwerkstadt.md)):** die Packs `mcportal_uhrwerk` und `mcportal_uhrwerk_rp`
+kommen über `packs.list` mit, **ebenfalls ausgeschaltet** (`off`). **Wer sie möchte, schaltet sie im Portal ein: Tab
+„Funktionen“ → Uhrwerkstadt → Schalter, dann der angebotene Neustart.** Der erste Start danach baut die Stadt im
+Hintergrund auf, alle sechs Viertel schlafend (seit 0.5.0: Uhrteile finden und im Uhrturm einsetzen weckt sie). Hinein
+kommen vorerst Operatoren mit `/uhrwerk`. Braucht nur `@minecraft/server`; keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
+Experimente-Schalter. Mit Himmelswelt und Grabsteinen hat sie nichts zu tun.
+
+**Lebendige Grafik (M30, [Lebendige Grafik](29-lebendige-grafik.md)):** kein eigener Schritt. Alle Grafik-Packs aus
+`packs.list` tragen das Kennzeichen `"capabilities": ["pbr"]`; damit lässt sich Lebendige Grafik in den
+Video-Einstellungen wählen. Ein neues Grafik-Pack braucht das Kennzeichen auch (ein Test prüft es).
 
 **Grabsteine (M28, [Grabsteine](27-grabsteine.md)):** die Packs `mcportal_graves` und `mcportal_graves_rp` kommen
 über `packs.list` mit und laufen vom ersten Start an. Das Pack braucht die Spielregel `keepinventory` und schaltet
