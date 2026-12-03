@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_blechkatze",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_blechkatze"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_blechkatze"
+      },
+      "animations": {
+        "walk4": "animation.mcfs.uw.walk4",
+        "look": "animation.mcfs.uw.look",
+        "tail": "animation.mcfs.uw.tail"
+      },
+      "scripts": {
+        "animate": [
+          "walk4",
+          "look",
+          "tail"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#b0b4bc",
+        "overlay_color": "#5a5e66"
+      }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.mcfs.uw_nebelschwinge",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     1.0,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      2,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -3,
+        1,
+        -5
+       ],
+       "size": [
+        6,
+        3,
+        10
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tail",
+     "pivot": [
+      0,
+      2,
+      5
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        2,
+        5
+       ],
+       "size": [
+        2,
+        1,
+        7
+       ],
+       "uv": [
+        30,
+        13
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_l",
+     "pivot": [
+      3,
+      3,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        3,
+        2,
+        -4
+       ],
+       "size": [
+        7,
+        1,
+        8
+       ],
+       "uv": [
+        32,
+        0
+       ]
+      },
+      {
+       "origin": [
+        10,
+        2,
+        -2
+       ],
+       "size": [
+        5,
+        1,
+        6
+       ],
+       "uv": [
+        0,
+        22
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_r",
+     "pivot": [
+      -3,
+      3,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -10,
+        2,
+        -4
+       ],
+       "size": [
+        7,
+        1,
+        8
+       ],
+       "uv": [
+        0,
+        13
+       ]
+      },
+      {
+       "origin": [
+        -15,
+        2,
+        -2
+       ],
+       "size": [
+        5,
+        1,
+        6
+       ],
+       "uv": [
+        22,
+        22
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

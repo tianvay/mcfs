@@ -109,7 +109,7 @@ Experimente-Schalter.
 kommen über `packs.list` mit, **ebenfalls ausgeschaltet** (`off`). **Wer sie möchte, schaltet sie im Portal ein: Tab
 „Funktionen“ → Uhrwerkstadt → Schalter, dann der angebotene Neustart.** Der erste Start danach baut die Stadt im
 Hintergrund auf, alle sechs Viertel schlafend (seit 0.5.0: Uhrteile finden und im Uhrturm einsetzen weckt sie). Hinein
-kommt jeder durch ein selbst gebautes Uhrwerktor (seit 0.6.0: Rahmen aus Uhrwerktor-Rahmen, Aufziehschlüssel; Rezepte und Gegenstand bringt das Pack mit, `/uhrwerk tor` zeigt die Bauanleitung). Braucht nur `@minecraft/server`; keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
+kommt jeder durch ein selbst gebautes Uhrwerktor (seit 0.6.0: Rahmen aus Uhrwerktor-Rahmen, Aufziehschlüssel; Rezepte und Gegenstand bringt das Pack mit, `/uhrwerk tor` zeigt die Bauanleitung). Seit 0.8.0 leben dort 23 eigene Wesen (Feinde in schlafenden Vierteln, friedliche in wachen); sie stecken in denselben zwei Packs, nichts ist zusätzlich einzurichten. Braucht nur `@minecraft/server`; keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
 Experimente-Schalter. Mit Himmelswelt und Grabsteinen hat sie nichts zu tun.
 
 **Lebendige Grafik (M30, [Lebendige Grafik](29-lebendige-grafik.md)):** kein eigener Schritt. Alle Grafik-Packs aus

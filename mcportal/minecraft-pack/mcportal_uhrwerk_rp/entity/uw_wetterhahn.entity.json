@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_wetterhahn",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_wetterhahn"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_wetterhahn"
+      },
+      "animations": {
+        "walk2_bird": "animation.mcfs.uw.walk2_bird",
+        "look": "animation.mcfs.uw.look",
+        "flap_air": "animation.mcfs.uw.flap_air"
+      },
+      "scripts": {
+        "animate": [
+          "walk2_bird",
+          "look",
+          "flap_air"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#d0a23a",
+        "overlay_color": "#c22a1a"
+      }
+    }
+  }
+}

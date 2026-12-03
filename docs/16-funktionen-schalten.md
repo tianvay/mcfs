@@ -28,7 +28,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Tagesaufgaben | `mcportal_daily` | – | keine Aufgaben; Serien und Stände bleiben in der Welt |
 | Grabsteine | `mcportal_graves` + Grafik | Grabstein (Wesen `mcfs:grave`) | **vorher alle Sachen abholen:** Ohne das Pack kennt Minecraft die Grabsteine nicht und verwirft sie üblicherweise mit Inhalt, sobald es sie lädt (nicht geprüft). Die Spielregel `keepinventory` nimmt das Portal schon mit dem Klick zurück ([Grabsteine](27-grabsteine.md#die-spielregel-keepinventory)) |
 | Himmelswelt | `mcportal_skybound` + Grafik | 53 Blöcke (darunter Himmelstor-Stein, die sechs Bänder des Regenbogens und die neun des abgeschalteten Himmelswals), sechs Fundstücke, Himmelsherz, Himmelsfunke, Regenbogenelytra, Himmelsbrief, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, der Regenbogen, Fundstücke, Himmelsherzen und Himmelsbriefe werden gelöscht**; Regenbogenelytren bleiben als unzerstörbare Elytren, aber mit violettem statt buntem Schimmer; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
-| Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | dreizehn Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre, Uhrwerktor-Rahmen, Uhrwerktor), Gegenstand Aufziehschlüssel, Dimension `mcfs:uhrwerk` | **die eigenen Blöcke der Stadt** verschwinden, sobald Minecraft die Chunks ohne das Pack lädt; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
+| Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | dreizehn Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre, Uhrwerktor-Rahmen, Uhrwerktor), Gegenstand Aufziehschlüssel, 23 eigene Wesen (`mcfs:uw_…`), Dimension `mcfs:uhrwerk` | **die eigenen Blöcke und Wesen der Stadt** (auch gezähmte Katzen) verschwinden, sobald Minecraft die Chunks ohne das Pack lädt; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -96,7 +96,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_shop` | `mcportal_shop_rp` | Bilder der Gegenstände; Modell und Nebel des Taucherhelms (Shop 1.3.0 braucht Grafik 1.1.0) |
 | `mcportal_graves` | `mcportal_graves_rp` | Modell und die zwei Texturen des Grabsteins (voll, leer), Text am Interaktions-Knopf |
 | `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, der fahle und der farbige Dunst der Reiche, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Regenbogen-Schimmer der Regenbogenelytra (ersetzt dafür die Elytra-Definition des Spiels), Namen, Dunst der sechs Reiche |
-| `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der elf Blöcke, Himmelsfarbe und Dunst der Stadt |
+| `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der dreizehn Blöcke, Himmelsfarbe und Dunst der Stadt, Modelle und Texturen der 23 Wesen (ohne das Grafik-Pack sind sie unsichtbar) |
 
 Alle Grafik-Packs sind für Lebendige Grafik gekennzeichnet ([M30](29-lebendige-grafik.md)). Ein einziges aktives
 Grafik-Pack ohne das Kennzeichen sperrt den Schalter für die ganze Welt.

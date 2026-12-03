@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_sturmkraehe",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_sturmkraehe"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_sturmkraehe"
+      },
+      "animations": {
+        "walk2_bird": "animation.mcfs.uw.walk2_bird",
+        "look": "animation.mcfs.uw.look",
+        "flap_air": "animation.mcfs.uw.flap_air"
+      },
+      "scripts": {
+        "animate": [
+          "walk2_bird",
+          "look",
+          "flap_air"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#14142e",
+        "overlay_color": "#5a6aa0"
+      }
+    }
+  }
+}

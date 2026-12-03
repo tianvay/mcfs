@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_sturmgeist",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_sturmgeist"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_sturmgeist"
+      },
+      "animations": {
+        "float": "animation.mcfs.uw.float",
+        "flap_slow": "animation.mcfs.uw.flap_slow"
+      },
+      "scripts": {
+        "animate": [
+          "float",
+          "flap_slow"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#8fb4ee",
+        "overlay_color": "#e8f2ff"
+      }
+    }
+  }
+}

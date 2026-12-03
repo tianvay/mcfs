@@ -1,0 +1,258 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:uw_laternenwaerter",
+      "is_summonable": true,
+      "is_spawnable": true,
+      "spawn_category": "creature",
+      "runtime_identifier": "minecraft:wandering_trader"
+    },
+    "components": {
+      "minecraft:behavior.avoid_mob_type": {
+        "max_dist": 6,
+        "entity_types": [
+          {
+            "filters": {
+              "AND": [
+                {
+                  "OR": [
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "zombie"
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "zombie_villager"
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "zombie_pigman"
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "illager"
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "vex"
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "zoglin"
+                    }
+                  ]
+                }
+              ]
+            },
+            "walk_speed_multiplier": 0.6,
+            "sprint_speed_multiplier": 0.6
+          }
+        ],
+        "priority": 2
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.look_at_player": {
+        "look_time": {
+          "min": 1,
+          "max": 2
+        },
+        "priority": 8
+      },
+      "minecraft:behavior.look_at_trading_player": {
+        "look_time": {
+          "min": 1,
+          "max": 2
+        },
+        "priority": 4
+      },
+      "minecraft:behavior.move_towards_home_restriction": {
+        "speed_multiplier": 0.6,
+        "priority": 6
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 0.6
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 7,
+        "speed_multiplier": 0.6
+      },
+      "minecraft:breathable": {
+        "suffocate_time": 0,
+        "total_supply": 15
+      },
+      "minecraft:can_climb": {},
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.95
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "entity_attack",
+            "on_damage": {
+              "event": "minecraft:become_scared"
+            },
+            "deals_damage": "yes"
+          },
+          {
+            "cause": "projectile",
+            "on_damage": {
+              "event": "minecraft:become_scared"
+            },
+            "deals_damage": "yes"
+          },
+          {
+            "cause": "magic",
+            "on_damage": {
+              "event": "minecraft:become_scared"
+            },
+            "deals_damage": "yes"
+          }
+        ]
+      },
+      "minecraft:despawn": {
+        "filters": {
+          "all_of": [
+            {
+              "any_of": [
+                {
+                  "subject": "self",
+                  "test": "is_family",
+                  "value": "wandering_trader_despawning"
+                },
+                {
+                  "subject": "self",
+                  "test": "has_trade_supply",
+                  "value": false
+                }
+              ]
+            },
+            {
+              "operator": ">",
+              "test": "distance_to_nearest_player",
+              "value": 24
+            }
+          ]
+        },
+        "remove_child_entities": true
+      },
+      "minecraft:health": {
+        "max": 20,
+        "value": 20
+      },
+      "minecraft:home": {
+        "restriction_radius": 16,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "cause": "lava",
+            "damage_per_tick": 4,
+            "filters": {
+              "operator": "==",
+              "test": "in_lava",
+              "subject": "self",
+              "value": true
+            }
+          }
+        ]
+      },
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:jump.static": {},
+      "minecraft:movement": {
+        "value": 0.5
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:nameable": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "can_open_doors": false,
+        "using_door_annotation": true,
+        "can_pass_doors": true,
+        "can_path_over_water": true
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:type_family": {
+        "family": [
+          "wandering_trader",
+          "mob",
+          "mcfs_uw",
+          "mcfs_uw_friend"
+        ]
+      }
+    },
+    "component_groups": {
+      "minecraft:scared": {
+        "minecraft:angry": {
+          "broadcastAnger": true,
+          "broadcastRange": 10,
+          "calm_event": {
+            "event": "minecraft:become_calm",
+            "target": "self"
+          },
+          "broadcast_filters": {
+            "subject": "other",
+            "test": "is_leashed_to",
+            "value": true
+          },
+          "broadcast_targets": [
+            "llama",
+            "trader_llama"
+          ],
+          "duration": 5
+        }
+      }
+    },
+    "events": {
+      "minecraft:become_calm": {
+        "remove": {
+          "component_groups": [
+            "minecraft:scared"
+          ]
+        }
+      },
+      "minecraft:become_scared": {
+        "add": {
+          "component_groups": [
+            "minecraft:scared"
+          ]
+        }
+      },
+      "minecraft:scheduled": {
+        "add": {
+          "component_groups": []
+        }
+      },
+      "minecraft:start_despawn": {
+        "add": {
+          "component_groups": []
+        }
+      }
+    }
+  }
+}

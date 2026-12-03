@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { BLOCKS, KIND, REGION, WORLD_RADIUS, Y0, H, QUARTERS, makeCity, regions, genRegion, regionBuf, diffJob, touched } from "../scripts/gen.js";
 import { chain, railShape, BULB, LANTERN, LANTERN_H, GLOW, CAMPFIRE, SHROOM, MAGMA, LEAF, WATER, SOCKET, SOURCE, VOID, WOOL_RED, GATE_FRAME, L0 } from "../scripts/core.js";
 import { findGate, frameBlocks, opening } from "../scripts/gateplan.js";
+import { AREAS, AREA_R, KINDS, NEAR_MAX, areaAt, herdSize, isFree, mayStay, pickKind, room } from "../scripts/fauna.js";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { survey, walk, railFaults } from "./survey.js";
 
 const sv = survey(1), { city } = sv;
@@ -165,4 +167,42 @@ test("GATE HOME: the gate on the square is a whole gate with a free opening, and
   assert.deepEqual(found, { x: h.x, y: h.y, z: h.z, axis: h.axis });
   assert.equal(h.y, L0 + 1);
   for (const dz of [-1, 1]) for (const o of opening(h)) assert.equal(at(o.x, o.y, o.z + dz), 0, "free in front and behind");
+});
+
+test("FAUNA: every creature of fauna.js has its files, every file its creature; foes and friends carry the right family", () => {
+  const dir = new URL("../entities/", import.meta.url), files = readdirSync(dir).filter((f) => f.startsWith("uw_")).map((f) => f.slice(3, -5)).sort();
+  assert.deepEqual(files, Object.keys(KINDS).sort());
+  for (const [key, k] of Object.entries(KINDS)) {
+    const text = readFileSync(new URL(`uw_${key}.json`, dir), "utf8"), ent = JSON.parse(text)["minecraft:entity"];
+    assert.equal(ent.description.identifier, k.id);
+    assert.ok(text.includes(k.foe ? '"mcfs_uw_foe"' : '"mcfs_uw_friend"') && !text.includes(k.foe ? '"mcfs_uw_friend"' : '"mcfs_uw_foe"'), key);
+    assert.ok(!text.includes("minecraft:transformation") && !text.includes("burns_in_daylight"), `${key} stays what it is, also by day`);
+    assert.ok(!!ent.events?.["mcfs:look"] === !!k.look, `${key}: look`);
+    assert.ok(existsSync(new URL(`../../mcportal_uhrwerk_rp/entity/uw_${key}.entity.json`, import.meta.url)), `${key}: client entity`);
+  }
+});
+
+test("FAUNA: foes only where a quarter sleeps, peaceful ones only where it is awake; nothing in between; the old town is always free", () => {
+  const NONE = [false, false, false, false, false, false], rnds = [0, 0.2, 0.4, 0.6, 0.8, 0.999];
+  assert.equal(AREAS.length, QUARTERS.length + 1);
+  assert.equal(areaAt(0, 40, QUARTERS), 0);
+  QUARTERS.forEach((q, i) => { assert.equal(areaAt(q.x, q.z, QUARTERS), i + 1); assert.equal(areaAt(q.x / 2, q.z / 2, QUARTERS), -1, "on the bridge"); });
+  assert.ok(AREA_R * 2 < Math.hypot(QUARTERS[0].x - QUARTERS[1].x, QUARTERS[0].z - QUARTERS[1].z), "quarters do not overlap");
+  for (let area = 0; area < AREAS.length; area++) {
+    for (const [list, foe] of [[AREAS[area].foes, true], [AREAS[area].friends, false]]) for (const key of Object.keys(list)) assert.equal(KINDS[key]?.foe, foe, `${AREAS[area].name}: ${key}`);
+    if (area > 0) assert.ok(Object.keys(AREAS[area].foes).length >= 1 && Object.keys(AREAS[area].foes).length <= 3 && Object.keys(AREAS[area].friends).length >= 1);
+    for (const r of rnds) {
+      const asleep = pickKind(area, NONE, r), on = pickKind(area, NONE.map(() => true), r);
+      assert.equal(KINDS[on].foe, false);
+      if (area === 0) assert.equal(KINDS[asleep].foe, false); else assert.equal(KINDS[asleep].foe, true);
+    }
+  }
+  assert.equal(pickKind(-1, NONE, 0.5), null);
+  const used = new Set(AREAS.flatMap((a) => [...Object.keys(a.foes), ...Object.keys(a.friends)]));
+  assert.deepEqual([...used].sort(), Object.keys(KINDS).sort(), "every creature lives somewhere");
+  const one = NONE.map((_, i) => i === 2);
+  assert.ok(isFree(0, NONE) && !isFree(3, NONE) && isFree(3, one) && !isFree(-1, one));
+  assert.ok(mayStay(true, 1, one) && !mayStay(true, 3, one) && !mayStay(true, 0, one) && !mayStay(true, -1, one), "foes");
+  assert.ok(mayStay(false, 3, one) && mayStay(false, 0, one) && mayStay(false, -1, one) && !mayStay(false, 1, one), "friends");
+  assert.equal(room(NEAR_MAX, 0), 0); assert.equal(room(0, 0), NEAR_MAX); assert.equal(herdSize("uhrwerk_kobold", 1, 0.99), 1);
 });

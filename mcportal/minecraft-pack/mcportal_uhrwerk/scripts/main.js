@@ -10,11 +10,13 @@
 // The six quarters sleep (dark and cold) until their clock part is carried into the tower and set into its
 // socket; then the quarter wakes: light, fire, water, leaves, airships, and small things in the air.
 // A gate everybody can build leads into the city (a frame of mcfs:gate_frame, opened with a wind-up key).
+// Foes roam a sleeping quarter; once it is awake only peaceful creatures live there (fauna.js, fauna_game.js).
 // Pneumatic post and trains come later.
 import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, Player,
 } from "@minecraft/server";
 import { along, findGate, frameBlocks, opening } from "./gateplan.js";
+import { startFauna } from "./fauna_game.js";
 import { BLOCKS, L0, QUARTERS, REGION, SEA_Y, SLEEP_R, diffJob, planCity, regionJob, regions, touched } from "./gen.js";
 
 const TAG = "[mcportal-uhrwerk]";
@@ -58,7 +60,7 @@ function getCity() {
 
 // ---- which quarters are awake ------------------------------------------------------------------------------------------
 // World property uw:parts: bit i is set when the clock part of quarter i sits in the tower.
-let awake = null;
+let awake = null, fauna = null; // fauna: set at the end of this file
 function state() {
   if (!awake) { const bits = Number(world.getDynamicProperty("uw:parts") ?? 0); awake = QUARTERS.map((_, i) => !!(bits & (1 << i))); }
   return awake;
@@ -66,6 +68,7 @@ function state() {
 function saveState(next) {
   awake = next;
   world.setDynamicProperty("uw:parts", next.reduce((sum, on, i) => sum | (on ? 1 << i : 0), 0));
+  system.run(() => fauna?.changed());
 }
 
 function loadArea(id, area) {
@@ -649,6 +652,7 @@ system.runInterval(() => {
 //   scriptevent mcfs:uhrwerk sleep <1-6|all>           a quarter falls asleep again (for trying it out)
 //   scriptevent mcfs:uhrwerk fx <player> <particle>    show a particle in front of a player
 //   scriptevent mcfs:uhrwerk gate <player>             build a gate in front of a player and open it
+//   scriptevent mcfs:uhrwerk fauna ...                 the creatures: see fauna_game.js
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   if (ev.id !== "mcfs:uhrwerk") return;
   const [what, ...n] = ev.message.split(" ");
@@ -665,6 +669,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       r.unknown = [...new Set(unknown)];
       r.awake = state().map((on) => (on ? 1 : 0)).join("");
       try { r.item = new ItemStack(PART, 1).typeId; } catch (e) { r.item = "?" + errText(e); }
+      r.fauna = fauna?.probe();
       try {
         const h = homeGate();
         r.gate = { key: new ItemStack(KEY, 1).typeId, frame: BlockPermutation.resolve(FRAME).type.id, sheet: BlockPermutation.resolve(SHEET, { "mcfs:tile": 5, "mcfs:axis": "z" }).type.id,
@@ -691,6 +696,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       const l = player.location, v = player.getViewDirection();
       try { for (let k = 0; k < 12; k++) player.dimension.spawnParticle(n[1], { x: l.x + v.x * 4 + Math.random() - 0.5, y: l.y + 1.6 + v.y * 4 + Math.random() - 0.5, z: l.z + v.z * 4 + Math.random() - 0.5 }); return log({ fx: n[1], ok: true }); } catch (e) { return log({ fx: n[1], error: errText(e) }); }
     }
+    if (what === "fauna") return fauna.admin(n);
     if (what === "gate" && n.length === 1) { // a gate in front of a player, opened as if with a key (a key cannot be used from the console)
       const player = world.getPlayers().find((p) => p.name === n[0]);
       if (!player) return log({ gate: "no such player" });
@@ -714,5 +720,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
     }
   } catch (e) { log({ error: errText(e), where: what }); }
 });
+
+fauna = startFauna({ log, errText, town, DIM, awake: state, ready: () => !!city && built >= Math.min(READY_AFTER, REGIONS.length) });
 
 system.run(() => { console.warn(`${TAG} {"v":1,"started":true}`); build().then(resume); });

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_hafenmoewe",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_hafenmoewe"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_hafenmoewe"
+      },
+      "animations": {
+        "walk2_bird": "animation.mcfs.uw.walk2_bird",
+        "look": "animation.mcfs.uw.look",
+        "flap_air": "animation.mcfs.uw.flap_air"
+      },
+      "scripts": {
+        "animate": [
+          "walk2_bird",
+          "look",
+          "flap_air"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#f2f2f2",
+        "overlay_color": "#f0b020"
+      }
+    }
+  }
+}

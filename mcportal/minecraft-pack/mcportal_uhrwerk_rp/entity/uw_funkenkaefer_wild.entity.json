@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_funkenkaefer_wild",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_funkenkaefer_wild"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_funkenkaefer_wild"
+      },
+      "animations": {
+        "crawl_small": "animation.mcfs.uw.crawl_small"
+      },
+      "scripts": {
+        "animate": [
+          "crawl_small"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#3a1a5a",
+        "overlay_color": "#c8a0ff"
+      }
+    }
+  }
+}

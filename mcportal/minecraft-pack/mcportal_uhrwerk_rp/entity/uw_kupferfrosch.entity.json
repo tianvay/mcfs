@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_kupferfrosch",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_kupferfrosch"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_kupferfrosch"
+      },
+      "animations": {
+        "walk4": "animation.mcfs.uw.walk4"
+      },
+      "scripts": {
+        "animate": [
+          "walk4"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#c0704a",
+        "overlay_color": "#5cb098"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Uhrwerkstadt (Änderung M29)
 
-Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.6.0 (Verhalten) + `mcportal_uhrwerk_rp` 0.6.0 (Grafik) ·
+Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.8.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.8.2 (Grafik) ·
 im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM, noch nicht auf dem Familienserver**
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
@@ -98,6 +98,50 @@ Rohrpost als Schnellreise (je Viertel erst nach dem Einsetzen des
 Uhrteils), fahrende Loren und Halt am Bahnhof, Elytra-Sperre bis das Wetterwerk repariert ist, Aufzüge, Innenräume,
 Erfolge, Zurücksetzen im Portal.
 
+**Die Wesen der Stadt (seit 0.8.0).** In den eigenen Dimensionen erscheint von selbst nichts; die Stadt hat ihre
+eigenen 23 Wesen, jedes mit eigenem Modell und eigener Textur. **Solange ein Viertel schläft, gehen dort Feinde um;
+sobald sein Uhrteil im Uhrturm sitzt, verschwinden sie und friedliche Bewohner ziehen ein.** Die Altstadt um den
+Uhrturm ist immer friedlich, auf den Brücken zwischen den Vierteln erscheint nichts.
+
+| Gebiet | solange es schläft (feindlich) | sobald es wach ist (friedlich) |
+|---|---|---|
+| Altstadt | – | Aufziehmaus, Laternenwärter |
+| Wetterwerk | Sturmgeist, Blitzkobold | Sturmkrähe, Wetterhahn |
+| Gießerei | Schlackenkriecher, Rostgeist | Glutkater, Schmiedegolem |
+| Kanalviertel | Schlammschleicher, Rostgeist | Kupferfrosch, Kanalotter |
+| Glashaus-Garten | Dornenkriecher, Uhrwerk-Kobold | Messingbiene, Gärtnergolem |
+| Luftschiffhafen | Nebelschwinge, Uhrwerk-Kobold | Hafenmöwe, Lastenlama |
+| Erfinderviertel | Wilder Funkenkäfer, Uhrwerk-Kobold | Blechkatze, Funkenkäfer |
+
+Aussehen: Modell und Textur entstehen Kasten für Kasten in `tools/make_uhrwerk_models.py` (Kobold mit drehendem
+Aufziehschlüssel, Rostgeist als durchgerostete Rüstung, Laternenwärter mit dem Kopf eines Dorfbewohners, Zylinder und Laterne, Schmiedegolem mit
+glühender Ofentür …). **Vom Spieltier kommt nur das Verhalten** (laufen, angreifen, fliegen, sich zähmen lassen):
+
+| Wesen | verhält sich wie | Wesen | verhält sich wie |
+|---|---|---|---|
+| Sturmgeist | Plagegeist | Aufziehmaus | Kaninchen |
+| Blitzkobold, Uhrwerk-Kobold | Zombie (schneller, verwandelt sich nie) | Laternenwärter | Fahrender Händler ohne Handel |
+| Schlackenkriecher | Magmawürfel | Sturmkrähe, Hafenmöwe | Papagei |
+| Rostgeist | Skelett ohne Bogen, schlägt zu | Wetterhahn | Huhn |
+| Schlammschleicher | Ertrunkener | Glutkater, Blechkatze | Katze (zähmbar) |
+| Dornenkriecher | Spinne | Schmiedegolem | Eisengolem (greift Feinde an) |
+| Nebelschwinge | Phantom | Kupferfrosch | Frosch |
+| Wilder Funkenkäfer | Endermilbe | Kanalotter | Axolotl (erscheint nur im Wasser) |
+| | | Messingbiene | Biene |
+| | | Gärtnergolem | Kupfergolem |
+| | | Lastenlama | Lama |
+| | | Funkenkäfer | Silberfischchen, das nicht angreift |
+
+Kein Wesen brennt am Tag. Feinde lassen Kleinkram der Stadt fallen (Kupferbarren, Eisen- und Goldklumpen, Redstone,
+selten eine Uhr). Zahme oder benannte Tiere bleiben, auch wenn sie in ein schlafendes Viertel geraten.
+
+**Wie sie erscheinen – und was es kostet.** Das Pack hat keine Spawn-Regeln (das Spiel kennt weder die Viertel noch
+eine feste Obergrenze). Stattdessen sieht ein Script alle zehn Sekunden nach, und nur solange jemand in der Stadt
+ist: höchstens 8 Wesen im Umkreis von 48 Blöcken um einen Spieler, höchstens 32 in der ganzen Stadt, neue 18 bis 40
+Blöcke entfernt und nie näher als 14 Blöcke an irgendeinem Spieler. Weit weg von allen Spielern entfernt das Spiel
+sie von selbst. Wacht ein Viertel auf, verschwinden seine Feinde sofort mit einem Funken. Zum Ausprobieren gibt es
+im Kreativ-Inventar für jedes Wesen ein Spawn-Ei.
+
 ## Warum
 
 Die Familie wollte nach der Himmelswelt eine zweite, ganz andere Welt: gebaut statt gewachsen, zum Laufen und
@@ -118,9 +162,11 @@ Verhaltenspack `mcportal/minecraft-pack/mcportal_uhrwerk/`:
 | `scripts/gen.js` | der Stadtplan: `planCity(seed)` (in Schritten), `regions(city)`, `regionJob(city, rx, rz)` |
 | `scripts/parts.js`, `scripts/landmarks.js` | Platten, Straßen, Brücken, Hochbahn, Bahnhöfe, Häuser; Uhrturm und Wahrzeichen |
 | `scripts/main.js` | Aufbau im Hintergrund, Uhrteile, Tore, `/uhrwerk`, Viertel-Namen, Schutz vor dem Sturz in den Dampf |
-| `tests/gen.test.mjs`, `tests/survey.js` | dreizehn Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
+| `entities/uw_*.json`, `loot_tables/entities/mcfs_uw_foe.json` | die 23 Wesen (erzeugt von `tools/make_uhrwerk_fauna.py` aus Mojangs `bedrock-samples`: Verhalten des Spieltiers, eigene Größe, Familien `mcfs_uw`, `mcfs_uw_foe`/`mcfs_uw_friend`); was Feinde fallen lassen |
+| `scripts/fauna.js`, `scripts/fauna_game.js` | wer wo lebt und wie viele (ohne Spiel prüfbar); das Bevölkern und Wegräumen im Spiel |
+| `tests/gen.test.mjs`, `tests/survey.js` | fünfzehn Tests; `survey.js` baut die Stadt im Speicher und läuft sie ab |
 
-Grafik-Pack `mcportal/minecraft-pack/mcportal_uhrwerk_rp/`: `textures/blocks/mcfs_uw_*.png`, `blocks.json`,
+Grafik-Pack `mcportal/minecraft-pack/mcportal_uhrwerk_rp/` (für die Wesen: `entity/uw_*.entity.json`, `models/entity/mcfs_uw_*.geo.json`, `textures/entity/mcfs_uw_*.png`, `animations/mcfs_uw_fauna.animation.json`, `render_controllers/mcfs_uw_fauna.render_controllers.json` – alles erzeugt, nichts von Hand): `textures/blocks/mcfs_uw_*.png`, `blocks.json`,
 `textures/terrain_texture.json`, `texts/`, `biomes/uhrwerk.client_biome.json` (Himmelsfarbe),
 `fogs/mcfs_uhrwerk_fog_setting.json` (warmer Dunst); für das Tor `textures/blocks/mcfs_uw_gate_0…5.png` (je Kachel
 64 Bilder untereinander), `textures/flipbook_textures.json`, `models/blocks/mcfs_uw_gate_sheet.geo.json`,
@@ -255,9 +301,32 @@ zeigt das bewegte Bild, die Reise durch das Tor hinein und durch das Tor nach Ha
 **Nicht geprüft:** das Aufziehen mit dem Schlüssel per Rechtsklick und die beiden Rezepte an der Werkbank (bei der
 Fernsteuerung des Spiels nicht auslösbar), die Klänge, das Erlöschen eines Tors mit gebrochenem Rahmen.
 
+**0.8.0 (3.12.2026, die Wesen):** Erste Fassung (0.7.0, nie ausgeliefert) nahm Modell und Textur der Spieltiere und
+färbte sie nur um – im Spiel sah das nach gewöhnlichen Mobs aus. Seit 0.8.0 hat jedes Wesen ein eigenes Modell, gebaut
+wie die Tiere der Himmelswelt (`tools/make_sky_fauna.py`); die Behavior-Dateien tragen deshalb keine Größenänderung
+(`minecraft:scale`) mehr, sondern die Maße des Modells. Neu erzeugen (nach `tools/make_uhrwerk.py`, das die
+Namensdateien neu schreibt):
+
+```
+python -I tools/make_uhrwerk_fauna.py <Pfad zu bedrock-samples> [Ordner für das Vorschaublatt wesen.png]
+```
+
+Auf der Test-VM im Spiel angesehen: alle neun Feinde und die friedlichen Wesen in einer Reihe (`fauna row`), Modelle,
+Texturen, Leuchten und Laufbewegung stimmen; der Schmiedegolem greift Feinde von sich aus an. **Nicht geprüft:** das
+Erscheinen von selbst in einem schlafenden und einem wachen Viertel über längere Zeit, das Verschwinden beim
+Aufwachen im Spiel (nur als Test ohne Spiel), Zähmen der Katzen, Kanalotter im Wasser, Flügelschlag der Vögel im Flug,
+die Kosten auf dem schwachen Familien-Laptop. Bekannte Grenzen: Jungtiere sehen aus wie ausgewachsene; eine
+gezähmte Katze sitzt nicht sichtbar; was ein Zombie-artiges Wesen in der Hand oder als Rüstung trägt, wird nicht
+gezeichnet; es gibt keine Angriffsbewegung.
+
 An der Konsole:
 
 ```
+scriptevent mcfs:uhrwerk fauna                         wie viele Wesen welcher Art geladen sind
+scriptevent mcfs:uhrwerk fauna on|off                  das Script bevölkert die Stadt / lässt sie in Ruhe
+scriptevent mcfs:uhrwerk fauna row foes|friends <Spieler>   je eines in einer Reihe vor einem Spieler (bleiben stehen, bis `clear`)
+scriptevent mcfs:uhrwerk fauna herd <art> <Spieler>    eine Gruppe einer Art vor einem Spieler, z. B. uhrwerk_kobold
+scriptevent mcfs:uhrwerk fauna clear                   entfernt alle Wesen, die nicht zahm sind
 scriptevent mcfs:uhrwerk selftest                      Boden am Startpunkt, eigene Blöcke, Zahlen des Plans
 scriptevent mcfs:uhrwerk rebuild                       alle Regionen leeren und neu setzen (nach Änderung am Generator)
 scriptevent mcfs:uhrwerk tp <Spieler> <x> <y> <z>      einen Spieler in die Stadt setzen (zum Ansehen)

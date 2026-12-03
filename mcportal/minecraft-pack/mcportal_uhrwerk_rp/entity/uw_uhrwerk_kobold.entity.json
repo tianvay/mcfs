@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:uw_uhrwerk_kobold",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_uw_uhrwerk_kobold"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.uw_uhrwerk_kobold"
+      },
+      "animations": {
+        "walk2": "animation.mcfs.uw.walk2",
+        "look": "animation.mcfs.uw.look",
+        "key": "animation.mcfs.uw.key"
+      },
+      "scripts": {
+        "animate": [
+          "walk2",
+          "look",
+          "key"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_uw_fauna"
+      ],
+      "spawn_egg": {
+        "base_color": "#b88a32",
+        "overlay_color": "#c22a1a"
+      }
+    }
+  }
+}
