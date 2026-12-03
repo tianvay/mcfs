@@ -56,6 +56,11 @@ class Adapter:
     def achievement_titles_live(self, on):
         self.told = (self.told or []) + [on]
 
+    keep_inventory = None
+
+    def keep_inventory_live(self, on):
+        self.keep_inventory = (self.keep_inventory or []) + [on]
+
 
 def line(ts, msg):
     return LogLine(ts, "server", f"[2026-11-06 14:59:57:073 INFO] {msg}")
@@ -98,9 +103,11 @@ class GroupTest(unittest.TestCase):
             files, _ = make_world(Path(d))
             features = {f["id"]: f for f in group_features(files.installed_packs())}
         self.assertEqual(set(features), {"mcportal_achievements", "mcportal_blueprint", "mcportal_daily", "mcportal_events",
-                                         "mcportal_holidays", "mcportal_shop", "mcportal_skybound", "mcportal_spawntorch",
-                                         "mcportal_stats", "mcportal_waypoints"},
-                         "ten switches - every resource pack belongs to its behavior pack")
+                                         "mcportal_graves", "mcportal_holidays", "mcportal_shop", "mcportal_skybound",
+                                         "mcportal_spawntorch", "mcportal_stats", "mcportal_waypoints"},
+                         "eleven switches - every resource pack belongs to its behavior pack")
+        self.assertEqual([p["folder"] for p in features["mcportal_graves"]["packs"]], ["mcportal_graves", "mcportal_graves_rp"])
+        self.assertTrue(features["mcportal_graves"]["entities"], "the stones go when the pack is switched off")
         self.assertEqual(features["mcportal_daily"]["name"], "Tagesaufgaben")
         self.assertFalse(features["mcportal_daily"]["items"], "no own items: switching off deletes nothing")
         self.assertEqual([p["folder"] for p in features["mcportal_shop"]["packs"]], ["mcportal_shop", "mcportal_shop_rp"])
@@ -268,6 +275,25 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.adapter.told, "nobody to tell, and nobody wears a title")
         self.assertEqual(self.audit.tail(1)[0]["result"], "SUCCESS")
 
+    async def test_gravestones_off_takes_keepinventory_back(self):
+        await self.svc.set_enabled("mcportal_graves", False, "admin")
+        self.assertEqual(self.adapter.keep_inventory, [False], "the game rule goes with the pack, at the click")
+        await self.svc.set_enabled("mcportal_graves", True, "admin")
+        self.assertEqual(self.adapter.keep_inventory, [False, True], "switched on again before the restart")
+        self.restart()
+        self.assertEqual(self.adapter.keep_inventory, [False, True], "nothing owed, nothing sent twice")
+
+    async def test_gravestones_off_while_the_server_is_down(self):
+        self.adapter.console = False
+        await self.svc.set_enabled("mcportal_graves", False, "admin")
+        self.assertIsNone(self.adapter.keep_inventory, "no console to send it to")
+        again = PacksService(self.adapter, self.svc.mc, self.audit, self.svc.state_file.parent, self.svc.backup_dir.parent)
+        self.assertEqual(again.owed, {"mcportal_graves": False}, "remembered across a portal restart")
+        self.adapter.console = True
+        self.restart()
+        self.assertEqual(self.adapter.keep_inventory[0], False, "sent after the next start: the rule is in the world")
+        self.assertEqual(self.svc.owed, {})
+
     async def test_switch_on_again(self):
         await self.svc.set_enabled("mcportal_events", False, "admin")
         self.restart()
@@ -288,7 +314,7 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_vanilla_with_statistics_and_achievements(self):
         for f in ("mcportal_waypoints", "mcportal_events", "mcportal_spawntorch", "mcportal_blueprint", "mcportal_shop", "mcportal_skybound",
-                  "mcportal_holidays", "mcportal_daily"):
+                  "mcportal_holidays", "mcportal_daily", "mcportal_graves"):
             await self.svc.set_enabled(f, False, "admin")
         self.restart()
         self.assertEqual(self.files.read_world_packs("resource"), [], "no resource packs = no extra items/looks")

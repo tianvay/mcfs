@@ -205,6 +205,12 @@ def achievement_titles(on: bool) -> str:
     return f"scriptevent mcfs:ach titles {'on' if on else 'off'}"
 
 
+def keep_inventory(on: bool) -> str:
+    """Game rule of the gravestones pack: the pack switches it on at its start; off again is up to the portal when
+    the pack is switched off (a pack that no longer runs cannot do it)."""
+    return f"gamerule keepinventory {'true' if on else 'false'}"
+
+
 def daily_state() -> str:
     return "scriptevent mcfs:daily state"
 

@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Family Portal Grabsteine",
+    "description": "Grabsteine: Wer stirbt, findet seine Sachen in einem Grabstein am Todesort wieder.",
+    "uuid": "2934fb90-2b2c-45fe-81ac-8e7dbda6cd10",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "ce251d55-da25-4159-910d-69905679a302",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "e69adae2-6754-4cfb-aeb5-06046dd06704",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "@SERVER_API@"
+    },
+    {
+      "uuid": "1730ecf2-5a7e-4be4-a94e-ea10378ce6b1",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

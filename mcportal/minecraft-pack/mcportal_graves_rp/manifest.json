@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Family Portal Grabsteine (Grafik)",
+    "description": "Aussehen der Grabsteine.",
+    "uuid": "1730ecf2-5a7e-4be4-a94e-ea10378ce6b1",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "12d51378-efc8-4328-9cb0-33a331d7b75e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

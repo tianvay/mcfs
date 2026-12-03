@@ -26,6 +26,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Sterntaler | `mcportal_shop` + Grafik | vier Werkzeuge, Taucherhelm | **Werkzeuge und Taucherhelme werden gelöscht**, keine neuen Sterntaler, kein `/shop`; Kontostände bleiben in der Welt |
 | Feiertage | `mcportal_holidays` | – | kein Adventskalender; geöffnete Türchen bleiben in der Welt |
 | Tagesaufgaben | `mcportal_daily` | – | keine Aufgaben; Serien und Stände bleiben in der Welt |
+| Grabsteine | `mcportal_graves` + Grafik | Grabstein (Wesen `mcfs:grave`) | **vorher alle Sachen abholen:** Ohne das Pack kennt Minecraft die Grabsteine nicht und verwirft sie üblicherweise mit Inhalt, sobald es sie lädt (nicht geprüft). Die Spielregel `keepinventory` nimmt das Portal schon mit dem Klick zurück ([Grabsteine](27-grabsteine.md#die-spielregel-keepinventory)) |
 | Himmelswelt | `mcportal_skybound` + Grafik | 53 Blöcke (darunter Himmelstor-Stein, die sechs Bänder des Regenbogens und die neun des abgeschalteten Himmelswals), sechs Fundstücke, Himmelsherz, Himmelsfunke, Regenbogenelytra, Himmelsbrief, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, der Regenbogen, Fundstücke, Himmelsherzen und Himmelsbriefe werden gelöscht**; Regenbogenelytren bleiben als unzerstörbare Elytren, aber mit violettem statt buntem Schimmer; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
@@ -77,7 +78,7 @@ Blöcke der Funktionen, die gerade laufen – mit Namen und Bild wie bei den Rez
 
 ## Abhängigkeiten zwischen den Funktionen
 
-Stand 2026-11-29 (bis M24). Bei jedem neuen Pack wird diese Liste ergänzt.
+Stand 2026-12-03 (bis M28). Bei jedem neuen Pack wird diese Liste ergänzt.
 
 ### Fest: geht nur zusammen
 
@@ -91,6 +92,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_spawntorch` | `mcportal_spawntorch_rp` | Bild der Spawnfackel |
 | `mcportal_blueprint` | `mcportal_blueprint_rp` | Bilder der Blaupausen |
 | `mcportal_shop` | `mcportal_shop_rp` | Bilder der Gegenstände; Modell und Nebel des Taucherhelms (Shop 1.3.0 braucht Grafik 1.1.0) |
+| `mcportal_graves` | `mcportal_graves_rp` | Modell und die zwei Texturen des Grabsteins (voll, leer), Text am Interaktions-Knopf |
 | `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, der fahle und der farbige Dunst der Reiche, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Regenbogen-Schimmer der Regenbogenelytra (ersetzt dafür die Elytra-Definition des Spiels), Namen, Dunst der sechs Reiche |
 
 - Das **Portal** schaltet sie deshalb immer als eine Funktion. Ein Grafik-Pack allein hat keinen Schalter.
@@ -98,6 +100,10 @@ entfernen**, nur gemeinsam:
   Verhaltenspack ohne sein Grafik-Pack in der Welt zu lassen ist nicht vorgesehen. Beim Installieren ist die
   Reihenfolge umgekehrt: erst das Grafik-Pack (`NO_RESTART=1`), dann das Verhaltenspack.
 - Statistik, Erfolge, Feiertage und Tagesaufgaben haben kein Grafik-Pack und keine festen Abhängigkeiten.
+- Die **Grabsteine** hängen an keinem anderen Pack und kein anderes an ihnen. Sie brauchen aber die **Spielregel
+  `keepinventory`**: Das Pack schaltet sie beim Start ein, das Portal beim Ausschalten der Funktion wieder aus. Wer
+  das Pack von Hand entfernt (`world-pack.sh mcportal_graves rollback`), setzt die Regel selbst zurück:
+  `gamerule keepinventory false` in der Konsole.
 
 ### Lose: baut darauf auf, bleibt aber einzeln schaltbar
 
@@ -128,6 +134,7 @@ Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der
 | Startguthaben der Sterntaler | Sterntaler + Verlauf der Events im Portal |
 | Kachel „Adventskalender“ | Feiertage |
 | Kachel „Tagesaufgaben“, Kachel in der Statistik | Tagesaufgaben |
+| Grabsteine auf der Karte und die Liste darunter | Grabsteine |
 
 Ist Events, Sterntaler, Feiertage oder Tagesaufgaben aus, blendet das Portal den Tab bzw. die Kachel aus. Der Tab
 „Statistik“ bleibt mit den alten Zahlen stehen (ohne Statistik-Pack kommen nur keine neuen dazu, die Uhrzeit im Kopf
@@ -147,6 +154,11 @@ folgt dann der Uhr des Geräts). Die gespeicherten Daten im Portal bleiben in je
   UUID). Wann zuletzt geschaltet wurde, steht in `/var/lib/mcportal/packs.json`. So unterscheidet das Portal
   „wartet auf Neustart“ von „nicht gestartet“.
 - Jede Änderung steht im Protokoll (`PACK_ON`/`PACK_OFF`).
+- **Was ein Pack außerhalb seiner selbst hinterlässt, räumt das Portal mit dem Klick auf** (`ON_SWITCH` in
+  `packs.py`): die Titel der Erfolge (Nachricht ans laufende Pack) und die Spielregel `keepinventory` der Grabsteine
+  (Konsolenbefehl). Die Spielregel steckt in der Welt und überlebt den Neustart. Läuft der Server beim Klick nicht,
+  merkt sich das Portal den Befehl (`owed` in `/var/lib/mcportal/packs.json`) und schickt ihn nach dem nächsten
+  „Server started.“.
 - Während eines Updates oder Neustarts lehnt das Portal das Schalten ab (409).
 
 ## Zusammenspiel mit den Scripts

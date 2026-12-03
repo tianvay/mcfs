@@ -73,8 +73,8 @@ Einen Probestart mit Kopie wie bei `--prepare` gibt es hier nicht. Es läuft noc
 müsste. Der echte Start wird genauso geprüft.
 
 **Packs** (welche nur zusammen gehen und welche aufeinander aufbauen:
-[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Himmelswelt (Verhalten) sowie
-Wegpunkte-, Events-, Spawnfackel-, Blaupause-, Sterntaler- und Himmelswelt-Grafik. Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
+[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Himmelswelt, Grabsteine (Verhalten) sowie
+Wegpunkte-, Events-, Spawnfackel-, Blaupause-, Sterntaler-, Himmelswelt- und Grabstein-Grafik. Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
 auf dem echten Server.
 Neue Welten starten mit automatischen Events **alle 90 Minuten gemeinsamer Spielzeit** (Standard im Events-Pack).
 Ändern lässt sich das danach im Portal, Tab „Events“ (Schieberegler 1–4 Stunden, M18). Die Installation braucht
@@ -95,6 +95,13 @@ Systempaket, kein Grafik-Pack.
 kommen über `packs.list` mit. Der erste Start baut die eigene Dimension im Hintergrund auf (auf 2 Kernen etwa zwölf
 Minuten, betretbar nach zehn Sekunden). Mehr braucht es nicht: Dunst, Säulen und der Regenbogen über der Startinsel kommen vom Script. Rezept und Flügel der Regenbogenelytra stecken in den beiden Packs; die Erfolge der Himmelswelt zeigt das Erfolgs-Pack (ab 1.5.0, in `packs.list` enthalten). Das Erfolgs-Pack braucht seit 1.6.0 `@minecraft/server-ui` (für `/titel`), die Himmelswelt seit 2.9.0 (für den Himmelsbrief), wie schon die Wegpunkte und der Shop. Neue Spieler bekommen den Himmelsbrief von selbst; das Portal zeigt die Karte „Neu: die Himmelswelt“. Hinein führt ein Himmelstor, das die Spieler in der Oberwelt bauen; Operatoren können `/skybound` nutzen. Keine Spielregel, kein `server.properties`-Wert, kein Systempaket, kein
 Experimente-Schalter.
+
+**Grabsteine (M28, [Grabsteine](27-grabsteine.md)):** die Packs `mcportal_graves` und `mcportal_graves_rp` kommen
+über `packs.list` mit und laufen vom ersten Start an. Das Pack braucht die Spielregel `keepinventory` und schaltet
+sie bei jedem Start **selbst** ein; sie steht deshalb mit Absicht **nicht** in `gamerules.list`. Wird die Funktion
+im Portal ausgeschaltet, nimmt das Portal die Regel mit demselben Klick wieder zurück (ist der Server gerade aus,
+nach dem nächsten Start). Kein `server.properties`-Wert, kein Systempaket, kein neuer Rechte-Schritt. Die Grabsteine
+erscheinen auf der Karte im Portal, sobald sich das Pack zum ersten Mal meldet.
 
 **Tagesaufgaben (M24, [Tagesaufgaben](23-tagesaufgaben.md)):** das Pack `mcportal_daily` kommt über `packs.list`
 mit (Sterntaler-Shop ab 1.2.0 bucht die Sterntaler dafür). Die Kachel „Tagesaufgaben“ erscheint, sobald sich das Pack

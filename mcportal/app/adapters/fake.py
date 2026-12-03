@@ -229,6 +229,24 @@ class FakeAdapter:
             self._log("[Scripting] [mcportal-stats] " + json.dumps({"v": 2, "players": players, "sky": sky}))
         self._emit_achievement()
         self._emit_waypoints()
+        self._emit_graves()
+
+    def _emit_graves(self) -> None:
+        """Like the gravestones pack: the full list, once."""
+        if not self._online or getattr(self, "_graves_sent", False):
+            return
+        self._graves_sent = True
+        owner = self._online[0]
+        now = int(time.time() * 1000)
+        graves = [
+            {"id": "-4294967200", "owner": owner, "t": now - 3 * 86400000, "dim": "minecraft:overworld",
+             "x": 40, "y": 63, "z": -22, "state": "taken"},
+            {"id": "-4294967201", "owner": owner, "t": now - 5400000, "dim": "minecraft:overworld",
+             "x": -120, "y": 12, "z": 88, "state": "full"},
+            {"id": "-4294967202", "owner": owner, "t": now - 86400000, "dim": "minecraft:nether",
+             "x": 15, "y": 40, "z": -3, "state": "plain"},
+        ]
+        self._log("[Scripting] [mcportal-graves] " + json.dumps({"v": 1, "event": "list", "graves": graves}))
 
     def _emit_waypoints(self) -> None:
         """Like the waypoints pack 1.3.0: the full list once, then now and then a teleport."""
@@ -504,6 +522,9 @@ class FakeAdapter:
         self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "titles_off": not on}))
         if not on:  # like the pack: everybody plain at once
             self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "titles": {name: "" for name in self._online}}))
+
+    def keep_inventory_live(self, on: bool) -> None:
+        self._log(f"Game rule keepinventory has been updated to {'true' if on else 'false'}")
 
     def daily_state_live(self) -> None:
         if getattr(self, "_daily", None) is not None:
