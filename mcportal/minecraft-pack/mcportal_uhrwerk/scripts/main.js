@@ -12,6 +12,7 @@
 // A gate everybody can build leads into the city (a frame of mcfs:gate_frame, opened with a wind-up key).
 // Foes roam a sleeping quarter; once it is awake only peaceful creatures live there (fauna.js, fauna_game.js).
 // Achievements of its own (ach.js, ach_game.js) are handed to the achievements pack, if that one runs.
+// Once all six quarters are awake, the gear work in the clock room gives the spring-work boots (boots.js, boots_game.js).
 // Pneumatic post and trains come later.
 import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, Player,
@@ -21,6 +22,9 @@ import { isMidnight } from "./ach.js";
 import { startAch } from "./ach_game.js";
 import { FRIEND, KINDS, areaAt } from "./fauna.js";
 import { startFauna } from "./fauna_game.js";
+import { WORK, isWork } from "./boots.js";
+import { startBoots } from "./boots_game.js";
+import { TOWER_STAGE } from "./landmarks.js";
 import { HAZE_TAG, hazeAt } from "./haze.js";
 import { BLOCKS, L0, QUARTERS, REGION, SEA_Y, SLEEP_R, SQUARE_R, diffJob, planCity, regionJob, regions, touched } from "./gen.js";
 
@@ -340,6 +344,10 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     ev.cancel = true;
     if (!ev.isFirstEvent) return;
     system.run(() => { try { insertPart(player); } catch (e) { log({ error: errText(e), where: "insert" }); } });
+  } else if (block.typeId === WORK && isWork(at.x, at.y, at.z, TOWER_STAGE)) { // the gear work in the clock room gives the boots
+    ev.cancel = true;
+    if (!ev.isFirstEvent) return;
+    system.run(() => { try { boots.fetch(player, state().filter(Boolean).length); } catch (e) { log({ error: errText(e), where: "boots" }); } });
   } else if (holds && ev.isFirstEvent) {
     system.run(() => player.sendMessage("§7Das Uhrteil gehört in einen Sockel im Großen Uhrturm."));
   }
@@ -643,7 +651,7 @@ system.runInterval(() => {
       // achievements (ach.js); also for what happened before they existed
       ach.flag(p, "visit");
       ach.area(p, areaAt(l.x, l.z, QUARTERS));
-      if (state().every(Boolean)) ach.flag(p, "clock");
+      if (state().every(Boolean)) { ach.flag(p, "clock"); boots.hint(p); }
       if (Math.hypot(l.x, l.z) <= SQUARE_R && isMidnight(world.getTimeOfDay())) ach.flag(p, "midnight");
       if (!ach.metAll(p)) for (const e of p.dimension.getEntities({ location: l, maxDistance: 5, families: [FRIEND] })) ach.met(p, e.typeId.slice(PREFIX.length));
       if (where.get(p.id) !== q.name) {
@@ -780,6 +788,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       try { for (let k = 0; k < 12; k++) player.dimension.spawnParticle(n[1], { x: l.x + v.x * 4 + Math.random() - 0.5, y: l.y + 1.6 + v.y * 4 + Math.random() - 0.5, z: l.z + v.z * 4 + Math.random() - 0.5 }); return log({ fx: n[1], ok: true }); } catch (e) { return log({ fx: n[1], error: errText(e) }); }
     }
     if (what === "fauna") return fauna.admin(n);
+    if (what === "boots") return boots.admin(n);
     if (what === "gate" && n.length === 1) { // a gate in front of a player, opened as if with a key (a key cannot be used from the console)
       const player = world.getPlayers().find((p) => p.name === n[0]);
       if (!player) return log({ gate: "no such player" });
@@ -805,6 +814,7 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
 });
 
 const ach = startAch({ log, errText });
+const boots = startBoots({ log, errText });
 fauna = startFauna({ log, errText, town, DIM, awake: state, ready: () => !!city && built >= Math.min(READY_AFTER, REGIONS.length) });
 
 system.run(() => { console.warn(`${TAG} {"v":1,"started":true}`); build().then(resume); });

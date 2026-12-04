@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mcfs:federwerk_stiefel",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mcfs_federwerk_stiefel",
+      "minecraft:display_name": {
+        "value": "Federwerk-Stiefel"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.feet",
+        "protection": 2
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_feet",
+        "value": 10
+      }
+    }
+  }
+}

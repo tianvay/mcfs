@@ -4,6 +4,9 @@
   "texture_data": {
     "mcfs_aufziehschluessel": {
       "textures": "textures/items/mcfs_aufziehschluessel"
+    },
+    "mcfs_federwerk_stiefel": {
+      "textures": "textures/items/mcfs_federwerk_stiefel"
     }
   }
 }

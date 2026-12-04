@@ -1,6 +1,6 @@
 # Uhrwerkstadt (Änderung M29)
 
-Stand: 2026-12-03 · Packs `mcportal_uhrwerk` 0.10.0 (Verhalten) + `mcportal_uhrwerk_rp` 0.10.0 (Grafik) ·
+Stand: 2026-12-04 · Packs `mcportal_uhrwerk` 0.11.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.11.2 (Grafik) ·
 im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM, noch nicht auf dem Familienserver**
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
@@ -9,13 +9,15 @@ im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf de
 > ([Installation](15-installation.md), [Funktionen schalten](16-funktionen-schalten.md#zusammenspiel-mit-den-scripts)).
 >
 > **Abhängigkeiten:** `mcportal_uhrwerk` braucht sein Grafik-Pack `mcportal_uhrwerk_rp` (im Manifest), dort liegen
-> die Texturen und Namen der elf eigenen Blöcke und der Dunst der Stadt. **Lose gekoppelt (seit 0.10.0):** Die
+> die Texturen und Namen der elf eigenen Blöcke, der Dunst der Stadt und das Aussehen der
+> [Federwerk-Stiefel](#federwerk-stiefel). **Lose gekoppelt (seit 0.10.0):** Die
 > [Erfolge der Stadt](#erfolge) meldet das Pack per Nachricht (`mcfs:ach_ext`) beim Erfolge-Pack an (`mcportal_achievements`
 > ab 1.5.0); läuft das nicht, zählt die Stadt für sich weiter, nur angezeigt wird nichts. Andere Packs braucht es nicht, und kein
 > anderes Pack baut darauf auf – auch nicht die Himmelswelt (M27) oder die Grabsteine (M28); die drei haben nichts
 > miteinander zu tun. **Einzeln entfernen geht nicht folgenlos:** Ohne das Pack löscht Minecraft die eigenen Blöcke
 > der Stadt (Dampf, Messingplatten, Nietenblech, Zifferblätter, Zeiger, Zahnräder aus Messing und Kupfer, Sockel, Uhrteile, Rohrpost-Röhren),
-> sobald es die Chunks lädt; alles aus Blöcken des Spiels bleibt stehen. Übersicht:
+> sobald es die Chunks lädt; alles aus Blöcken des Spiels bleibt stehen. Auch die Federwerk-Stiefel verschwinden dann
+> aus Inventaren und Truhen, in allen Welten. Übersicht:
 > [Funktionen ein- und ausschalten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen).
 
 ## Was
@@ -165,6 +167,45 @@ bringt deshalb `atmospherics/mcfs_uhrwerk_atmospherics.json` mit (stahlgrauer Ho
 Zenit) und nennt sie in `biomes/uhrwerk.client_biome.json` (`minecraft:atmosphere_identifier`). Das wirkt nur mit
 Lebendiger Grafik und nur in dieser Dimension.
 
+## Federwerk-Stiefel
+
+Die Belohnung für die befreite Stadt (seit 0.11.2): dunkle Eisenstiefel mit Kupferstulpe, einem Kolben am Knöchel,
+einer Messingfeder an der Ferse und einem kleinen Bernstein-Manometer auf dem Spann. Eigener Gegenstand
+`mcfs:federwerk_stiefel` mit eigenem Symbol und eigenem getragenen Modell.
+
+**Holen:** Sobald alle sechs Viertel wach sind, liest jeder, der in der Stadt ist, einmal eine Zeile im Chat (etwa
+15 Sekunden nach dem Erwachen, am Spieler gemerkt: `uw:boots`). Die Stiefel selbst holt man sich – wie das
+Himmelsherz am Altar der [Himmelswelt](26-himmelswelt.md): **oben in der Uhrstube des Großen Uhrturms das Uhrwerk
+in der Mitte benutzen (Rechtsklick)**, das Gebilde aus Zahnrad-Blöcken zwischen den sechs Sockeln (eine Säule aus
+drei Blöcken, darauf eine Platte aus neun). Wer schon ein Paar bei sich trägt, bekommt kein zweites; **ein
+verlorenes Paar holt man an derselben Stelle neu.** Ein Rezept gibt es nicht. Solange noch ein Viertel schläft,
+sagt das Uhrwerk nur, dass es still steht und wie viele der sechs Uhrteile sitzen. Nach „Geschichte neu starten“
+behalten alle ihre Stiefel; neue gibt es erst wieder, wenn die Stadt erneut befreit ist. Zahnrad-Blöcke an anderen
+Stellen der Stadt tun nichts – es zählt der Ort (`isWork` in `scripts/boots.js`, gegen den Turm aus
+`landmarks.js` getestet).
+
+**Was sie können, solange man sie an den Füßen trägt – in allen Welten:**
+
+| | |
+|---|---|
+| **Zweiter Sprung** | Ein Druck auf die Sprungtaste in der Luft gibt einen weiteren Sprung: etwa 1,4 Blöcke hoch und 5 Blöcke weit in Blickrichtung, mit Zischen und Dampfwolke. Einmal je Flug; frei wird er wieder am Boden, im Wasser, an einer Leiter, auf einem Reittier. Nicht im Wasser, beim Reiten, beim Fliegen im Kreativmodus. |
+| **Federstart mit Elytra** | Mit einer Elytra öffnet derselbe Tastendruck die Flügel (das macht das Spiel), und die Stiefel geben den Schub dazu – Abheben aus dem Stand. Auch wer schon gleitet, hat den einen Schub je Flug. Gilt genauso für die Regenbogenelytra der Himmelswelt. |
+| **Abfedern** | Fallschaden wird halbiert. Der zweite Sprung fängt einen Sturz außerdem ab: Das Spiel zählt danach nur noch die Fallhöhe seit dem Sprung. |
+| **Nie kaputt** | Die Stiefel haben keine Haltbarkeit. Sie bleiben beim Tod im Inventar (`keepOnDeath`), geben 2 Rüstungspunkte und lassen sich wie Stiefel verzaubern. |
+
+Kosten für den Server: nichts im Dauertakt. Der Sprung hängt am Ereignis „Sprungtaste gedrückt“
+(`world.afterEvents.playerButtonInput`, auf die Sprungtaste gefiltert), das Abfedern am Ereignis vor einem Schaden
+(`world.beforeEvents.entityHurt`, sofort verlassen, wenn es kein Sturz eines Spielers ist). Nur solange jemand nach
+einem Luftsprung in der Luft ist, schaut ein Takt alle 2 Ticks nach, ob er gelandet ist, und endet dann.
+
+Technik: Die Regeln stehen in `scripts/boots.js` (ohne Spiel prüfbar, `tests/boots.test.mjs`), das Spiel dazu in
+`scripts/boots_game.js`. Der Schub ist ein Impuls (`applyImpulse`), der die Fallgeschwindigkeit erst herausnimmt –
+`applyKnockback` halbiert nur die alte Geschwindigkeit und wirkt aus einem Sturz heraus kaum. Das getragene Modell
+ist ein Attachable mit den Knochen `rightLeg`/`leftLeg`; alle Grafik-Dateien erzeugt
+`python -I mcportal/tools/make_uhrwerk_boots.py`. Der Gegenstand steht nicht im Baumenü (`menu_category` none) und
+damit nicht im Tab „Spenden“; die Befehle `give`, `replaceitem` und `clear` kennen ihn deshalb nicht – an der
+Konsole hilft `scriptevent mcfs:uhrwerk boots …` (unten).
+
 ## Erfolge
 
 Seit 0.10.0 bringt die Stadt 13 eigene Erfolge mit 19 Stufen mit (Bereich „Uhrwerkstadt“), sechs Stufen geben einen
@@ -238,6 +279,8 @@ Verhaltenspack `mcportal/minecraft-pack/mcportal_uhrwerk/`:
 | `dimensions/uhrwerk.json`, `biomes/uhrwerk.biome.json` | die leere Dimension `mcfs:uhrwerk` und ihr Biom |
 | `blocks/*.json` | dreizehn eigene Blöcke (erzeugt von `tools/make_uhrwerk.py`), darunter Uhrwerktor-Rahmen (`gate_frame`) und das versteckte Torbild (`gate_sheet`) |
 | `items/aufziehschluessel.json`, `recipes/*.json` | der Aufziehschlüssel; Rezepte für Schlüssel und Rahmenstein |
+| `items/federwerk_stiefel.json` | die Federwerk-Stiefel: Fußplatz, keine Haltbarkeit, nicht im Baumenü, kein Rezept |
+| `scripts/boots.js`, `scripts/boots_game.js` | Regeln der Stiefel (zweiter Sprung, Schub, Abfedern; ohne Spiel prüfbar) und ihr Teil im Spiel (Tastendruck, Sturz, Abholen am Uhrwerk der Uhrstube, Hinweis) |
 | `scripts/gateplan.js` | die Form eines Tors: Rahmen, Öffnung, Tor zu einem Block finden (ohne Spiel prüfbar) |
 | `scripts/core.js` | Maße, Blockliste, Puffer einer Region → Quader, Schienenformen |
 | `scripts/gen.js` | der Stadtplan: `planCity(seed)` (in Schritten), `regions(city)`, `regionJob(city, rx, rz)` |
@@ -423,9 +466,27 @@ Den Knopf selbst habe ich nicht gedrückt (dafür ist die Admin-Anmeldung nötig
 Uhrteilen und das Öffnen eines Tors brauchen einen Rechtsklick, den die Fernsteuerung nicht senden kann; die
 Ansage eines Erfolgs im Chat; das Zurückholen von Spielern beim Neuaufbau.
 
+**0.11.2 (4.12.2026, Federwerk-Stiefel):** Auf der Test-VM (Bedrock 1.26.66, Script-API 2.10.0) im Spiel geprüft:
+Luftsprung von einer hohen Plattform (gemessen 1,4 Blöcke hoch, 5 weit, gleich aus langsamem und schnellem Fall);
+Federstart mit Elytra (Flügel öffnen sich, Schub kommt dazu, Gleiten bleibt); Fallschaden 12 → 6 an den Herzen;
+ein Luftsprung im Sturz setzt die Fallhöhe zurück; Hinweis im Chat nach dem Wecken aller sechs Viertel; Abholen und
+„trägst du schon“ über die Konsole (`boots <Spieler> fetch` ruft dieselbe Funktion wie der Rechtsklick); dass das
+Uhrwerk in der Uhrstube an der erwarteten Stelle steht (`testforblock`); Symbol in
+der Hand, getragenes Modell von vorn und hinten, ohne und mit Lebendiger Grafik (Bilder `example/uhrwerk_stiefel/`).
+Vier Entwürfe wurden als Probe-Gegenstände im Spiel getragen, gewählt wurde C (Eisen mit Kolben). Tests: 28.
+**Nicht geprüft:** der Rechtsklick auf das Uhrwerk in der Uhrstube und das Anziehen von Hand (die Fernsteuerung
+sendet keinen Rechtsklick); der Doppelsprung vom Boden aus mit zwei schnellen Tastendrücken (die Fernsteuerung ist
+dafür zu langsam – nur der Druck in der Luft wurde ausgelöst); Klang und Dampfwolke; Touch und Controller; wie
+Mitspieler den Sprung sehen; Verzaubern.
+
 An der Konsole:
 
 ```
+scriptevent mcfs:uhrwerk boots <Spieler> fetch [0-6]  was der Rechtsklick auf das Uhrwerk der Uhrstube tut (mit so vielen eingesetzten Teilen; ohne Zahl: 6)
+scriptevent mcfs:uhrwerk boots <Spieler> wear         ein Paar an die Füße setzen (zum Ansehen)
+scriptevent mcfs:uhrwerk boots <Spieler> strip        alle Paare eines Spielers wegnehmen (`clear` kennt sie nicht)
+scriptevent mcfs:uhrwerk boots <Spieler> state|forget was das Script über den Spieler weiß / den Hinweis noch einmal zeigen
+scriptevent mcfs:uhrwerk boots debug|probe            jeden Tastendruck und Sturz mitschreiben (an/aus) / was die Script-API anbietet
 scriptevent mcfs:uhrwerk fauna                         wie viele Wesen welcher Art geladen sind
 scriptevent mcfs:uhrwerk fauna on|off                  das Script bevölkert die Stadt / lässt sie in Ruhe
 scriptevent mcfs:uhrwerk fauna row foes|friends <Spieler>   je eines in einer Reihe vor einem Spieler (bleiben stehen, bis `clear`)
@@ -444,7 +505,7 @@ scriptevent mcfs:uhrwerk gate <Spieler>                ein Tor vor einen Spieler
 ```
 
 Log-Zeilen: `[mcportal-uhrwerk] {"v":1,…}` – `started`, `city: planned`, `build: start|progress|done|retry|error`,
-`travel`, `caught`, `part: taken|set`, `relight: done|error`, `gate: open|out|built`, `reset: story|world|all|busy|unknown`, `ach`.
+`travel`, `caught`, `part: taken|set`, `relight: done|error`, `gate: open|out|built`, `reset: story|world|all|busy|unknown`, `ach`, `boots: fetched|worn|stripped|…`.
 
 ## Installation
 
