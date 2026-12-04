@@ -34,7 +34,7 @@ Vorschlag: „Family and Friends“, „FAF“, ein zufälliger Seed und 10 Spie
 Danach läuft der neueste Bedrock-Server als Benutzer `minecraft` mit allen Packs (Statistik, Wegpunkte, Events,
 Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben, Grabsteine), dazu das Portal unter `http://<IP des Servers>:8080`.
 **Eigene Dimensionen wie die Himmelswelt sind bereits installiert, aber ausgeschaltet:** Wer sie möchte, schaltet
-sie im Portal im Tab „Funktionen“ mit einem Klick ein (Admin-Anmeldung, danach Neustart über das Portal). Erst dann
+sie im Portal im Tab „Funktionen“ mit einem Klick ein (Admin-Anmeldung, danach Neustart über das Portal). Jede laufende Dimension stellt das Portal auf der Startseite mit einer Bildkarte vor, mehrere im Wechsel. Erst dann
 legt der Server die Dimension an und baut sie im Hintergrund auf. Das lässt sich nicht rückstandslos zurücknehmen,
 deshalb entscheidet das jeder selbst. Beide Dienste starten beim
 Hochfahren von selbst. Im Portal lassen sich die Erweiterungen einzeln abschalten (Tab „Funktionen“), bis hin

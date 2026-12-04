@@ -476,13 +476,29 @@ dialog input { width: 100%; margin-bottom: 12px; }
 .switch span { display: grid; gap: 2px; }
 .switch small { color: var(--muted); }
 .sky-run-row { display: flex; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--line); }
-/* the card "Neu: die Himmelswelt": a wide picture on top (tools/skybound_card.mjs), the text below */
-.sky-hint { padding: 0; overflow: hidden; border-color: var(--accent); }
-.sky-hint img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; image-rendering: pixelated; }
-.sky-hint-text { display: grid; gap: 6px; padding: 14px 16px 16px; }
-.sky-hint-text strong { font-size: 1.1rem; }
-.sky-hint-text span { font-size: .92rem; color: var(--muted); }
-.sky-hint-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+/* the card "Neu: ..." of the own dimensions (worlds.js): a wide picture on top (tools/skybound_card.mjs,
+   tools/uhrwerk_card.mjs), the text below. All slides lie in the same cell, so the card is as high as the tallest. */
+.world-news { padding: 0; overflow: hidden; border-color: var(--accent); position: relative; }
+.world-news-stage { display: grid; }
+.world-news-slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
+.world-news-slide.on { opacity: 1; visibility: visible; }
+.world-news img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; image-rendering: pixelated; }
+.world-news-text { display: grid; gap: 6px; padding: 14px 16px 16px; }
+.world-news-text strong { font-size: 1.1rem; }
+.world-news-text span { font-size: .92rem; color: var(--muted); }
+.world-news-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding-right: 64px; }
+.world-news-arrow { position: absolute; top: 0; width: 44px; height: 0; padding: 0 0 33.333%; border: 0; cursor: pointer;
+  background: none; color: #fff; opacity: .75; }   /* as high as the picture: a third of the card's width */
+.world-news-arrow span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; line-height: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.world-news-arrow.prev { left: 0; }
+.world-news-arrow.next { right: 0; }
+.world-news-arrow:hover, .world-news-arrow:focus-visible { opacity: 1; }
+.world-news-dots { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 4px; }
+.world-news-dot { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.world-news-dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.world-news-dot[aria-current="true"]::before { background: var(--accent); }
+.world-news-arrow:focus-visible, .world-news-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .update-hint { display: flex; align-items: center; gap: 12px; justify-content: space-between;
   background: var(--warn-bg); color: var(--warn); border-color: var(--warn); font-weight: 600; }
 .facts.plain { margin-bottom: 8px; }

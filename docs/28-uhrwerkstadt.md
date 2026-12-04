@@ -1,7 +1,7 @@
 # Uhrwerkstadt (Änderung M29)
 
 Stand: 2026-12-04 · Packs `mcportal_uhrwerk` 0.11.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.11.2 (Grafik) ·
-im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM, noch nicht auf dem Familienserver**
+im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM; seit 4.12.2026 auf dem Familienserver installiert, dort noch ausgeschaltet**
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
 > ausgeschaltet**. Einschalten: Portal → Tab „Funktionen“ → „Uhrwerkstadt“ → Schalter, dann der angebotene Neustart.
@@ -167,6 +167,33 @@ bringt deshalb `atmospherics/mcfs_uhrwerk_atmospherics.json` mit (stahlgrauer Ho
 Zenit) und nennt sie in `biomes/uhrwerk.client_biome.json` (`minecraft:atmosphere_identifier`). Das wirkt nur mit
 Lebendiger Grafik und nur in dieser Dimension.
 
+## Im Portal
+
+Auf der Startseite steht für alle die Karte **„Neu: die Uhrwerkstadt“**: ein breites Kopfbild (der Große Uhrturm
+über der erleuchteten Altstadt am Abend, gerade von Süden gesehen – aus dem echten Generator gezeichnet,
+`node mcportal/tools/uhrwerk_card.mjs`), ein kurzer Text und der Knopf zu den Rezepten. Die Karte gibt es nur,
+solange die Funktion läuft.
+
+Sie ist ein Blatt in einem **Karussell der eigenen Welten** (`app/web/worlds.js`), das auch die Karte der
+[Himmelswelt](26-himmelswelt.md) trägt:
+
+- Gezeigt wird je laufender eigener Dimension ein Blatt, **die neueste zuerst**. Bei mehr als einem Blatt wechselt
+  die Karte **alle 20 Sekunden** von selbst, dazu gibt es Pfeile auf dem Bild und Punkte unten rechts.
+- Der Wechsel wartet, solange die Maus auf der Karte liegt, ein Knopf der Karte den Tastaturfokus hat oder der
+  Browser-Tab im Hintergrund ist. Wer zur Startseite zurückkommt, sieht wieder die neueste Welt.
+- „Ausblenden“ nimmt nur das gezeigte Blatt weg, für diesen Browser (`localStorage`, `mcfs-world-hint-<Pack>`; wer
+  die Himmelswelt-Karte früher ausgeblendet hat, sieht sie weiterhin nicht).
+- Der Takt läuft nur im Browser; der Server hat damit nichts zu tun.
+
+**Eine weitere Dimension** bekommt einen Eintrag oben in der Liste `WORLD_NEWS` in `app/web/worlds.js` (Pack, Bild,
+Bildbeschreibung, Titel, Text) und ein Bild von 900 × 300 Pixeln in `app/web/`. Mehr nicht.
+`tests/test_worlds_card.py` prüft, dass jedes Pack, das in `provision/packs.list` als `off` geführt ist, ein Blatt
+hat und jedes Blatt sein Bild in der richtigen Größe.
+
+Geprüft am 4.12.2026 im Entwicklungs-Portal (Browser, breit und in Handy-Breite): beide Blätter, Wechsel nach
+20 Sekunden, Pfeile, Ausblenden eines Blatts (danach ein Blatt ohne Pfeile und ohne Takt). **Nicht geprüft:** auf
+einem echten Handy und mit Bildschirmleser.
+
 ## Federwerk-Stiefel
 
 Die Belohnung für die befreite Stadt (seit 0.11.2): dunkle Eisenstiefel mit Kupferstulpe, einem Kolben am Knöchel,
@@ -300,7 +327,8 @@ Grafik-Pack `mcportal/minecraft-pack/mcportal_uhrwerk_rp/` (für die Wesen: `ent
 `textures/items/mcfs_aufziehschluessel.png`, `textures/item_texture.json`.
 
 Werkzeuge: `mcportal/tools/make_uhrwerk.py` zeichnet die elf Texturen und schreibt die Blockdefinitionen (keine
-fremde Grafik); `mcportal/tools/uhrwerk_preview.mjs` malt die Stadt als Bilder, ohne dass ein Server läuft.
+fremde Grafik); `mcportal/tools/uhrwerk_preview.mjs` malt die Stadt als Bilder, ohne dass ein Server läuft;
+`mcportal/tools/uhrwerk_card.mjs` zeichnet daraus das Kopfbild der Karte im Portal (`app/web/uhrwerk-stadt.png`).
 
 Die elf Blöcke: Dampf (`mcfs:steam`, ohne Kollision), Messingplatte, Nietenblech, Zifferblatt (leuchtet schwach),
 Uhrzeiger, Zahnrad, Kupferzahnrad und Kupferzahnrad (versetzt) – beide durchsichtig zwischen den Speichen; die
@@ -474,9 +502,8 @@ ein Luftsprung im Sturz setzt die Fallhöhe zurück; Hinweis im Chat nach dem We
 Uhrwerk in der Uhrstube an der erwarteten Stelle steht (`testforblock`); Symbol in
 der Hand, getragenes Modell von vorn und hinten, ohne und mit Lebendiger Grafik (Bilder `example/uhrwerk_stiefel/`).
 Vier Entwürfe wurden als Probe-Gegenstände im Spiel getragen, gewählt wurde C (Eisen mit Kolben). Tests: 28.
-**Nicht geprüft:** der Rechtsklick auf das Uhrwerk in der Uhrstube und das Anziehen von Hand (die Fernsteuerung
-sendet keinen Rechtsklick); der Doppelsprung vom Boden aus mit zwei schnellen Tastendrücken (die Fernsteuerung ist
-dafür zu langsam – nur der Druck in der Luft wurde ausgelöst); Klang und Dampfwolke; Touch und Controller; wie
+Vom Nutzer im Spiel bestätigt (4.12.2026): der Rechtsklick auf das Uhrwerk in der Uhrstube gibt die Stiefel, und
+der Doppelsprung samt Federstart mit Elytra geht von Hand. **Nicht geprüft:** Klang und Dampfwolke; Touch und Controller; wie
 Mitspieler den Sprung sehen; Verzaubern.
 
 An der Konsole:

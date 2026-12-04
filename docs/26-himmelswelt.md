@@ -15,7 +15,8 @@ im Spiel: Himmelstor, `/skybound` · **seit 2.12.2026 auf dem Familienserver** (
 > **Lose:** Die [Erfolge der Himmelswelt](#erfolge) zeigt und verkündet das Pack `mcportal_achievements` **ab 1.5.0**
 > (Nachrichten `mcfs:ach_ext`, `mcfs:ach_hello`). Fehlt es, gibt es keine Erfolge; die Himmelswelt zählt weiter.
 > Die Tagesaufgaben (`mcportal_daily` **ab 1.1.0**) bieten die Aufgabe „100 Blöcke in der Himmelswelt“ nur an,
-> solange es die Dimension gibt; das Portal zeigt seine Karte „Neu: die Himmelswelt“ nur, solange das Pack läuft.
+> solange es die Dimension gibt; das Portal zeigt seine Karte „Neu: die Himmelswelt“ nur, solange das Pack läuft (ein Blatt im Karussell der
+> eigenen Welten auf der Startseite, zusammen mit der [Uhrwerkstadt](28-uhrwerkstadt.md#im-portal)).
 > **Einzeln entfernen geht nicht folgenlos:** Ohne das Pack löscht Minecraft die eigenen Blöcke der Inseln, sobald
 > es die Chunks lädt, und die Fundstücke und Himmelsherzen aus Inventaren und Truhen. Regenbogenelytren bleiben
 > als Elytren erhalten (mit Namen, unzerstörbar), verlieren aber ihre schimmernden Flügel. Übersicht:
@@ -149,7 +150,7 @@ Elytra, die zufällig bei 7 steht, wird auf 8 gesetzt.
 | **Farben am Nachthimmel** | Nachts liest man in der Oberwelt ab und zu „Hoch am Nachthimmel flackert kurz etwas Buntes auf …“, mit einem leisen Klang. Etwa ein- bis dreimal pro Nacht, nur für Spieler, die noch nicht oben waren. |
 | **Amethyst summt** | Wer zum ersten Mal einen Amethystsplitter im Inventar hat, liest einmal: Der Splitter summt und zieht nach oben, im Himmelsbrief steht, warum. |
 | **Tagesaufgabe** | „100 Blöcke in der Himmelswelt zurücklegen“ (mittel, Unterwegs) ist im Topf der [Tagesaufgaben](23-tagesaufgaben.md), solange es die Himmelswelt gibt. |
-| **Portal** | Auf der Startseite steht für alle die Karte „Neu: die Himmelswelt“ mit einem breiten Kopfbild (die echte Startinsel aus dem Generator, darüber der zerbrochene Regenbogen mit herabfallenden Stücken; `tools/skybound_card.mjs` zeichnet es) und einem Knopf zu den Rezepten. Jeder Besucher kann sie ausblenden (gilt für seinen Browser). |
+| **Portal** | Auf der Startseite steht für alle die Karte „Neu: die Himmelswelt“ mit einem breiten Kopfbild (die echte Startinsel aus dem Generator, darüber der zerbrochene Regenbogen mit herabfallenden Stücken; `tools/skybound_card.mjs` zeichnet es) und einem Knopf zu den Rezepten. Jeder Besucher kann sie ausblenden (gilt für seinen Browser). Seit 4.12.2026 ist die Karte ein Blatt im Karussell der eigenen Welten (`app/web/worlds.js`): Läuft auch die Uhrwerkstadt, wechseln beide alle 20 Sekunden, die neueste Welt zuerst – siehe [Uhrwerkstadt, Im Portal](28-uhrwerkstadt.md#im-portal). |
 | **Erfolg** | „Über den Wolken“ steht im Portal als noch nicht erreicht. |
 
 Brief, Flackern und Summen hören für einen Spieler auf, sobald er einmal in der Himmelswelt stand (`sky:been` am

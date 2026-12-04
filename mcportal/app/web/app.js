@@ -183,26 +183,15 @@ document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("clic
 $("#tile-login").addEventListener("click", () => login());
 
 /** the small live lines on the tiles that need their own request */
-// "Neu: die Himmelswelt" - for everybody, while that pack runs and until this browser has hidden it
-const SKY_PACK = "mcportal_skybound";
-const SKY_HIDDEN = "mcfs-sky-hint";
-async function skyHomeCard() {
-  const card = $("#home-sky");
-  let hidden = false;
-  try { hidden = localStorage.getItem(SKY_HIDDEN) === "off"; } catch { /* no storage: show it */ }
-  if (hidden) { card.hidden = true; return; }
-  try {
-    const data = await api("GET", "/api/features");
-    card.hidden = !data.features.some((f) => f.id === SKY_PACK);
-  } catch { card.hidden = true; }
+// "Neu: die Himmelswelt", "Neu: die Uhrwerkstadt" ... - for everybody, while those packs run (worlds.js)
+async function worldsHomeCard() {
+  let running = [];
+  try { running = (await api("GET", "/api/features")).features.map((f) => f.id); } catch { /* then no card */ }
+  worldNewsCard(running, openTab);
 }
-$("#home-sky-close").addEventListener("click", () => {
-  try { localStorage.setItem(SKY_HIDDEN, "off"); } catch { /* then only for now */ }
-  $("#home-sky").hidden = true;
-});
 
 function loadHomeLines() {
-  skyHomeCard();
+  worldsHomeCard();
   talerHomeLine();
   adventHomeLine();
   dailyHomeLine();

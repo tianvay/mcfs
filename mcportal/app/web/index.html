@@ -53,20 +53,8 @@
         <span id="home-mcfs-text"></span>
         <button class="btn primary small" data-goto="server">Ansehen</button>
       </div>
-      <!-- shown while the pack mcportal_skybound runs, until the visitor hides it (app.js: skyHomeCard) -->
-      <div id="home-sky" class="card sky-hint" hidden>
-        <img src="/static/sky-rainbow.png" alt="Die Startinsel der Himmelswelt, darüber ein zerbrochener Regenbogen, dessen Stücke herabfallen" width="900" height="300">
-        <div class="sky-hint-text">
-          <strong>Neu: die Himmelswelt</strong>
-          <span>Hoch über den Wolken ist der Regenbogen zerbrochen, und seine sechs Farben sind in sechs Reiche aus
-            schwebenden Inseln gefallen. Wer ein Himmelstor baut, kann hinauf und sie zurückbringen. Im Spiel erklärt
-            dir der Himmelsbrief den Weg.</span>
-          <div class="sky-hint-row">
-            <button class="btn primary small" type="button" data-goto="features">Rezepte ansehen</button>
-            <button id="home-sky-close" class="btn small" type="button">Ausblenden</button>
-          </div>
-        </div>
-      </div>
+      <!-- one slide for every own dimension that runs, until the visitor hides it (worlds.js) -->
+      <div id="home-worlds" class="card world-news" role="region" aria-roledescription="Karussell" aria-label="Neue Welten" hidden></div>
       <dl class="facts strip">
         <div><dt>Version</dt><dd id="f-version">–</dd></div>
         <div><dt>Laufzeit</dt><dd id="f-uptime">–</dd></div>
@@ -512,6 +500,7 @@
   <script src="/static/sterntaler.js"></script>
   <script src="/static/holidays.js"></script>
   <script src="/static/daily.js"></script>
+  <script src="/static/worlds.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

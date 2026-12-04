@@ -96,7 +96,7 @@ Systempaket, kein Grafik-Pack.
 kommen über `packs.list` mit, **aber ausgeschaltet** (drittes Wort `off`): Die Dateien liegen in der Welt, in
 `world_behavior_packs.json` und `world_resource_packs.json` stehen sie nicht. **Wer die Himmelswelt möchte, schaltet
 sie im Portal ein: Tab „Funktionen“ → Himmelswelt → Schalter, dann der Neustart, den das Portal anbietet.** Das gilt
-für jede eigene Dimension (auch die Uhrwerkstadt): Eine Dimension lässt sich nicht rückstandslos wieder aus
+für jede eigene Dimension (auch die Uhrwerkstadt; sobald eine läuft, stellt das Portal sie auf der Startseite mit einer Karte vor – bei mehreren im Wechsel, `app/web/worlds.js`, kommt mit dem Portal-Code): Eine Dimension lässt sich nicht rückstandslos wieder aus
 einer Welt nehmen, und ihr Aufbau beschäftigt den Server eine halbe Stunde im Hintergrund. `verify.sh` meldet solche
 Packs als Hinweis „installiert, ausgeschaltet“, nicht als Fehler. Ein Server, auf dem die Himmelswelt schon läuft,
 behält sie bei jedem Update eingeschaltet. `deploy/world-pack.sh <pack> apply` setzt ein solches Pack in einer Welt,
