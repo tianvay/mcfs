@@ -304,6 +304,19 @@ class SnapshotTest(unittest.TestCase):
                 svc.tile_path(*args)
 
 
+
+
+class PngReadTest(unittest.TestCase):
+    def test_decode_and_tint_round_trip(self):
+        from app.map.png import decode_rgba, encode_rgba, tint
+        px = bytes([200, 200, 200, 255, 100, 100, 100, 0, 0, 0, 0, 255, 255, 255, 255, 128])
+        png = encode_rgba(2, 2, px)
+        self.assertEqual(decode_rgba(png), (2, 2, bytearray(px)))
+        w, h, out = decode_rgba(tint(png, (0x61, 0x99, 0x61)))
+        self.assertEqual(out[:4], bytearray([200 * 0x61 // 255, 200 * 0x99 // 255, 200 * 0x61 // 255, 255]))
+        self.assertEqual(out[7], 0, "alpha stays")
+        self.assertEqual(tint(b"not a png", (1, 2, 3)), b"not a png")
+
 if __name__ == "__main__":
     unittest.main()
 

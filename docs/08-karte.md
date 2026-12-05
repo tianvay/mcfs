@@ -17,7 +17,7 @@ bekannter Ort). Neu gezeichnet wird jede Nacht und auf Knopfdruck.
 | Testbild Oberwelt (Höhenkarte + ein Block je Spalte, Wassertiefe, Relief) | **23 s** auf dem PC, Dorf, Wege, Gebäude erkennbar |
 | Zusatzpakete | keine; Pillow ist im Portal-venv nicht nötig (PNG wird selbst geschrieben) |
 
-Auf dem Laptop (2 Kerne) ist mit etwa 1–2 Minuten für eine vollständige Karte zu rechnen, mit
+Auf einem schwachen Server (2 Kerne) ist mit etwa 1–2 Minuten für eine vollständige Karte zu rechnen, mit
 inkrementellem Zeichnen (K4) danach Sekunden.
 
 ## K1 – so ist es gebaut
@@ -27,7 +27,7 @@ inkrementellem Zeichnen (K4) danach Sekunden.
   unten links Koordinaten unter der Maus. Darunter Stand, nächstes Neuzeichnen, **Seed** (aus der Übersicht
   hierher verschoben), ein Link zur **Chunkbase-Seedkarte** (Seed vorausgefüllt, Bedrock 26.50; beides nur für
   Admins) und der Knopf **„Jetzt neu zeichnen“**.
-- Gemessen auf dem Laptop (echte Welt, damals noch mit Nether: 20 404 + 1 404 + 666 Chunks): **106 s**, **200 MB RAM**,
+- Gemessen auf einem Server mit 2 Kernen (echte Welt, damals noch mit Nether: 20 404 + 1 404 + 666 Chunks): **106 s**, **200 MB RAM**,
   **5 MB Kacheln**; ohne Nether am PC 28 statt 33 s.
 - Abweichung vom Plan: Statt eigener systemd-Unit und Timer startet das Portal den Renderer selbst als
   Kindprozess (`nice 19`, `ionice -c3`, Speichergrenze 1,5 GB) und plant den Nachtlauf (04:00) selbst.

@@ -58,18 +58,18 @@ sudo bash /home/admin/mcfs/mcportal/deploy/world-pack.sh mcportal_waypoints appl
 
 Nach dem Aktualisieren hält `install.sh` den neuen Commit fest, das Portal startet neu und prüft von selbst.
 
-## Der Familienserver
+## Server mit kopiertem Stand
 
-Der Familienserver bekommt seinen Stand weiter als Kopie vom Entwicklungsrechner (`scp` nach `~/mcportal-src`),
+Ein Server kann seinen Stand auch als Kopie vom Entwicklungsrechner bekommen (`scp` nach `~/mcportal-src`),
 nicht über git. Damit das Portal trotzdem vergleichen kann, schreibt `deploy/stamp-copy.sh` den Commit vor dem
 Kopieren in die Datei `mcportal/.mcfs-commit` (steht in `.gitignore`). Auf dem Entwicklungsrechner (Git-Bash),
 direkt vor dem `scp`:
 
 ```bash
-bash /c/mcctl/mcportal/deploy/stamp-copy.sh
+bash mcportal/deploy/stamp-copy.sh
 ```
 
-Das Script gehört nur zum Familienserver und kommt in der Installation aus der README nicht vor.
+Das Script gehört nur zu solchen Servern und kommt in der Installation aus der README nicht vor.
 
 `install.sh` liest die Datei, wenn der Quellordner kein git-Checkout ist. Die Karte zeigt dann Stand, Neuerungen
 und Packs wie überall, aber **keine Befehle**. Dort steht stattdessen, dass dieser Server seinen Stand als Kopie
@@ -111,7 +111,7 @@ nicht veröffentlicht“. Nach dem Push und der nächsten Prüfung stimmt die An
 ## Getestet
 
 - 11 Unit-Tests (`tests/test_selfupdate.py`): neue Commits und Packs mit Befehlen in der richtigen Reihenfolge,
-  alles aktuell, Familienserver (Kopie, keine Befehle), Server nur mit `install.sh`, kein festgehaltener Stand,
+  alles aktuell, Server mit kopiertem Stand (keine Befehle), Server nur mit `install.sh`, kein festgehaltener Stand,
   Commit nicht auf GitHub, Netzfehler, viele Commits, kaputte oder böswillige `installed.json`, fremde Adressen.
 - Abfrage gegen das echte GitHub-Repo mit einem drei Commits alten Stand: 3 Neuerungen mit Titel und Datum.
 - Karte im Portal mit simuliertem Server (Entwicklungsrechner): Hinweis auf der Übersicht, Liste, Befehle, Kopieren.

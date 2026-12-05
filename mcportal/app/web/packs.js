@@ -39,7 +39,39 @@ function itemPicture(item, cls) {
   return box;
 }
 
+let recipeTimer = null;
+const recipeTurns = new Set();   // functions that show the next variant of a changing recipe
+
 function recipeView(r) {
+  if (!r.variants) return recipeCard(r);
+  // one card for recipes alike but in one cell (a dye) and the result: they take turns
+  // all cards are built at once and only shown in turn: no picture has to load (and flash) at a change
+  let k = 0;
+  const cards = r.variants.map((v, i) => {
+    const grid = r.grid.map((row, y) => row.map((c, x) => (y === v.cell[0] && x === v.cell[1] ? v.item : c)));
+    const card = recipeCard({ ...r, grid, result: v.result }, ` · ${i + 1} von ${r.variants.length}, wechselt`);
+    card.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+    card.hidden = i !== 0;
+    return card;
+  });
+  const box = el("div", { className: "recipe-turns" }, ...cards);
+  const show = () => cards.forEach((c, i) => { c.hidden = i !== k; });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const turn = () => { if (!box.isConnected) { recipeTurns.delete(turn); return; }
+      if (box.matches(":hover")) return; k = (k + 1) % r.variants.length; show(); };
+    recipeTurns.add(turn);
+    recipeTimer ??= setInterval(() => {
+      if (document.hidden || !packsVisible()) return;
+      recipeTurns.forEach((t) => t());
+      if (!recipeTurns.size) { clearInterval(recipeTimer); recipeTimer = null; }
+    }, 1400);
+  } else {
+    box.addEventListener("click", () => { k = (k + 1) % r.variants.length; show(); });
+  }
+  return box;
+}
+
+function recipeCard(r, note = "") {
   const cells = [];
   const counts = new Map();
   for (let y = 0; y < 3; y++) {
@@ -58,7 +90,7 @@ function recipeView(r) {
     result,
     el("p", { className: "recipe-legend" },
       el("strong", { textContent: `${r.result.count > 1 ? `${r.result.count}× ` : ""}${r.result.name}` }),
-      `${r.shapeless ? " (Anordnung egal)" : ""}: ${legend}`));
+      `${r.shapeless ? " (Anordnung egal)" : ""}: ${legend}${note}`));
 }
 
 function renderPacks(data) {

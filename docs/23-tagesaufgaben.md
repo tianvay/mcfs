@@ -234,8 +234,8 @@ Das Erfolge-Pack kann zusätzlich auf `mcfs:daily_news` hören: „Fleißig“ (
 
 ## Installieren
 
-Der Code kommt mit `scp -r C:/mcctl/mcportal/. fred@192.168.178.38:mcportal-src/` (Windows-PC) auf den Laptop.
-Dann auf dem Laptop (`ssh fred@192.168.178.38`), wenn niemand online ist: erst das Portal, dann der Shop ohne
+Der Code kommt mit `scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/` (Entwicklungsrechner) auf den Server.
+Dann auf dem Server (`ssh <benutzer>@<server-ip>`), wenn niemand online ist: erst das Portal, dann der Shop ohne
 Neustart, dann das neue Pack mit einem Neustart.
 
 ```bash

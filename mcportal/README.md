@@ -1,6 +1,6 @@
 # Minecraft Family Portal
 
-Kleines Web-Portal für den Bedrock-Server im Heimnetz: `http://192.168.178.38:8080`
+Kleines Web-Portal für den Bedrock-Server im Heimnetz: `http://<server-ip>:8080`
 
 Phase 1: Dashboard (Status, Version, Laufzeit, letzter Start, letztes Update, Spieler online live),
 Start/Stop/Restart, Whitelist anzeigen/hinzufügen/entfernen (mit Sicherung), Aktionsprotokoll.
@@ -26,7 +26,7 @@ deploy/
 
 ## Installation (auf dem Server)
 
-Code liegt bereits unter `~/mcportal-src` (kopiert vom Windows-PC).
+Code liegt bereits unter `~/mcportal-src` (kopiert vom Entwicklungsrechner).
 
 ```bash
 sudo bash ~/mcportal-src/deploy/install.sh
@@ -155,8 +155,9 @@ Log (`/var/lib/mcportal/sterntaler.json`). Details: [docs/18-sterntaler-shop.md]
 ## Funktionen ein- und ausschalten
 
 Tab „Funktionen“: Ohne Anmeldung sieht man, welche Erweiterungen laufen, bei eigenen Gegenständen mit dem Rezept
-(Werkbank-Raster mit Bildern). Der Admin sieht alle und hat einen Schalter pro Erweiterung (Statistik, Erfolge,
-Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage, Tagesaufgaben, Grabsteine, Himmelswelt, Uhrwerkstadt). Alles aus heißt reines Minecraft. Welche Erweiterungen aufeinander aufbauen und welche Packs nur zusammen gehen, steht
+(Werkbank-Raster mit Bildern; Rezepte, die sich nur in einer Zutat unterscheiden, etwa die 16 Farben einer
+Lichterkette, stehen auf einer Karte, die durchwechselt). Der Admin sieht alle und hat einen Schalter pro Erweiterung (Statistik, Erfolge,
+Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler, Feiertage, Tagesaufgaben, Grabsteine, Weihnachtsdeko, Himmelswelt, Uhrwerkstadt). Alles aus heißt reines Minecraft. Welche Erweiterungen aufeinander aufbauen und welche Packs nur zusammen gehen, steht
 in [docs/16-funktionen-schalten.md](../docs/16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen). Statistik und Erfolge allein bringen keine eigenen
 Gegenstände mit. Das Portal ändert nur `world_behavior_packs.json`/`world_resource_packs.json` der Welt (vorher
 gesichert), die Pack-Ordner bleiben liegen. Wirksam wird das nach dem nächsten Neustart. Vor dem Ausschalten von
@@ -195,7 +196,7 @@ sudo bash ~/mcportal-src/deploy/set-password.sh
   Portal-Neustart hinweg (`/var/lib/mcportal/sessions.json`, nur Hashes).
 - Nach 5 falschen Passwörtern ist das Gerät 15 Minuten gesperrt; jeder Versuch steht im Protokoll.
 - Ein neues Passwort meldet alle Browser ab.
-- Kinder-iPads: Safari → `http://192.168.178.38:8080` → Teilen → „Zum Home-Bildschirm“. Kein Konto nötig.
+- iPads: Safari → `http://<server-ip>:8080` → Teilen → „Zum Home-Bildschirm“. Kein Konto nötig.
 
 ## Rückgängig machen
 

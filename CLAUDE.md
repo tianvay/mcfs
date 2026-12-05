@@ -9,6 +9,10 @@
 - Nur für den Laptop (bleibt aus der Installation draußen): WLAN-Stromsparen (`deploy/wifi-no-powersave.sh`),
   feste IP, Portfreigaben in der Fritzbox.
 - Dateien für den Server mit LF-Zeilenenden schreiben (`.gitattributes`).
+- **Das eigene Heim-Setup kommt in der Doku nie vor** (`README.md`, `docs/`, `mcportal/README.md`): kein „Laptop“,
+  kein „Familienserver“, keine Test-VM, keine IP-Adressen, Benutzernamen, Router- oder Anbieternamen, kein
+  „noch nicht auf dem Familienserver“. Wenn nötig verallgemeinert: „ein laufender Server“, „ein Testserver“,
+  „ein schwacher Server (2 Kerne)“, Platzhalter `<server-ip>`, `<benutzer>`.
 - **Abhängigkeiten zwischen Packs dokumentieren.** Baut ein Pack auf einem anderen auf (Manifest-Abhängigkeit,
   Nachricht per `sendScriptEvent`, Mindestversion, Wesen/Items eines anderen Packs) oder lässt es sich nicht einzeln
   entfernen, gehört das in derselben Änderung in die Tabellen unter „Abhängigkeiten zwischen den Funktionen“ in

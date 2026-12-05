@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mcfs:lichterkette_blink",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mcfs_lichterkette_blink",
+      "minecraft:display_name": {
+        "value": "Blinkende Lichterkette"
+      },
+      "minecraft:block_placer": {
+        "block": "mcfs:lichterkette_blink",
+        "replace_block_item": true
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:tags": {
+        "tags": [
+          "mcfs:lichterkette_blink"
+        ]
+      }
+    }
+  }
+}

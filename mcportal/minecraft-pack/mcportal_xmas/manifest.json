@@ -1,0 +1,24 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Family Portal Weihnachtsdeko",
+    "description": "Lichterketten in allen Wollfarben (auch blinkend), Adventskranz mit Kerzen nach dem echten Datum, Türkranz.",
+    "uuid": "29e55b75-8087-4caa-a2ba-4c1d395d634e",
+    "version": [1, 0, 1],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    { "type": "data", "uuid": "7913a532-0dd8-4a8b-b5bc-da30d0a86b57", "version": [1, 0, 1] },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "3a910100-8aa2-4a60-9023-8131fd310271",
+      "version": [1, 0, 1],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "@SERVER_API@" },
+    { "uuid": "e1c181f2-748b-4e55-80a0-c82694c84c88", "version": [1, 0, 1] }
+  ]
+}

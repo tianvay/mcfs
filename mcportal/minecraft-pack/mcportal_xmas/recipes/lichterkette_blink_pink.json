@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "mcfs:lichterkette_blink_pink"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "mcfs:lichterkette_pink"
+      },
+      {
+        "item": "minecraft:redstone"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "mcfs:lichterkette_blink_pink"
+      }
+    ],
+    "result": {
+      "item": "mcfs:lichterkette_blink_pink",
+      "count": 1
+    }
+  }
+}

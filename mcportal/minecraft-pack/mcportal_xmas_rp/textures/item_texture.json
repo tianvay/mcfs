@@ -1,0 +1,120 @@
+{
+  "resource_pack_name": "mcfs_xmas",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "mcfs_lichterkette": {
+      "textures": "textures/items/mcfs_lichterkette"
+    },
+    "mcfs_lichterkette_blink": {
+      "textures": "textures/items/mcfs_lichterkette_blink"
+    },
+    "mcfs_lichterkette_white": {
+      "textures": "textures/items/mcfs_lichterkette_white"
+    },
+    "mcfs_lichterkette_blink_white": {
+      "textures": "textures/items/mcfs_lichterkette_blink_white"
+    },
+    "mcfs_lichterkette_orange": {
+      "textures": "textures/items/mcfs_lichterkette_orange"
+    },
+    "mcfs_lichterkette_blink_orange": {
+      "textures": "textures/items/mcfs_lichterkette_blink_orange"
+    },
+    "mcfs_lichterkette_magenta": {
+      "textures": "textures/items/mcfs_lichterkette_magenta"
+    },
+    "mcfs_lichterkette_blink_magenta": {
+      "textures": "textures/items/mcfs_lichterkette_blink_magenta"
+    },
+    "mcfs_lichterkette_light_blue": {
+      "textures": "textures/items/mcfs_lichterkette_light_blue"
+    },
+    "mcfs_lichterkette_blink_light_blue": {
+      "textures": "textures/items/mcfs_lichterkette_blink_light_blue"
+    },
+    "mcfs_lichterkette_yellow": {
+      "textures": "textures/items/mcfs_lichterkette_yellow"
+    },
+    "mcfs_lichterkette_blink_yellow": {
+      "textures": "textures/items/mcfs_lichterkette_blink_yellow"
+    },
+    "mcfs_lichterkette_lime": {
+      "textures": "textures/items/mcfs_lichterkette_lime"
+    },
+    "mcfs_lichterkette_blink_lime": {
+      "textures": "textures/items/mcfs_lichterkette_blink_lime"
+    },
+    "mcfs_lichterkette_pink": {
+      "textures": "textures/items/mcfs_lichterkette_pink"
+    },
+    "mcfs_lichterkette_blink_pink": {
+      "textures": "textures/items/mcfs_lichterkette_blink_pink"
+    },
+    "mcfs_lichterkette_gray": {
+      "textures": "textures/items/mcfs_lichterkette_gray"
+    },
+    "mcfs_lichterkette_blink_gray": {
+      "textures": "textures/items/mcfs_lichterkette_blink_gray"
+    },
+    "mcfs_lichterkette_light_gray": {
+      "textures": "textures/items/mcfs_lichterkette_light_gray"
+    },
+    "mcfs_lichterkette_blink_light_gray": {
+      "textures": "textures/items/mcfs_lichterkette_blink_light_gray"
+    },
+    "mcfs_lichterkette_cyan": {
+      "textures": "textures/items/mcfs_lichterkette_cyan"
+    },
+    "mcfs_lichterkette_blink_cyan": {
+      "textures": "textures/items/mcfs_lichterkette_blink_cyan"
+    },
+    "mcfs_lichterkette_purple": {
+      "textures": "textures/items/mcfs_lichterkette_purple"
+    },
+    "mcfs_lichterkette_blink_purple": {
+      "textures": "textures/items/mcfs_lichterkette_blink_purple"
+    },
+    "mcfs_lichterkette_blue": {
+      "textures": "textures/items/mcfs_lichterkette_blue"
+    },
+    "mcfs_lichterkette_blink_blue": {
+      "textures": "textures/items/mcfs_lichterkette_blink_blue"
+    },
+    "mcfs_lichterkette_brown": {
+      "textures": "textures/items/mcfs_lichterkette_brown"
+    },
+    "mcfs_lichterkette_blink_brown": {
+      "textures": "textures/items/mcfs_lichterkette_blink_brown"
+    },
+    "mcfs_lichterkette_green": {
+      "textures": "textures/items/mcfs_lichterkette_green"
+    },
+    "mcfs_lichterkette_blink_green": {
+      "textures": "textures/items/mcfs_lichterkette_blink_green"
+    },
+    "mcfs_lichterkette_red": {
+      "textures": "textures/items/mcfs_lichterkette_red"
+    },
+    "mcfs_lichterkette_blink_red": {
+      "textures": "textures/items/mcfs_lichterkette_blink_red"
+    },
+    "mcfs_lichterkette_black": {
+      "textures": "textures/items/mcfs_lichterkette_black"
+    },
+    "mcfs_lichterkette_blink_black": {
+      "textures": "textures/items/mcfs_lichterkette_blink_black"
+    },
+    "mcfs_lichterkette_bunt": {
+      "textures": "textures/items/mcfs_lichterkette_bunt"
+    },
+    "mcfs_lichterkette_blink_bunt": {
+      "textures": "textures/items/mcfs_lichterkette_blink_bunt"
+    },
+    "mcfs_adventskranz": {
+      "textures": "textures/items/mcfs_adventskranz"
+    },
+    "mcfs_tuerkranz": {
+      "textures": "textures/items/mcfs_tuerkranz"
+    }
+  }
+}

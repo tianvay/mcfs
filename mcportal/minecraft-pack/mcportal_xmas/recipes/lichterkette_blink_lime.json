@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "mcfs:lichterkette_blink_lime"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "mcfs:lichterkette_lime"
+      },
+      {
+        "item": "minecraft:redstone"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "mcfs:lichterkette_blink_lime"
+      }
+    ],
+    "result": {
+      "item": "mcfs:lichterkette_blink_lime",
+      "count": 1
+    }
+  }
+}

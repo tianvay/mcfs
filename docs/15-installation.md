@@ -2,7 +2,7 @@
 
 Stand: 2026-11-06 · `provision/setup.sh --install` · getestet auf Ubuntu 24.04 LTS
 
-Mit einem Befehl wird ein frisch installierter Ubuntu-Server zum Familienserver, so wie er hier läuft. Dazu gehören
+Mit einem Befehl wird ein frisch installierter Ubuntu-Server zum Minecraft Family Server mit allem, was dazugehört. Dazu gehören
 der Bedrock-Server als Dienst, das Portal, die Startprüfung, die Konsole, die Karte, der Zugang von außen, alle Packs
 und die Spielregeln. Die Welt entsteht neu. Name, Weltname und Seed fragt das Script ab.
 
@@ -43,7 +43,7 @@ Die Antworten kann man auch gleich mitgeben, dann entfällt die jeweilige Frage:
 | `--players <Zahl>` | Höchstzahl Spieler gleichzeitig, 1–99 (Vorschlag 10). Geht auch beim erneuten Ausführen, wirksam beim nächsten Minecraft-Start |
 | `--conf <Datei>` | eigene Einstellungen statt `/etc/mcportal/server.conf` (Vorlage: `mcportal/provision/server.conf.example`) |
 
-Die übrigen Einstellungen kommen aus der Vorlage, so wie auf dem Laptop: Überleben, Schwierigkeit Normal,
+Die übrigen Einstellungen kommen aus der Vorlage, Überleben, Schwierigkeit Normal,
 Sichtweite 32, Ports 19132/19133.
 
 Am Ende fragt das Script nach dem **Admin-Passwort fürs Portal**. Ohne Passwort sind Whitelist, Events und die
@@ -73,8 +73,8 @@ Einen Probestart mit Kopie wie bei `--prepare` gibt es hier nicht. Es läuft noc
 müsste. Der echte Start wird genauso geprüft.
 
 **Packs** (welche nur zusammen gehen und welche aufeinander aufbauen:
-[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Grabsteine sowie
-Wegpunkte-, Events-, Spawnfackel-, Blaupause-, Sterntaler- und Grabstein-Grafik laufen vom ersten Start an. Die Himmelswelt
+[Abhängigkeiten](16-funktionen-schalten.md#abhängigkeiten-zwischen-den-funktionen))**:** Statistik, Wegpunkte, Events, Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Grabsteine, Weihnachtsdeko sowie
+Wegpunkte-, Events-, Spawnfackel-, Blaupause-, Sterntaler-, Grabstein- und Weihnachtsdeko-Grafik laufen vom ersten Start an. Die Himmelswelt
 (Verhalten und Grafik) ist **installiert, aber ausgeschaltet** und wird im Portal eingeschaltet (siehe unten). Die Blaupause steht jetzt auch in `packs.list`, also prüft `verify.sh` sie auch
 auf dem echten Server.
 Neue Welten starten mit automatischen Events **alle 90 Minuten gemeinsamer Spielzeit** (Standard im Events-Pack).
@@ -123,6 +123,14 @@ im Portal ausgeschaltet, nimmt das Portal die Regel mit demselben Klick wieder z
 nach dem nächsten Start). Kein `server.properties`-Wert, kein Systempaket, kein neuer Rechte-Schritt. Die Grabsteine
 erscheinen auf der Karte im Portal, sobald sich das Pack zum ersten Mal meldet.
 
+**Weihnachtsdeko (M31, [Weihnachtsdeko](30-weihnachtsdeko.md)):** die Packs `mcportal_xmas` und `mcportal_xmas_rp`
+kommen über `packs.list` mit und laufen vom ersten Start an (außerhalb der Adventszeit tut das Pack nichts).
+Kein Systempaket, keine Spielregel, kein `server.properties`-Wert, kein Rechte-Schritt. Das Portal fasst die
+Färbe-Rezepte im Tab „Funktionen“ zu wechselnden Karten zusammen; das kommt mit dem Portal-Code (`deploy/install.sh`).
+
+**Kein Flackern (M32, [Z-Fighting](31-z-fighting.md)):** kein eigener Schritt; ein Test (`tests/test_models.py`)
+prüft alle eigenen Modelle.
+
 **Tagesaufgaben (M24, [Tagesaufgaben](23-tagesaufgaben.md)):** das Pack `mcportal_daily` kommt über `packs.list`
 mit (Sterntaler-Shop ab 1.2.0 bucht die Sterntaler dafür). Die Kachel „Tagesaufgaben“ erscheint, sobald sich das Pack
 zum ersten Mal meldet. Das Datum rechnet das Pack selbst in deutscher Zeit. Keine Spielregel, kein
@@ -143,7 +151,7 @@ kein Systempaket.
 fest, welcher Commit installiert ist (`/opt/mcportal/installed.json`), und `setup.sh --install` gibt den
 Installationsweg mit. Das Portal vergleicht damit im Tab „Server“ den eigenen Stand und die Packs mit GitHub und zeigt
 die Befehle zum Aktualisieren. Kein Systempaket (`git` bringt die Installationszeile mit), keine Unit, kein
-Rechte-Schritt. `deploy/stamp-copy.sh` gehört nur zum Familienserver, der seinen Stand als Kopie bekommt.
+Rechte-Schritt. `deploy/stamp-copy.sh` gehört nur zu Servern, die ihren Stand als Kopie bekommen.
 
 **`server.properties`:** Mojangs Datei plus `provision/server.properties.overrides`, darunter `allow-cheats=true`,
 `allow-list=true` (nur Spieler auf der Whitelist kommen rein, `verify.sh` prüft das), `content-log-console-output-enabled=true`, `content-log-level=warning` und `texturepack-required=true`. Dazu kommen
@@ -162,19 +170,19 @@ selbst. Die Konsole (`minecraft-bedrock.socket`) startet mit Minecraft.
 - **Whitelist und Operatoren:** Die neue Welt startet leer. Die Whitelist ist eingeschaltet, also kommt anfangs
   niemand rein, bis man die Spieler im Portal einträgt.
 - **Die Welt dieses Servers:** Ein Umzug wäre ein eigener Schritt.
-- **Laravel/XAMPP:** gehört nicht zum Minecraft-Server.
-- **Was nur für den Laptop gilt:**
-  - WLAN-Stromsparen aus (`deploy/wifi-no-powersave.sh`): gegen Aussetzer des Realtek-WLAN-Chips im Laptop.
+- **Andere Dienste auf dem Rechner** (etwa eine Webanwendung): gehören nicht zum Minecraft-Server.
+- **Was nur für einzelne Rechner gilt:**
+  - WLAN-Stromsparen aus (`deploy/wifi-no-powersave.sh`): gegen Aussetzer mancher WLAN-Chips (z. B. Realtek).
     Bei Bedarf von Hand: `sudo bash ~/mcfs/mcportal/deploy/wifi-no-powersave.sh apply`
   - `deploy/stamp-copy.sh`: hält den Commit für einen Server fest, der den Code als Kopie statt über git bekommt
-    ([Portal und Packs prüfen](24-portal-und-packs-pruefen.md#der-familienserver)).
+    ([Portal und Packs prüfen](24-portal-und-packs-pruefen.md#server-mit-kopiertem-stand)).
   - Feste IP: stellt man im Router ein (Fritzbox: „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“).
   - Portfreigaben im Router: von Hand, siehe [Zugang von außen](12-zugang-von-aussen.md). Ohne Freigaben spielt
     man nur im Heimnetz. `mc-public-ip` läuft trotzdem mit und blockiert nichts.
 
 ## Bei Änderungen am Server
 
-`--install` muss immer den aktuellen Stand des Familienservers aufbauen. Wer ein neues Pack, ein neues
+`--install` muss immer den aktuellen Stand aufbauen. Wer ein neues Pack, ein neues
 `deploy/`-Script, eine Unit oder ein Systempaket einführt, trägt es auch hier ein: Packs in
 `provision/packs.list`, Spielregeln in `provision/gamerules.list`, `server.properties`-Werte in
 `provision/server.properties.overrides`, alles andere in `provision/setup.sh` (Schritte 1–11). Danach diese Seite
@@ -227,16 +235,15 @@ Felder, die Update-Prüfung läuft direkt über das Release-Modul des Portals.
 
 Nachgetragen (30.11.): `server.properties.overrides` setzte `allow-list` nicht, Mojangs Vorgabe ist `false`. Ein
 frisch installierter Server ließ damit jeden herein, die Whitelist im Portal hatte keine Wirkung. Jetzt steht
-`allow-list=true` in den Overrides, und `verify.sh` meldet einen Fehler, wenn der Wert fehlt. Der Familienserver
-war nicht betroffen (dort steht `allow-list=true`, geprüft am 30.11.). Auf einem schon installierten Server holt ein erneutes
+`allow-list=true` in den Overrides, und `verify.sh` meldet einen Fehler, wenn der Wert fehlt. Auf einem schon installierten Server holt ein erneutes
 `sudo bash ~/mcfs/mcportal/provision/setup.sh --install` den Wert nach (wirksam beim nächsten Neustart).
 
-Nachgetragen (30.11.), VM-Durchlauf fürs Erklärvideo: frische Hyper-V-VM mit Ubuntu 24.04.5 (2 Kerne, 4 GB RAM),
+Nachgetragen (30.11.), Durchlauf fürs Erklärvideo: frische VM mit Ubuntu 24.04.5 (2 Kerne, 4 GB RAM),
 der Einzeiler aus der README interaktiv mit allen Vorschlägen. Bis zum Prompt hat es 55 s gedauert. Die Abnahme
 meldet „Alles in Ordnung.“, `allow-list=true` ist gesetzt, und das Portal ist vom PC aus erreichbar. Dabei fielen
-in der Ausgabe von `deploy/install.sh` Begriffe vom Familienserver auf: „Laravel: HTTP 000 auf Port 80“, „folgt
+in der Ausgabe von `deploy/install.sh` Begriffe vom ersten Server auf: „Laravel: HTTP 000 auf Port 80“, „folgt
 bei M2“ und die Kürzel S1–S5/M1/M3 in den Schrittnamen. Jetzt vergleicht `install.sh` die Antwort auf Port 80 nur
-noch, wenn dort vorher etwas antwortet (auf dem Laptop XAMPP mit der Rezepte-Seite, HTTP 302). Auf einem frischen
+noch, wenn dort vorher etwas antwortet (etwa eine andere Webanwendung, HTTP 302). Auf einem frischen
 Server erscheint die Zeile nicht mehr. Die Schrittnamen heißen ohne Kürzel, und die Kürzel bleiben nur in den
 Kommentaren. Am Verhalten ändert sich nichts, ein erneuter Lauf in der VM endete mit Exit 0.
 
@@ -244,12 +251,12 @@ Kommentaren. Am Verhalten ändert sich nichts, ein erneuter Lauf in der VM endet
 
 1. **Was:** `provision/setup.sh` bekommt den Modus `--install [--seed] [--name]`. `provision/packs.list` enthält
    jetzt auch die Blaupause. `provision/verify.sh` nimmt den Router aus der Unit (`MC_ROUTER`) statt fest
-   `192.168.178.1` und gibt nur einen Hinweis statt eines Fehlers, wenn der Router keine öffentliche IPv4 nennt.
+   `<router-ip>` und gibt nur einen Hinweis statt eines Fehlers, wenn der Router keine öffentliche IPv4 nennt.
    `verify.sh` und `deploy/install.sh` lesen vom Portal nur noch die Felder, die man ohne Anmeldung sieht.
 2. **Warum:** Andere sollen den Server mit einem Befehl genauso aufsetzen können, mit eigener Welt.
 3. **Dateien auf dem echten Server:** keine. `--install` bricht dort ab, weil auf dem echten Server schon eine
    Unit für einen anderen Ordner existiert. Wenn man dort `~/mcportal-src` aktualisiert, ändert sich nur das
-   Prüfen: `verify.sh` prüft dann auch die Blaupause, nimmt weiter `192.168.178.1` als Router und meldet das Portal
+   Prüfen: `verify.sh` prüft dann auch die Blaupause, nimmt weiter `<router-ip>` als Router und meldet das Portal
    wieder grün.
 4. **Backup:** nicht nötig, auf einem frischen Server gibt es nichts zu sichern. `install.sh` legt wie immer
    `/var/lib/mcportal/backups/<zeit>_pre_portal_install/` an.

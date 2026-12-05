@@ -6,15 +6,14 @@ Update per Knopfdruck mit Backup und Rollback, Hinweis auf neue Stände von Port
 Sterntalern und Shop, Tagesaufgaben, Adventskalender im Dezember. Das Portal ist für Handy und iPad gemacht und hat zwei Skins zur Wahl: Wiese und Mocha. Läuft ein Event, zeigt der Kopf des Portals es allen
 (Zombies, Bosse, Meteorit …), und Sonne und Mond folgen der Uhrzeit im Spiel.
 
-> Stand: läuft auf einem Linux-Mint-Laptop. Ein frischer Ubuntu-Server lässt sich mit einem Befehl genauso
-> einrichten (siehe [Installation](#installation)).
+> Ein frischer Ubuntu-Server lässt sich mit einem Befehl einrichten (siehe [Installation](#installation)).
 
 ## Inhalt
 
 | Pfad | Was |
 |---|---|
 | [`mcportal/`](mcportal/) | Webportal (Python/FastAPI), Installations- und Änderungs-Scripts, Tests – [README](mcportal/README.md) |
-| [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Grabsteine, Himmelswelt (+ Grafik-Packs) |
+| [`mcportal/minecraft-pack/`](mcportal/minecraft-pack/) | Behavior Packs: Statistik, Erfolge, Wegpunkte, Events, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage, Tagesaufgaben, Grabsteine, Weihnachtsdeko, Himmelswelt, Uhrwerkstadt (+ Grafik-Packs) |
 | [`docs/`](docs/) | Analyse, Architektur, Änderungen M1–M26, Installation |
 | [`analyse/inspect.sh`](analyse/inspect.sh) | Read-only Bestandsaufnahme eines Servers |
 | [`.claude/skills/bedrock-behavior-pack/`](.claude/skills/bedrock-behavior-pack/) | Skill für Claude Code: Behavior Packs für diesen Server bauen, testen, installieren und ans Portal anbinden |
@@ -32,7 +31,7 @@ Das Script fragt nach **Servername**, **Weltname**, **Seed** und der **Höchstza
 Vorschlag: „Family and Friends“, „FAF“, ein zufälliger Seed und 10 Spieler. Am Ende fragt es nach dem **Admin-Passwort** fürs Portal.
 
 Danach läuft der neueste Bedrock-Server als Benutzer `minecraft` mit allen Packs (Statistik, Wegpunkte, Events,
-Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben, Grabsteine), dazu das Portal unter `http://<IP des Servers>:8080`.
+Erfolge, Spawnfackel, Blaupause, Sterntaler-Shop, Feiertage mit Adventskalender, Tagesaufgaben, Grabsteine, Weihnachtsdeko), dazu das Portal unter `http://<IP des Servers>:8080`.
 **Eigene Dimensionen wie die Himmelswelt sind bereits installiert, aber ausgeschaltet:** Wer sie möchte, schaltet
 sie im Portal im Tab „Funktionen“ mit einem Klick ein (Admin-Anmeldung, danach Neustart über das Portal). Jede laufende Dimension stellt das Portal auf der Startseite mit einer Bildkarte vor, mehrere im Wechsel. Erst dann
 legt der Server die Dimension an und baut sie im Hintergrund auf. Das lässt sich nicht rückstandslos zurücknehmen,
@@ -80,6 +79,8 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 27. [Grabsteine](docs/27-grabsteine.md) – wer stirbt, findet seine Sachen und die halbe Erfahrung in einem unzerstörbaren Grabstein am Todesort; Inschrift mit Name und Zeitpunkt, je Spieler bleiben die fünf neuesten Steine, auf der Portal-Karte eingezeichnet, M28
 28. [Uhrwerkstadt](docs/28-uhrwerkstadt.md) – zweite eigene Dimension: eine Stadt wie ein Zifferblatt über einem Meer aus Dampf, Großer Uhrturm, sechs Viertel, Hochbahn, rund 1.100 Häuser, alles zu Fuß erreichbar. Die Viertel schlafen dunkel, bis ihr Uhrteil gefunden und im Uhrturm eingesetzt ist; dann erwachen sie mit Licht, Rauch, Wasser, Laub und Luftschiffen. Hinein führt ein Tor zum Selberbauen: Rahmen aus Uhrwerktor-Rahmen, geöffnet mit einem Aufziehschlüssel (`/uhrwerk tor` zeigt die Bauanleitung). 23 eigene Wesen mit eigenen Modellen: Feinde wie Rostgeist und Uhrwerk-Kobold, solange ein Viertel schläft, danach friedliche Bewohner. Über schlafenden Vierteln liegt dichter Dunst, der beim Erwachen aufreißt. Belohnung der befreiten Stadt: die Federwerk-Stiefel, zu holen am Uhrwerk in der Uhrstube des Uhrturms (zweiter Sprung in der Luft, Schub beim Abheben mit Elytra, halber Fallschaden, gehen nie kaputt). 13 eigene Erfolge mit sechs Titeln; im Portal lässt sich die Stadt im Tab „Welt“ zurücksetzen (Geschichte, Stadt oder beides); installiert, aber ausgeschaltet, M29 (in Arbeit)
 29. [Lebendige Grafik](docs/29-lebendige-grafik.md) – alle Grafik-Packs sind für „Lebendige Grafik“ (Vibrant Visuals) gekennzeichnet, der Schalter in den Video-Einstellungen ist damit frei
+30. [Weihnachtsdeko](docs/30-weihnachtsdeko.md) – Lichterketten, die wie Leuchtflechte an jeder Blockseite haften, in allen 16 Wollfarben, bunt und blinkend (Lichterkette + Farbstoff färbt, + Redstone blinkt); Adventskranz, dessen Kerzen sich nach dem echten Datum anzünden (eine mehr an jedem Adventssonntag, aus ab 1. November), mit immer gleichem Licht; Türkranz. Eigenes Pack, das ganze Jahr einschaltbar; M31
+31. [Kein Flackern in eigenen Modellen](docs/31-z-fighting.md) – ein Prüfprogramm und ein Test finden Flächen, die in einer Ebene liegen und im Spiel flackern (Z-Fighting); behoben bei Lichtstrahl, Federwerk-Stiefeln, Kobolden, Messingbiene, Gärtnergolem und Wetterhahn, M32
 
 ## Grundsätze
 
@@ -87,7 +88,7 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 - Privilegierte Aktionen nur über polkit für genau benannte systemd-Units.
 - Welt, `allowlist.json`, `permissions.json`, `server.properties` werden nie blind überschrieben;
   jede Änderung wird vorher gesichert.
-- Jede Änderung an der Minecraft-Installation (M1–M26) ist dokumentiert: was, warum, welche Dateien,
+- Jede Änderung an der Minecraft-Installation (M1–M32) ist dokumentiert: was, warum, welche Dateien,
   Sicherung, Rückweg.
 
 ## Lizenz

@@ -173,15 +173,15 @@ Ein Titel darf höchstens 24 Zeichen haben, sonst wird der ganze Erfolg verworfe
 - 6 Node-Tests für Katalog und Erfolgslogik (Stufen, Schwellen, Zuordnung von Erzen, Mobs, Toden, Rüstung).
 - Portal: Tests für Katalog, Freischaltungen, keine Doppelungen über Neustarts; Anzeige mit simuliertem Server.
 - 1.5.0: 7 Node-Tests, neu: Erfolge eines anderen Packs werden geprüft, nur unter dessen Namen angenommen und
-  verschwinden, wenn es sie nicht mehr meldet. VM-Server (2.12.2026): Nach dem Start steht die Katalog-Zeile ein
+  verschwinden, wenn es sie nicht mehr meldet. Testserver (2.12.2026): Nach dem Start steht die Katalog-Zeile ein
   zweites Mal im Log, jetzt mit den 16 Stufen der Himmelswelt.
 - 1.6.0: 9 Node-Tests, neu: Titel (keiner doppelt, nur für erreichte Stufen, Titel fremder Packs). Portal: 5 Tests
   für die Erfolge, neu: getragene Titel und Erfolge eines abgeschalteten Packs; die Übersicht im Portal mit
-  simuliertem Server angesehen. VM-Server (2.12.2026): Pack lädt mit `@minecraft/server-ui`, `/titel` ist
+  simuliertem Server angesehen. Testserver (2.12.2026): Pack lädt mit `@minecraft/server-ui`, `/titel` ist
   angemeldet, das Portal zeigt 89 Stufen in 11 Themen, 22 mit Titel. **Im Spiel ungeprüft:** das Formular von
   `/titel` und wie der Titel über dem Kopf, in der Spielerliste und im Chat aussieht.
 - 1.6.1: Portal-Tests für den Schalter (Erfolge aus: das Pack bekommt „Titel aus“, andere Funktionen nichts; Server
-  aus: nichts zu sagen). VM-Server: `titles off` und `titles on` kommen an (`{"v":1,"titles_off":true}`).
+  aus: nichts zu sagen). Testserver: `titles off` und `titles on` kommen an (`{"v":1,"titles_off":true}`).
   **Im Spiel ungeprüft:** dass ein Namensschild nach dem Neustart ohne das Pack wirklich wieder der bloße Name ist.
 - 1.6.3: 10 Node-Tests, neu: Regenbogenfarben nur, wo eine Stufe sie verlangt. Im Spiel (2.12.2026): Die Zeichenfolge
   des Namensschilds als Chatzeile angesehen – „Regenbogenhüter“ erscheint Buchstabe für Buchstabe bunt. Das Schild

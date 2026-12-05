@@ -139,7 +139,7 @@ nicht für Operatoren.
    `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop rollback` (danach das Grafik-Pack genauso).
    Gekaufte Werkzeuge verschwinden dann; die Kontostände bleiben als ungenutzter Eintrag in der Welt.
 
-Auf dem Laptop installieren, wenn niemand spielt (erst das Portal, dann die Packs mit einem Neustart):
+Auf einem laufenden Server installieren, wenn niemand spielt (erst das Portal, dann die Packs mit einem Neustart):
 
 ```bash
 sudo bash ~/mcportal-src/deploy/install.sh

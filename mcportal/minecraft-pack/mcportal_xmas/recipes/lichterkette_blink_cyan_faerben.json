@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "mcfs:lichterkette_blink_cyan_faerben"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "tag": "mcfs:lichterkette_blink"
+      },
+      {
+        "item": "minecraft:cyan_dye"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:cyan_dye"
+      }
+    ],
+    "result": {
+      "item": "mcfs:lichterkette_blink_cyan",
+      "count": 1
+    }
+  }
+}

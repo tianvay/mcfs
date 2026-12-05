@@ -1,7 +1,7 @@
 # Uhrwerkstadt (Änderung M29)
 
 Stand: 2026-12-04 · Packs `mcportal_uhrwerk` 0.11.2 (Verhalten) + `mcportal_uhrwerk_rp` 0.11.2 (Grafik) ·
-im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit: läuft seit 3.12.2026 auf der Test-VM; seit 4.12.2026 auf dem Familienserver installiert, dort noch ausgeschaltet**
+im Spiel: `/uhrwerk` · **erste Fassung, in Arbeit**
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Uhrwerkstadt **bereits installiert, aber
 > ausgeschaltet**. Einschalten: Portal → Tab „Funktionen“ → „Uhrwerkstadt“ → Schalter, dann der angebotene Neustart.
@@ -81,7 +81,7 @@ Teil eines Viertels fehlt, **schläft** das Viertel: kein Licht, kalte Feuer –
 schwarz, und nur das Uhrteil selbst leuchtet und funkelt an seinem Fundort. Wer das leuchtende Teil benutzt
 (Rechtsklick), bekommt es als Gegenstand; oben in der Uhrstube des Turms setzt ein Rechtsklick auf einen leeren
 Sockel es ein. Dann **erwacht** das Viertel, für alle sichtbar und hörbar, und das Licht breitet sich vom
-Wahrzeichen aus über das Viertel aus (auf der Test-VM 21 bis 23 Sekunden). Der Uhrturm selbst wird mit jedem Teil ein
+Wahrzeichen aus über das Viertel aus (auf einem Testserver 21 bis 23 Sekunden). Der Uhrturm selbst wird mit jedem Teil ein
 Stück höher hell; mit dem sechsten leuchtet die Laterne in der Turmspitze, die Glocke schlägt sechsmal.
 
 | Viertel | Uhrteil | schläft | erwacht |
@@ -350,11 +350,11 @@ Generator laufen lassen.**
 Nach dem Start plant das Script die Stadt (in Node 0,4 s; im Spiel über viele Ticks verteilt, höchstens 12 ms je
 Tick) und setzt dann 420 Regionen von je 64 × 64 Blöcken, die dem Turm nächsten zuerst – zusammen rund 4,6 Mio.
 Blöcke. Betretbar ist die Stadt, sobald die neun Regionen um den Turm stehen. Der Fortschritt steht in der
-Welt-Eigenschaft `uw:built`; nach einem Neustart geht es dort weiter. Gemessen auf der Test-VM am 3.12.2026: Plan in 6 s, betretbar 5 s danach, alle 420 Regionen (609.747 Quader) in
-**191 s**, kein unbekannter Block. Auf dem Familien-Laptop (Blöcke setzen etwa 2-mal, Rechnen etwa 3,7-mal langsamer)
-ist mit rund 7 bis 12 Minuten zu rechnen – **dort noch nicht gemessen**.
+Welt-Eigenschaft `uw:built`; nach einem Neustart geht es dort weiter. Gemessen auf einem Testserver am 3.12.2026: Plan in 6 s, betretbar 5 s danach, alle 420 Regionen (609.747 Quader) in
+**191 s**, kein unbekannter Block. Auf einem schwachen Laptop (Blöcke setzen etwa 2-mal, Rechnen etwa 3,7-mal langsamer)
+ist mit rund 7 bis 12 Minuten zu rechnen (geschätzt).
 
-Im Spiel angesehen (VM, 3.12.2026): Uhrturm, Galerie, Alleen, Häuser, das Zahnrad der Gießerei, Straßenlaternen
+Im Spiel angesehen (Testserver, 3.12.2026): Uhrturm, Galerie, Alleen, Häuser, das Zahnrad der Gießerei, Straßenlaternen
 (hängende Kupferlaternen sitzen richtig) und Rauch aus den Schornsteinen stehen. Aufgefallen: Der Dunst färbt alles
 ab etwa 100 Blöcken lachsfarben und der Himmel ist fast weiß – Dunst und Himmelsfarbe müssen nachgestellt werden.
 
@@ -377,9 +377,9 @@ ins Haus gefallen), Ladenschilder, Gesims, und alle Dächer stehen einen Block �
 mit Gauben, Kuppel mit kleiner Uhr, Flachdach mit Attika und Zahnrädern), Kaminzug an der Seitenwand. Die
 Grundstücke sind breiter: 1.081 statt 1.555 Häuser. Neu sind zwei Kupferzahnrad-Blöcke, Zahnradpaare in den Höfen
 und sechs Riesenzahnräder neben den Brücken (`bigGear` in `landmarks.js`, Orte in `meta.gears`). `GEN_VERSION` 3:
-eine ältere Stadt wird geleert und neu gesetzt. Gemessen auf der Test-VM: Plan 7,5 s, Leeren und alle 420 Regionen
+eine ältere Stadt wird geleert und neu gesetzt. Gemessen auf einem Testserver: Plan 7,5 s, Leeren und alle 420 Regionen
 (557.854 Quader) in 326 s, kein unbekannter Block.
-Im Spiel angesehen (VM): Platz und Uhrturm mit Spitze, die Straße südlich des Platzes (Fassaden, Türen, Vordächer,
+Im Spiel angesehen (Testserver): Platz und Uhrturm mit Spitze, die Straße südlich des Platzes (Fassaden, Türen, Vordächer,
 Dachüberstand, geschlossene Dächer von oben), zwei der sechs Riesenzahnräder. Offen: Der Himmel ist mittags weiter
 weiß. Noch nicht angesehen: ob die Schienenstelle jetzt hält, Bahnhöfe, Schienenformen, Treppenrichtungen, die
 Wahrzeichen der Viertel, die Zahnradpaare in den Höfen, die Stadt bei Nacht.
@@ -415,18 +415,18 @@ nur den **Unterschied** zwischen vorher und nachher aus (1.000 bis 8.000 Quader,
 Entwicklungsrechner, in Scheiben über die Ticks verteilt) und setzt nur ihn – was Spieler gebaut haben, bleibt
 stehen. Ein Block kam dafür dazu, der im Unterschied „Luft setzen“ bedeutet. Eine ausgeschaltete Kupferlampe
 (`lit:false`) ging auf dem Server von selbst an, deshalb die Redstone-Lampe.
-Eine laufende Umstellung steht in `uw:relight` und wird nach einem Neustart zu Ende geführt (auf der VM mit einem
+Eine laufende Umstellung steht in `uw:relight` und wird nach einem Neustart zu Ende geführt (auf dem Testserver mit einem
 Neuladen mitten im Aufwachen geprüft).
 Die Lebenszeichen wacher Viertel sind Partikel und Klänge an festen Orten (`meta.fx`, 23 bis 116 je Viertel),
 einmal je Sekunde an höchstens sechs Orten nahe jedem Spieler: nichts wird gesetzt oder bewegt.
 Ein Dunst über schlafenden Vierteln war versucht und ist wieder heraus: bei Tag wurde das Bild davon weiß.
 `GEN_VERSION` 7: Eine Stadt aus 0.4.x wird geleert und schlafend neu gesetzt.
 
-Geprüft am 3.12.2026 auf der Test-VM: Aufbau schlafend (320 s), alle sechs Viertel nacheinander über die Konsole
+Geprüft am 3.12.2026 auf einem Testserver: Aufbau schlafend (320 s), alle sechs Viertel nacheinander über die Konsole
 geweckt (`insert`), bei Nacht vorher und nachher angesehen, wieder schlafen gelegt (`sleep all`), Uhrteil als
 Gegenstand ausgehändigt (`give`). **Nicht geprüft:** das Nehmen und Einsetzen per Rechtsklick (lässt sich bei der
-Fernsteuerung des Spiels nicht auslösen), die Klänge, die Dauer auf dem Familien-Laptop (er ist zwei- bis knapp
-viermal langsamer als die VM). Bei Tag ist der Unterschied zwischen schlafend und wach deutlich schwächer als
+Fernsteuerung des Spiels nicht auslösen), die Klänge, die Dauer auf einem schwachen Server (zwei- bis knapp
+viermal langsamer als der Testserver). Bei Tag ist der Unterschied zwischen schlafend und wach deutlich schwächer als
 bei Nacht (kein Rauch, kein Laub, kein Wasser, keine Luftschiffe – aber kein anderes Licht).
 
 **0.5.1 und 0.5.2 (3.12.2026, Zifferblätter):** Wunsch nach einem Bild des Uhrturms bei Nacht: die Zeiger sollen
@@ -450,7 +450,7 @@ Spieler). Das Tor nach Hause zeichnet der Generator als Teil des Platzes (`HOME_
 setzt `main.js` hinein, sobald die Mitte steht. `GEN_VERSION` 9: Eine Stadt aus 0.5.x wird geleert und neu gesetzt.
 Die Entwürfe liegen (unversioniert) unter `example/uhrwerk_tor/`.
 
-Geprüft am 3.12.2026 auf der Test-VM, im Spiel angesehen: das Tor nach Hause steht offen auf dem Platz (Selbsttest:
+Geprüft am 3.12.2026 auf einem Testserver, im Spiel angesehen: das Tor nach Hause steht offen auf dem Platz (Selbsttest:
 10 Rahmensteine, 6 Bildkacheln), ein eigenes Tor in einer anderen Dimension (über die Konsole gebaut und geöffnet)
 zeigt das bewegte Bild, die Reise durch das Tor hinein und durch das Tor nach Hause zurück an den Ort des Aufbruchs.
 **Nicht geprüft:** das Aufziehen mit dem Schlüssel per Rechtsklick und die beiden Rezepte an der Werkbank (bei der
@@ -466,17 +466,17 @@ Namensdateien neu schreibt):
 python -I tools/make_uhrwerk_fauna.py <Pfad zu bedrock-samples> [Ordner für das Vorschaublatt wesen.png]
 ```
 
-Auf der Test-VM im Spiel angesehen: alle neun Feinde und die friedlichen Wesen in einer Reihe (`fauna row`), Modelle,
+Auf einem Testserver im Spiel angesehen: alle neun Feinde und die friedlichen Wesen in einer Reihe (`fauna row`), Modelle,
 Texturen, Leuchten und Laufbewegung stimmen; der Schmiedegolem greift Feinde von sich aus an. **Nicht geprüft:** das
 Erscheinen von selbst in einem schlafenden und einem wachen Viertel über längere Zeit, das Verschwinden beim
 Aufwachen im Spiel (nur als Test ohne Spiel), Zähmen der Katzen, Kanalotter im Wasser, Flügelschlag der Vögel im Flug,
-die Kosten auf dem schwachen Familien-Laptop. Bekannte Grenzen: Jungtiere sehen aus wie ausgewachsene; eine
+die Kosten auf einem schwachen Server. Bekannte Grenzen: Jungtiere sehen aus wie ausgewachsene; eine
 gezähmte Katze sitzt nicht sichtbar; was ein Zombie-artiges Wesen in der Hand oder als Rüstung trägt, wird nicht
 gezeichnet; es gibt keine Angriffsbewegung.
 
 **0.9.2 (3.12.2026, Dunst und Atmosphäre):** Die erste Fassung (0.9.0) war mittags mit Lebendiger Grafik eine weiße
 Wand, auch mit dunkler Farbe und sogar mit dem dunkelroten Nether-Dunst des Spiels – so zeigte sich, dass die Farbe
-dort vom Horizont der Atmosphäre kommt. Mit eigener Atmosphäre auf der Test-VM angesehen (Lebendige Grafik an):
+dort vom Horizont der Atmosphäre kommt. Mit eigener Atmosphäre auf einem Testserver angesehen (Lebendige Grafik an):
 schlafendes Wetterwerk von oben bei Mittag und Nachmittag, von der Straße bei Mittag und Nacht, Kanalviertel von der
 Straße, Altstadt bei Mittag (Himmel jetzt stahlblau statt weiß). Ohne Lebendige Grafik war der Dunst mit 52 bis 64 Blöcken Reichweite (0.9.0/0.9.1) kaum als Nebel zu erkennen
 (Rückmeldung: „ohne vibrant visuals sehe ich keinen nebel“); seit 0.9.2 reicht er 38 bis 46 Blöcke. So ohne Lebendige
@@ -485,16 +485,19 @@ Grafik bei Mittag angesehen: Wetterwerk (blaugrau) und Erfinderviertel (violett,
 das Aufreißen beim Einsetzen eines Uhrteils im Spiel (nur als Test ohne Spiel), Regen, die
 Übergänge an der Viertelgrenze zu Fuß, Sonnenauf- und -untergang.
 
-**0.10.0 (3.12.2026, Erfolge und Zurücksetzen):** Auf der Test-VM geprüft: Das Erfolge-Pack 1.6.3 nimmt die 13
+**0.10.0 (3.12.2026, Erfolge und Zurücksetzen):** Auf einem Testserver geprüft: Das Erfolge-Pack 1.6.3 nimmt die 13
 Erfolge an (stehen in seiner Katalog-Zeile im Log); „Geschichte neu starten“ über die Konsole (ein waches Viertel
 schlief nach 20 s wieder, `awake` 000000); „alles“ baut die Stadt schlafend neu (315 s, 420 Regionen).
-Portal auf der VM: Die Karte und ihr Script werden ausgeliefert, `POST /api/uhrwerk/reset` verlangt die Anmeldung (401 ohne).
+Portal auf dem Testserver: Die Karte und ihr Script werden ausgeliefert, `POST /api/uhrwerk/reset` verlangt die Anmeldung (401 ohne).
 Den Knopf selbst habe ich nicht gedrückt (dafür ist die Admin-Anmeldung nötig); die Tests des Portals laufen (166).
 **Nicht geprüft:** jeder einzelne Erfolg im Spiel – insbesondere das Zähmen (`on_tame`), das Einsetzen von
 Uhrteilen und das Öffnen eines Tors brauchen einen Rechtsklick, den die Fernsteuerung nicht senden kann; die
 Ansage eines Erfolgs im Chat; das Zurückholen von Spielern beim Neuaufbau.
 
-**0.11.2 (4.12.2026, Federwerk-Stiefel):** Auf der Test-VM (Bedrock 1.26.66, Script-API 2.10.0) im Spiel geprüft:
+**0.11.3 (5.12.2026, kein Flackern):** Stiefel, beide Kobolde, Messingbiene, Gärtnergolem und Wetterhahn hatten
+Flächen in einer Ebene, die im Spiel flackerten; behoben, siehe [M32](31-z-fighting.md). Am Verhalten ändert sich nichts.
+
+**0.11.2 (4.12.2026, Federwerk-Stiefel):** Auf einem Testserver (Bedrock 1.26.66, Script-API 2.10.0) im Spiel geprüft:
 Luftsprung von einer hohen Plattform (gemessen 1,4 Blöcke hoch, 5 weit, gleich aus langsamem und schnellem Fall);
 Federstart mit Elytra (Flügel öffnen sich, Schub kommt dazu, Gleiten bleibt); Fallschaden 12 → 6 an den Herzen;
 ein Luftsprung im Sturz setzt die Fallhöhe zurück; Hinweis im Chat nach dem Wecken aller sechs Viertel; Abholen und
@@ -550,7 +553,7 @@ Danach im Portal einschalten (oder `ENABLE=1` vor beide Befehle setzen).
 ## Sicherung
 
 `world-pack.sh` sichert `world_behavior_packs.json` und `world_resource_packs.json` nach `mcportal-backups/`.
-Vor dem **ersten Einschalten** auf dem Familienserver zusätzlich die ganze Welt sichern, weil eine neue Dimension
+Vor dem **ersten Einschalten** auf einem bespielten Server zusätzlich die ganze Welt sichern, weil eine neue Dimension
 nicht rückstandslos zurückgeht (Server gestoppt):
 
 ```bash

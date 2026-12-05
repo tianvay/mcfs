@@ -5,7 +5,7 @@ Stand: 2026-11-28
 ## Pack 2.1.1 (M22): Tageszeit für den Portal-Kopf
 
 2.1.0 hatte die Tageszeit an die Startzeile gehängt; die Installationsskripte erkennen die Startzeile dann nicht
-und rollen zurück (so geschehen am 28.11. auf dem Laptop). 2.1.1 lässt die Startzeile unverändert
+und rollen zurück (so geschehen am 28.11.). 2.1.1 lässt die Startzeile unverändert
 `{"v":2,"started":true}` und schreibt die Tageszeit direkt danach in eine eigene Zeile.
 
 Jede Zeile trägt zusätzlich `"sky":{"t":<Tageszeit 0–23999>,"m":<Mondphase 0–7>}` (dazu `"stop":true`, wenn
@@ -16,7 +16,7 @@ Zählung ändert sich nicht, das Format bleibt `"v":2`. Wozu und wie installiere
 ## Pack 2.0.1: Essen wird vollständig gezählt
 
 **Fehler:** Pack 2.0.0 zählte als Essen nur Items, die über die Script-API eine `minecraft:food`-Komponente melden.
-Das tun aber nur manche Vanilla-Items. Auf dem Laptop stand bis 06.11. bei allen Spielern nur `minecraft:apple`
+Das tun aber nur manche Vanilla-Items. Auf dem Server stand bis 06.11. bei allen Spielern nur `minecraft:apple`
 (6 bzw. 7), obwohl Steak und Schweinefleisch gegessen wurden.
 
 **Behebung:** Das Pack hat jetzt eine feste Liste aller Vanilla-Lebensmittel (40 Items, von Apfel bis
@@ -27,7 +27,7 @@ einen deutschen Namen bekommen.
 **Folgen:** Was vor dem Update gegessen wurde, lässt sich nicht nachzählen. Die Zahlen wachsen ab dem Update. Am
 Portal ändert sich nichts, das Format der Meldungen bleibt gleich (`"v":2`).
 
-**Installieren auf dem Laptop** (wenn niemand spielt; Minecraft startet einmal neu, `world-pack.sh` wartet auf die
+**Installieren auf einem laufenden Server** (wenn niemand spielt; Minecraft startet einmal neu, `world-pack.sh` wartet auf die
 Startzeile 2.0.1 und stellt sonst den alten Stand wieder her):
 
 ```bash

@@ -1,0 +1,117 @@
+{
+  "format_version": "1.21.40",
+  "mcfs:lichterkette": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_white": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_white": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_orange": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_orange": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_magenta": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_magenta": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_light_blue": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_light_blue": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_yellow": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_yellow": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_lime": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_lime": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_pink": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_pink": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_gray": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_gray": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_light_gray": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_light_gray": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_cyan": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_cyan": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_purple": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_purple": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blue": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_blue": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_brown": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_brown": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_green": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_green": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_red": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_red": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_black": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_black": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_bunt": {
+    "sound": "glass"
+  },
+  "mcfs:lichterkette_blink_bunt": {
+    "sound": "glass"
+  },
+  "mcfs:adventskranz": {
+    "sound": "grass"
+  },
+  "mcfs:tuerkranz": {
+    "sound": "grass"
+  }
+}

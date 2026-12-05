@@ -1,0 +1,93 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "mcfs:adventskranz",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "mcfs:kerzen": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.mcfs_adventskranz",
+        "bone_visibility": {
+          "flamme1": "q.block_state('mcfs:kerzen') >= 1",
+          "flamme2": "q.block_state('mcfs:kerzen') >= 2",
+          "flamme3": "q.block_state('mcfs:kerzen') >= 3",
+          "flamme4": "q.block_state('mcfs:kerzen') >= 4"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mcfs_adventskranz",
+          "render_method": "alpha_test"
+        },
+        "flamme": {
+          "texture": "mcfs_adventskranz_flamme",
+          "render_method": "alpha_test",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          3,
+          14
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          10,
+          14
+        ]
+      },
+      "minecraft:light_emission": 12,
+      "minecraft:light_dampening": 0,
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1
+      },
+      "minecraft:map_color": "#26663a",
+      "minecraft:tick": {
+        "interval_range": [
+          1200,
+          1200
+        ],
+        "looping": true
+      },
+      "mcfs:kerzen_nach_datum": {}
+    }
+  }
+}

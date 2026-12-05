@@ -26,6 +26,7 @@ from ..adapters.base import MinecraftAdapter
 from ..adapters.bedrock.commands import valid_player_name
 from ..adapters.bedrock.logparse import LogLine
 from ..audit import AuditLog
+from ..map.png import tint
 from .minecraft import MinecraftService, PortalError
 
 log = logging.getLogger("mcportal.donate")
@@ -33,6 +34,15 @@ log = logging.getLogger("mcportal.donate")
 SAMPLES_TAG = "v1.26.60.5"  # release of Mojang/bedrock-samples the catalog and pictures come from
 ICON_SOURCE = f"https://raw.githubusercontent.com/Mojang/bedrock-samples/{SAMPLES_TAG}/resource_pack/textures/{{}}.png"
 CATALOG_FILE = Path(__file__).with_name("items.json")
+# Mojang's leaves and grass are grey: the game colours them by biome. The pictures get the colour the inventory
+# shows (texture -> RGB), otherwise spruce leaves look like gravel.
+TINT = {
+    **{f"blocks/leaves_{t}_opaque": (0x48, 0xB5, 0x18) for t in ("oak", "jungle", "acacia", "big_oak")},
+    "blocks/leaves_spruce_opaque": (0x61, 0x99, 0x61),
+    "blocks/leaves_birch_opaque": (0x80, 0xA7, 0x55),
+    "blocks/mangrove_leaves_opaque": (0x92, 0xC6, 0x48),
+    "blocks/tallgrass": (0x91, 0xBD, 0x59),
+}
 ALL_ONLINE = "@a"
 MAX_AMOUNT = 999
 MAX_STACKS = 36  # a full inventory
@@ -120,7 +130,8 @@ class DonateService:
         if item is None or not item.get("texture"):
             raise PortalError("Kein Bild für dieses Item", 404)
         texture = item["texture"]
-        path = self.icon_dir / (texture.replace("/", "__") + ".png")
+        # a coloured one under its own name: a grey copy of an older portal stays unused
+        path = self.icon_dir / (texture.replace("/", "__") + ("__tint" if texture in TINT else "") + ".png")
         if path.exists():
             return path
         if time.time() - self._failed.get(texture, 0) < ICON_RETRY_SECONDS:
@@ -136,6 +147,8 @@ class DonateService:
                     data = r.read(ICON_MAX_BYTES + 1)
                 if len(data) > ICON_MAX_BYTES or not data.startswith(PNG_MAGIC):
                     raise ValueError("kein passendes PNG")
+                if texture in TINT:
+                    data = tint(data, TINT[texture])
                 self.icon_dir.mkdir(parents=True, exist_ok=True)
                 tmp = path.with_suffix(".tmp")
                 tmp.write_bytes(data)

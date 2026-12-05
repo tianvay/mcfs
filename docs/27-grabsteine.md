@@ -1,6 +1,6 @@
 # Grabsteine (Änderung M28)
 
-Stand: 2026-12-03 · **auf der Test-VM geprüft, noch nicht auf dem Familienserver** · neue Packs `mcportal_graves`
+Stand: 2026-12-03 · neue Packs `mcportal_graves`
 1.0.0 (Verhalten) und `mcportal_graves_rp` 1.0.0 (Grafik) · Portal: Grabsteine auf der Karte
 
 > **Abhängigkeiten:** `mcportal_graves` braucht sein Grafik-Pack `mcportal_graves_rp` (Manifest), die beiden gehen nur
@@ -95,7 +95,7 @@ keinen Stein oder läuft die Funktion nicht, ist von alledem nichts zu sehen.
 
 ## Geprüft
 
-Am 2026-12-03 auf der Test-VM (`mcfs-sky`, Bedrock 1.26.66, Welt „Skybound“), im Spiel angesehen:
+Am 2026-12-03 auf einem Testserver (Bedrock 1.26.66, Welt „Skybound“), im Spiel angesehen:
 
 - Pack startet ohne Script- und Inhaltsfehler, `keepinventory = true` nach dem Start.
 - Tod mit 15 Stapeln und 30 Leveln: Stein mit 15 Gegenständen und 697 von 1395 Erfahrungspunkten, Inventar und
@@ -130,18 +130,18 @@ im Portal auf einem echten Server, und was aus den Steinen wird, wenn das Pack a
    `world-pack.sh mcportal_graves rollback`, dann `world-pack.sh mcportal_graves_rp rollback`, dann in der Konsole
    `gamerule keepinventory false`. Vorher alle Sachen aus den Steinen holen.
 
-Auf dem Familienserver installieren (vom PC aus, in dieser Reihenfolge; niemand darf online sein):
+Auf einem laufenden Server installieren (vom Entwicklungsrechner aus, in dieser Reihenfolge; niemand darf online sein):
 
 ```powershell
-ssh -t fred@192.168.178.38 'sudo bash ~/mcportal-src/deploy/install.sh'
+ssh -t <benutzer>@<server-ip> 'sudo bash ~/mcportal-src/deploy/install.sh'
 ```
 
 ```powershell
-ssh -t fred@192.168.178.38 'sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_graves_rp apply'
+ssh -t <benutzer>@<server-ip> 'sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_graves_rp apply'
 ```
 
 ```powershell
-ssh -t fred@192.168.178.38 'sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_graves apply'
+ssh -t <benutzer>@<server-ip> 'sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_graves apply'
 ```
 
 Auf einem frischen Server kommt alles mit der Ein-Zeilen-Installation aus der README (`provision/packs.list`).

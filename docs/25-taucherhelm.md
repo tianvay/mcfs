@@ -97,7 +97,7 @@ Er nutzt sich nicht ab, lässt sich nicht verzaubern und nicht reparieren. Herst
    gekaufte Taucherhelme verschwinden, die Sterntaler dafür bucht das Pack nicht zurück (bei Bedarf im Portal
    gutschreiben).
 
-Auf dem Laptop installieren, wenn niemand spielt (erst das Grafik-Pack ohne Neustart, dann der Shop mit Neustart):
+Auf einem laufenden Server installieren, wenn niemand spielt (erst das Grafik-Pack ohne Neustart, dann der Shop mit Neustart):
 
 ```bash
 sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop_rp apply

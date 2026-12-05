@@ -139,8 +139,8 @@ tragen die Modul-ID (`mcfs_hol:<id>:<Name>`, `"holiday":"<id>"`), das Portal hä
 
 ## Installieren
 
-Der Code liegt nach `scp -r C:/mcctl/mcportal/. fred@192.168.178.38:mcportal-src/` (Windows-PC) auf dem Laptop.
-Dann auf dem Laptop (`ssh fred@192.168.178.38`): erst das Portal, dann das Shop-Upgrade ohne Neustart, dann das neue
+Der Code liegt nach `scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/` (Entwicklungsrechner) auf dem Server.
+Dann auf dem Server (`ssh <benutzer>@<server-ip>`): erst das Portal, dann das Shop-Upgrade ohne Neustart, dann das neue
 Pack mit einem Neustart. Niemand darf online sein:
 
 ```bash

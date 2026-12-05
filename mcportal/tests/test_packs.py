@@ -10,7 +10,7 @@ from app.adapters.bedrock.files import ServerFiles
 from app.adapters.bedrock.logparse import LogLine
 from app.audit import AuditLog
 from app.services.minecraft import PortalError
-from app.services.packs import PacksService, custom_items, group_features, recipes
+from app.services.packs import PacksService, custom_items, group_features, group_recipes, recipes
 
 REPO_PACKS = Path(__file__).resolve().parents[1] / "minecraft-pack"
 WAYPOINTS = "8c696d43-98da-4c6f-b1d2-1f5d6767d5de"
@@ -104,8 +104,12 @@ class GroupTest(unittest.TestCase):
             features = {f["id"]: f for f in group_features(files.installed_packs())}
         self.assertEqual(set(features), {"mcportal_achievements", "mcportal_blueprint", "mcportal_daily", "mcportal_events",
                                          "mcportal_graves", "mcportal_holidays", "mcportal_shop", "mcportal_skybound",
-                                         "mcportal_spawntorch", "mcportal_stats", "mcportal_uhrwerk", "mcportal_waypoints"},
-                         "twelve switches - every resource pack belongs to its behavior pack")
+                                         "mcportal_spawntorch", "mcportal_stats", "mcportal_uhrwerk", "mcportal_waypoints",
+                                         "mcportal_xmas"},
+                         "thirteen switches - every resource pack belongs to its behavior pack")
+        self.assertEqual([p["folder"] for p in features["mcportal_xmas"]["packs"]], ["mcportal_xmas", "mcportal_xmas_rp"])
+        self.assertEqual(features["mcportal_xmas"]["name"], "Weihnachtsdeko")
+        self.assertTrue(features["mcportal_xmas"]["items"], "lights and wreaths go when it is switched off")
         self.assertEqual([p["folder"] for p in features["mcportal_graves"]["packs"]], ["mcportal_graves", "mcportal_graves_rp"])
         self.assertTrue(features["mcportal_graves"]["entities"], "the stones go when the pack is switched off")
         self.assertEqual(features["mcportal_daily"]["name"], "Tagesaufgaben")
@@ -145,6 +149,38 @@ class GroupTest(unittest.TestCase):
             self.assertEqual({x["result"]["id"]: x["result"]["count"] for x in rs},
                              {"mcfs:blueprint": 1, "mcfs:blueprint_copy": 2})
             self.assertEqual(recipes(features["mcportal_stats"]["packs"], {}), [], "no own items, no recipes")
+
+    def test_weihnachtsdeko_recipes_take_turns(self):
+        """55 recipes of the fairy lights become 8 cards: a tag ingredient has a picture, the dyes take turns"""
+        mp = Path(__file__).resolve().parent.parent / "minecraft-pack"
+        packs = [{"kind": "behavior", "path": mp / "mcportal_xmas"}, {"kind": "resource", "path": mp / "mcportal_xmas_rp"}]
+        own = custom_items(packs)
+        self.assertIn("mcfs:lichterkette", own["mcfs:lichterkette_red"]["tags"])
+        rs = recipes(packs, own)
+        self.assertEqual(len(rs), 8)
+        self.assertEqual(sum(len(r.get("variants", [None])) for r in rs), 55, "no recipe lost")
+        dye = next(r for r in rs if r["result"]["id"] == "mcfs:lichterkette_black")
+        any_light = dye["grid"][0][0]
+        self.assertEqual((any_light["id"], any_light["name"], any_light["icon"]),
+                         ("mcfs:lichterkette", "Lichterkette (beliebig)", "/api/features/icons/mcfs.lichterkette.png"))
+        self.assertEqual(len(dye["variants"]), 16)
+        self.assertEqual({v["cell"] for v in map(lambda v: {**v, "cell": tuple(v["cell"])}, dye["variants"])}, {(0, 1)})
+        self.assertEqual(dye["variants"][0]["result"], dye["result"], "the first variant is the card itself")
+        self.assertEqual(len({v["result"]["id"] for v in dye["variants"]}), 16)
+
+    def test_group_recipes_needs_three_alike(self):
+        def item(i):
+            return {"id": i, "name": i, "icon": None, "count": 1, "own": False}
+
+        def rec(a, b, res):
+            return {"result": item(res), "grid": [[item(a), item(b)]], "shapeless": True}
+        two = [rec("x", "d1", "r1"), rec("x", "d2", "r2")]
+        self.assertEqual(group_recipes(two), two, "two are shown as they are")
+        three = two + [rec("x", "d3", "r3"), rec("y", "z", "q")]
+        out = group_recipes(three)
+        self.assertEqual([len(r.get("variants", [])) for r in out], [3, 0])
+        same_result = [rec("x", f"d{i}", "r") for i in range(3)]
+        self.assertEqual(group_recipes(same_result), same_result, "alternatives for one result stay apart")
 
     def test_own_blocks_have_their_name_and_picture(self):
         """A recipe that gives a block: named as in the game (de_DE.lang), drawn with the block's texture."""
@@ -314,7 +350,7 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_vanilla_with_statistics_and_achievements(self):
         for f in ("mcportal_waypoints", "mcportal_events", "mcportal_spawntorch", "mcportal_blueprint", "mcportal_shop", "mcportal_skybound",
-                  "mcportal_holidays", "mcportal_daily", "mcportal_graves", "mcportal_uhrwerk"):
+                  "mcportal_holidays", "mcportal_daily", "mcportal_graves", "mcportal_uhrwerk", "mcportal_xmas"):
             await self.svc.set_enabled(f, False, "admin")
         self.restart()
         self.assertEqual(self.files.read_world_packs("resource"), [], "no resource packs = no extra items/looks")

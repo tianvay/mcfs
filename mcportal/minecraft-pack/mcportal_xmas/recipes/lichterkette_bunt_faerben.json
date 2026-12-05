@@ -1,0 +1,46 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "mcfs:lichterkette_bunt_faerben"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "tag": "mcfs:lichterkette"
+      },
+      {
+        "tag": "mcfs:lichterkette"
+      },
+      {
+        "tag": "mcfs:lichterkette"
+      },
+      {
+        "tag": "mcfs:lichterkette"
+      },
+      {
+        "item": "minecraft:red_dye"
+      },
+      {
+        "item": "minecraft:yellow_dye"
+      },
+      {
+        "item": "minecraft:green_dye"
+      },
+      {
+        "item": "minecraft:blue_dye"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:red_dye"
+      }
+    ],
+    "result": {
+      "item": "mcfs:lichterkette_bunt",
+      "count": 4
+    }
+  }
+}

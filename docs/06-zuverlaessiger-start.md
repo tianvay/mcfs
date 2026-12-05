@@ -9,7 +9,7 @@ beim Xbox-Verbindungsdienst angemeldet, hatte aber den Spieler-Port **19132 nich
 fehlte „Accepting clients on [::]:19132“, eine Fehlermeldung gab es nicht.
 
 Wahrscheinliche Ursache: Nach dem Abmelden von Spielern hält Linux Port 19132 noch bis zu 60 s
-im Zustand TIME-WAIT (auf dem Laptop nach Beitritten beobachtet: 4 Verbindungen). Startet der Server
+im Zustand TIME-WAIT (nach Beitritten beobachtet: 4 Verbindungen). Startet der Server
 in diesem Zeitfenster neu, öffnet er den Port stillschweigend nicht.
 
 (Der erste Vorfall um 06:33 – Port offen, Beitritt trotzdem nicht möglich – ist damit nicht sicher
@@ -32,7 +32,7 @@ Das Portal wartet bei Start/Neustart auf diese Neuversuche, statt sofort „fehl
 Ein Neustart dauert dadurch manchmal etwas länger (typisch 10–20 s, nach Spieler-Abmeldungen bis ~1 min).
 
 Getestet: das Prüfprogramm gegen den laufenden Server (Port erkannt, Verbindungsdienst erkannt),
-das Warten bei belegtem Port, und auf dem Laptop mit einem Wegwerf-Dienst, dass systemd nach einer
+das Warten bei belegtem Port, und auf dem Server mit einem Wegwerf-Dienst, dass systemd nach einer
 gescheiterten Nachprüfung automatisch neu startet.
 
 ### Änderung M8
@@ -59,8 +59,8 @@ gescheiterten Nachprüfung automatisch neu startet.
 
 ## Ruhezustand nach dem Hochfahren (gefunden beim Neustart-Test, 2026-10-26)
 
-Beim Test mit `sudo reboot` war der Laptop um 07:56:47 hochgefahren, Minecraft aber erst um 08:03:54
-erreichbar: Zwei Sekunden nach der automatischen Anmeldung hat systemd-logind den Laptop wegen des
+Beim Test mit `sudo reboot` war der Rechner (ein Laptop) um 07:56:47 hochgefahren, Minecraft aber erst um 08:03:54
+erreichbar: Zwei Sekunden nach der automatischen Anmeldung hat systemd-logind ihn wegen des
 **geschlossenen Deckels** in den Ruhezustand geschickt („Suspending…“) – geweckt erst durch „Lid opened“.
 Im laufenden Betrieb verhindert das die Cinnamon-Energieverwaltung; direkt nach dem Hochfahren greift
 aber die systemd-Voreinstellung „Deckel zu = Ruhezustand“.

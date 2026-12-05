@@ -1,6 +1,6 @@
 # Funktionen ein- und ausschalten (Änderung M17)
 
-Stand: 2026-12-04 (Uhrwerkstadt: Federwerk-Stiefel, Erfolge und Zurücksetzen im Tab „Welt“ · Himmelswelt: zerbrochener Regenbogen, Regenbogenelytra, Erfolge, Himmelsbrief, Tagesaufgabe ergänzt; eigene Gegenstände im Tab „Spenden“, Himmelswelt zurücksetzen) · Portal: Tab „Funktionen“ · `app/services/packs.py`
+Stand: 2026-12-05 (Weihnachtsdeko; Rezepte mit einer wechselnden Zutat als eine Karte · Uhrwerkstadt: Federwerk-Stiefel, Erfolge und Zurücksetzen im Tab „Welt“ · Himmelswelt: zerbrochener Regenbogen, Regenbogenelytra, Erfolge, Himmelsbrief, Tagesaufgabe ergänzt; eigene Gegenstände im Tab „Spenden“, Himmelswelt zurücksetzen) · Portal: Tab „Funktionen“ · `app/services/packs.py`
 
 Jede Erweiterung des Servers lässt sich im Portal einzeln abschalten. Wer alles abschaltet, spielt reines
 Minecraft (Vanilla). Statistik und Erfolge können dabei an bleiben, sie bringen keine eigenen Gegenstände mit.
@@ -11,7 +11,10 @@ Tab **Funktionen**, für alle sichtbar:
 
 - **Ohne Anmeldung** (Kinder, Gäste): nur die Funktionen, die gerade laufen, mit Beschreibung. Bei eigenen
   Gegenständen steht das **Rezept** dabei: Werkbank-Raster mit den Bildern der Zutaten, Ergebnis und eine Zeile wie
-  „Wegpunkt: 4× Lantern, 4× Stone Brick Wall, 1× Block of Diamond“. Keine Versionen, keine Schalter. Läuft nichts,
+  „Wegpunkt: 4× Lantern, 4× Stone Brick Wall, 1× Block of Diamond“. Mindestens drei Rezepte, die sich nur in einer
+  Zutat und im Ergebnis unterscheiden (die 16 Farbstoffe einer Lichterkette), stehen auf einer Karte, die alle
+  1,4 Sekunden durchwechselt („3 von 16, wechselt“; steht still, solange die Maus darüber ist). Eine Zutat „irgendein
+  Gegenstand mit Tag“ zeigt das Bild des gleichnamigen Gegenstands und heißt z. B. „Lichterkette (beliebig)“. Keine Versionen, keine Schalter. Läuft nichts,
   steht dort „Gerade läuft reines Minecraft“.
 - **Admin:** alle Funktionen, auch ausgeschaltete, mit Zustand, Version, Schalter und Rezepten:
 
@@ -29,6 +32,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Grabsteine | `mcportal_graves` + Grafik | Grabstein (Wesen `mcfs:grave`) | **vorher alle Sachen abholen:** Ohne das Pack kennt Minecraft die Grabsteine nicht und verwirft sie üblicherweise mit Inhalt, sobald es sie lädt (nicht geprüft). Die Spielregel `keepinventory` nimmt das Portal schon mit dem Klick zurück ([Grabsteine](27-grabsteine.md#die-spielregel-keepinventory)) |
 | Himmelswelt | `mcportal_skybound` + Grafik | 53 Blöcke (darunter Himmelstor-Stein, die sechs Bänder des Regenbogens und die neun des abgeschalteten Himmelswals), sechs Fundstücke, Himmelsherz, Himmelsfunke, Regenbogenelytra, Himmelsbrief, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, der Regenbogen, Fundstücke, Himmelsherzen und Himmelsbriefe werden gelöscht**; Regenbogenelytren bleiben als unzerstörbare Elytren, aber mit violettem statt buntem Schimmer; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
 | Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | dreizehn Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre, Uhrwerktor-Rahmen, Uhrwerktor), Gegenstände Aufziehschlüssel und Federwerk-Stiefel (wirken in allen Welten), 23 eigene Wesen (`mcfs:uw_…`), Dimension `mcfs:uhrwerk` | **die eigenen Blöcke und Wesen der Stadt** (auch gezähmte Katzen) verschwinden, sobald Minecraft die Chunks ohne das Pack lädt, die Federwerk-Stiefel aus Inventaren und Truhen aller Welten; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
+| Weihnachtsdeko | `mcportal_xmas` + Grafik | 38 Blöcke (Lichterketten in 18 Farben, dauerhaft und blinkend; Adventskranz, Türkranz) mit 38 Gegenständen zum Setzen | **gesetzte Lichterketten und Kränze werden gelöscht**, ebenso die Gegenstände im Inventar ([Weihnachtsdeko](30-weihnachtsdeko.md)) |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -80,7 +84,8 @@ Blöcke der Funktionen, die gerade laufen – mit Namen und Bild wie bei den Rez
 
 ## Abhängigkeiten zwischen den Funktionen
 
-Stand 2026-12-03 (bis M29). Bei jedem neuen Pack wird diese Liste ergänzt. Die Uhrwerkstadt (M29) hat nur die feste
+Stand 2026-12-05 (bis M32). Bei jedem neuen Pack wird diese Liste ergänzt. Die Weihnachtsdeko (M31) hat nur die
+feste Bindung an ihr Grafik-Pack und keine losen Verbindungen. Die Uhrwerkstadt (M29) hat nur die feste
 Bindung an ihr Grafik-Pack; lose Verbindungen zu anderen Packs gibt es keine. Ihr Tor (seit 0.6.0) hat eigene Blöcke und einen eigenen Schlüssel; mit dem Himmelstor teilt es nur die Bauform, nicht den Code – beide Tore stehen auch nebeneinander, und jedes Pack lässt sich ohne das andere schalten.
 
 ### Fest: geht nur zusammen
@@ -98,6 +103,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_graves` | `mcportal_graves_rp` | Modell und die zwei Texturen des Grabsteins (voll, leer), Text am Interaktions-Knopf |
 | `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, der fahle und der farbige Dunst der Reiche, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Regenbogen-Schimmer der Regenbogenelytra (ersetzt dafür die Elytra-Definition des Spiels), Namen, Dunst der sechs Reiche |
 | `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der dreizehn Blöcke, Himmelsfarbe, Atmosphäre und Dunst der Stadt (auch der dichte Dunst der schlafenden Viertel), Modelle und Texturen der 23 Wesen (ohne das Grafik-Pack sind sie unsichtbar), Symbol und getragenes Modell der Federwerk-Stiefel |
+| `mcportal_xmas` | `mcportal_xmas_rp` | Modelle, Texturen, Bildfolgen (Blinken, Kerzenflammen) und Namen der Lichterketten und Kränze |
 
 Alle Grafik-Packs sind für Lebendige Grafik gekennzeichnet ([M30](29-lebendige-grafik.md)). Ein einziges aktives
 Grafik-Pack ohne das Kennzeichen sperrt den Schalter für die ganze Welt.
@@ -188,8 +194,7 @@ folgt dann der Uhr des Geräts). Die gespeicherten Daten im Portal bleiben in je
 
 ## Geprüft
 
-Am 2026-11-06 in einer Wegwerf-VM (frisches Ubuntu 24.04, WSL2), nach `setup.sh --install` mit der README-Zeile;
-nicht auf dem Laptop:
+Am 2026-11-06 in einer Wegwerf-VM (frisches Ubuntu 24.04, WSL2), nach `setup.sh --install` mit der README-Zeile:
 
 - `install.sh` vergibt die ACL, `verify.sh` meldet „Portal schaltet Funktionen“ OK.
 - Wegpunkte, Events, Spawnfackel und Blaupause ausgeschaltet. `world_resource_packs.json` ist danach `[]`, Besitzer
@@ -225,7 +230,7 @@ nicht auf dem Laptop:
    `/var/lib/mcportal/backups/packs/<zeit>/` zurückkopieren (`cat sicherung > datei`, damit die ACL bleibt) und
    Minecraft neu starten.
 
-Auf dem Laptop installieren (danach im Portal neu laden):
+Auf einem laufenden Server installieren (danach im Portal neu laden):
 
 ```bash
 sudo bash ~/mcportal-src/deploy/install.sh

@@ -46,7 +46,7 @@ der Server läuft weiter bzw. wird wieder gestartet.
   erfolgreichen Update entfernt (`update_backups_keep = 1` in `/etc/mcportal/config.toml`).
 - Keine automatischen/nächtlichen Backups (bewusst, Speicher ist knapp).
 - Platz-Tipp: Im Serververzeichnis liegen noch `bedrock-server.zip` (95 MB) und
-  `xampp-linux-x64-8.2.12-0-installer.run` (160 MB) – beide werden vom Server nicht gebraucht.
+  ein alter Installer einer anderen Software – beide werden vom Server nicht gebraucht.
 
 ## Änderung M4 am System
 
@@ -54,9 +54,9 @@ der Server läuft weiter bzw. wird wieder gestartet.
    - neues Hilfsprogramm `/opt/mcportal/bin/mcportal-update-helper` (root-eigen, für das Portal nicht änderbar)
    - zwei systemd-Units `mcportal-update-apply.service` und `mcportal-update-rollback.service`
    - polkit-Regel erweitert: `mcportal` darf diese zwei Units *starten* (sonst nichts zusätzlich)
-2. **Warum?** Die Serverdateien gehören `fred`; das Portal darf sie absichtlich nicht
-   ändern. Das Hilfsprogramm läuft **als `fred` (nicht als root)**, in einer Sandbox, die nur
-   `/home/fred/Downloads` beschreiben darf, und kann genau zwei Dinge: vorbereitete
+2. **Warum?** Die Serverdateien gehören `<benutzer>`; das Portal darf sie absichtlich nicht
+   ändern. Das Hilfsprogramm läuft **als `<benutzer>` (nicht als root)**, in einer Sandbox, die nur
+   `/home/<benutzer>/Downloads` beschreiben darf, und kann genau zwei Dinge: vorbereitete
    Version einspielen / letztes Update-Backup zurückspielen. Es nimmt vom Portal keine
    Parameter außer dieser festen Aktion an und verweigert, solange Minecraft läuft.
 3. **Betroffene Dateien:** die drei oben genannten + `/etc/polkit-1/rules.d/50-mcportal.rules`.

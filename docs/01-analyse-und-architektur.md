@@ -1,6 +1,6 @@
 # Minecraft Family Portal – Analyse & Architekturvorschlag
 
-Stand: 2026-10-25 · Server `mcserver` / `192.168.178.38` · Analyse rein lesend (Rohdaten: `analyse/report.txt`)
+Stand: 2026-10-25 · Server `<server>` / `<server-ip>` · Analyse rein lesend (Rohdaten: `analyse/report.txt`)
 
 ---
 
@@ -8,11 +8,11 @@ Stand: 2026-10-25 · Server `mcserver` / `192.168.178.38` · Analyse rein lesend
 
 | Punkt | Befund |
 |---|---|
-| Installationsverzeichnis | `/home/fred/Downloads/bedrock-server-1.21.51.02` |
+| Installationsverzeichnis | `/home/<benutzer>/Downloads/bedrock-server-1.21.51.02` |
 | **Tatsächliche Version** | **1.26.51.1** (laut Server-Log beim Start). Der Verzeichnisname „1.21.51.02“ ist veraltet – am 20.09.2026 wurde ein neues Zip (`bedrock-server.zip`) über die alte Installation entpackt. |
 | Vorherige Version | 1.21.124.2 (letzter Start mit dieser Version: 20.09.2026 13:16) |
 | Letztes Update | 20.09.2026 ~13:20 (erster Start mit 1.26.51.1) |
-| Startmechanismus | **systemd**: `/etc/systemd/system/minecraft-bedrock.service`, `User=fred`, `Restart=on-failure` |
+| Startmechanismus | **systemd**: `/etc/systemd/system/minecraft-bedrock.service`, `User=<benutzer>`, `Restart=on-failure` |
 | Autostart | ja (`enabled`, `WantedBy=multi-user.target`) |
 | Läuft seit | 20.09.2026 14:05:29 (PID 114914, ~35 Tage) |
 | Konsole (stdin) | **`/dev/null`** → aktuell können **keine Befehle** an den Server geschickt werden (kein `list`, kein `save`, kein sauberes `stop`). |
@@ -20,7 +20,7 @@ Stand: 2026-10-25 · Server `mcserver` / `192.168.178.38` · Analyse rein lesend
 | Welt | `worlds/Bedrock level` (104 MB) |
 | Netzwerk | `transport=nethernet`, Port 19132 (TCP), LAN-Sichtbarkeit an |
 | Allowlist | `allowlist.json` – 3 Einträge: `Steve`, `Alex`, `Sunny` (Letzterer ohne XUID = noch nie verbunden, normal) |
-| ⚠ Allowlist-Besitzer | **`root:root`, Modus 664** – der Minecraft-Prozess (läuft als `fred`) kann die Datei **nicht** schreiben. In-Game-/Konsolenbefehle `allowlist add/remove` würden nicht dauerhaft gespeichert. |
+| ⚠ Allowlist-Besitzer | **`root:root`, Modus 664** – der Minecraft-Prozess (läuft als `<benutzer>`) kann die Datei **nicht** schreiben. In-Game-/Konsolenbefehle `allowlist add/remove` würden nicht dauerhaft gespeichert. |
 | Operatoren | `permissions.json`: XUIDs von `Steve` und `Alex` = operator |
 | `allow-list` in server.properties | `true` |
 | Weitere Startmechanismen | keine (kein cron, kein screen/tmux, kein rc.local, kein Autostart-Script) |
@@ -37,8 +37,8 @@ Stand: 2026-10-25 · Server `mcserver` / `192.168.178.38` · Analyse rein lesend
 
 | Punkt | Befund |
 |---|---|
-| Laravel-Projekt (aktiv) | `/var/www/html/familyrecipes` (Owner `fred:fred`), DocumentRoot `…/public` |
-| Zweite Kopie | `/opt/lampp/htdocs/familyrecipes` (nicht als DocumentRoot aktiv) |
+| Laravel-Projekt (aktiv) | `/var/www/html/webapp` (Owner `<benutzer>:<benutzer>`), DocumentRoot `…/public` |
+| Zweite Kopie | `/opt/lampp/htdocs/webapp` (nicht als DocumentRoot aktiv) |
 | Webserver | **XAMPP-Apache** (`xampp.service`, läuft als root, `/opt/lampp`) |
 | Datenbank | XAMPP-MySQL/MariaDB auf Port 3306 |
 | System-Apache (`apache2`) | disabled / failed – unbenutzt |
@@ -46,7 +46,7 @@ Stand: 2026-10-25 · Server `mcserver` / `192.168.178.38` · Analyse rein lesend
 | PHP / Composer | 8.3.6 (CLI) / 2.7.1 |
 | Node.js / npm | 18.19.1 / 9.2.0 |
 | Python | 3.12.3 – **`python3-venv` fehlt** (kein `ensurepip`) |
-| Hilfsscript | `~/bin/rezeptbuch-update` (gehört zum Rezeptbuch, wird nicht angefasst) |
+| Hilfsscript | `~/bin/webapp-update` (gehört zur Webanwendung, wird nicht angefasst) |
 | Firewall | **ufw aktiv** (Regeln ohne sudo nicht lesbar) |
 | RAM / CPU / Disk | 3,7 GB (davon ~2 GB frei, 1,3 GB Swap belegt) / 2 Kerne / 81 GB frei |
 
@@ -57,7 +57,7 @@ Stand: 2026-10-25 · Server `mcserver` / `192.168.178.38` · Analyse rein lesend
 - einen eigenen Prozess auf Port 8080 nutzt (kein Apache-vHost, kein Reverse-Proxy),
 - **nicht** PHP/Composer/Node verwendet (keine gemeinsamen Abhängigkeiten),
 - **keine** Datenbank braucht (MySQL bleibt unberührt),
-- unter einem **eigenen Linux-Benutzer** läuft. Wichtig: Läuft das Portal als `fred`, hätte es automatisch Schreibrechte auf das Laravel-Projekt (`familyrecipes` gehört `fred`, `storage/` ist 775). Deshalb eigener Benutzer.
+- unter einem **eigenen Linux-Benutzer** läuft. Wichtig: Läuft das Portal als `<benutzer>`, hätte es automatisch Schreibrechte auf das Laravel-Projekt (`webapp` gehört `<benutzer>`, `storage/` ist 775). Deshalb eigener Benutzer.
 
 ---
 
@@ -108,10 +108,10 @@ mcportal (eigener systemd-Dienst, User "mcportal", Port 8080)
 | Portal-Prozess | System-User `mcportal`, ohne Login-Shell, ohne sudo | minimale Rechte, kein Zugriff auf Laravel |
 | Start/Stop/Restart | **polkit-Regel**: `mcportal` darf *ausschließlich* `start/stop/restart` von `minecraft-bedrock.service` | kein `sudo`, kein Shell-Aufruf, genau eine Unit |
 | Logs lesen | `mcportal` in Gruppe `systemd-journal` | offizieller Weg zum Journal-Lesen (Nebenwirkung: darf das gesamte System-Journal lesen, nicht schreiben) |
-| Dateizugriff Minecraft | **ACLs** nur auf das Minecraft-Verzeichnis + „Durchgangsrecht“ (x) auf `/home/fred` und `~/Downloads` | `mcportal` sieht keine anderen Dateien in `/home/fred`; Laravel bleibt unerreichbar |
+| Dateizugriff Minecraft | **ACLs** nur auf das Minecraft-Verzeichnis + „Durchgangsrecht“ (x) auf `/home/<benutzer>` und `~/Downloads` | `mcportal` sieht keine anderen Dateien in `/home/<benutzer>`; Laravel bleibt unerreichbar |
 | Konsolenbefehle | nur feste Befehlsliste (`list`, `save hold/query/resume`, `say <Text>`, `allowlist …`), Spielernamen per Regex geprüft | keine beliebigen Befehle aus User-Input |
 | Prozessaufrufe | immer `subprocess` mit Argumentliste, nie `shell=True` | keine Shell-Injection |
-| Zugang | nur LAN: ufw-Regel 8080 nur für `192.168.178.0/24` | |
+| Zugang | nur LAN: ufw-Regel 8080 nur für `<heimnetz>/24` | |
 
 Optional (empfohlen): einfacher PIN/Passwort-Schutz für Start/Stop/Whitelist, damit Kinder im WLAN nicht versehentlich den Server stoppen. Lesender Zugriff (Dashboard) bleibt ohne Login.
 
@@ -122,8 +122,8 @@ Optional (empfohlen): einfacher PIN/Passwort-Schutz für Start/Stop/Whitelist, d
 ### 4a. Am Minecraft-Server (M1–M3)
 
 **M1 – Besitzer von `allowlist.json` korrigieren**
-1. *Was:* `root:root` → `fred:fred` (Inhalt bleibt unverändert).
-2. *Warum:* Der Server (läuft als `fred`) muss die Datei bei `allowlist add/remove` speichern können; aktuell würde das scheitern.
+1. *Was:* `root:root` → `<benutzer>:<benutzer>` (Inhalt bleibt unverändert).
+2. *Warum:* Der Server (läuft als `<benutzer>`) muss die Datei bei `allowlist add/remove` speichern können; aktuell würde das scheitern.
 3. *Dateien:* `…/allowlist.json`
 4. *Backup:* `cp -a allowlist.json /var/lib/mcportal/backups/<zeit>_pre_portal_install/` (plus Gesamtsicherung, s. u.)
 5. *Rückgängig:* `sudo chown root:root allowlist.json`
@@ -137,8 +137,8 @@ Optional (empfohlen): einfacher PIN/Passwort-Schutz für Start/Stop/Whitelist, d
 - **Erfordert einen einmaligen Neustart des Minecraft-Servers (~10 s Ausfall)** – zu einem Zeitpunkt, an dem niemand spielt.
 
 **M3 – Leserechte für das Portal (ACL)**
-1. *Was:* `setfacl`: `mcportal` erhält rwx auf das Minecraft-Verzeichnis (inkl. Default-ACL für neue Dateien) und nur `x` (Durchgang, kein Auflisten) auf `/home/fred` und `/home/fred/Downloads`.
-2. *Warum:* Allowlist bearbeiten, Backups lesen, später Update – ohne dem Portal Zugriff auf den Rest von `fred` (inkl. Laravel) zu geben.
+1. *Was:* `setfacl`: `mcportal` erhält rwx auf das Minecraft-Verzeichnis (inkl. Default-ACL für neue Dateien) und nur `x` (Durchgang, kein Auflisten) auf `/home/<benutzer>` und `/home/<benutzer>/Downloads`.
+2. *Warum:* Allowlist bearbeiten, Backups lesen, später Update – ohne dem Portal Zugriff auf den Rest von `<benutzer>` (inkl. Laravel) zu geben.
 3. *Dateien:* nur ACL-Metadaten, keine Inhalte.
 4. *Backup:* `getfacl -R` vorher in eine Datei sichern.
 5. *Rückgängig:* `setfacl -R -x u:mcportal <verzeichnis>` bzw. `setfacl --restore=<sicherung>`
@@ -151,7 +151,7 @@ Optional (empfohlen): einfacher PIN/Passwort-Schutz für Start/Stop/Whitelist, d
 | S2 | System-User `mcportal` anlegen (+ Gruppe `systemd-journal`) | keine | `userdel mcportal` |
 | S3 | polkit-Regel `/etc/polkit-1/rules.d/50-mcportal.rules` | keine | Datei löschen |
 | S4 | Dienst `/etc/systemd/system/mcportal.service`, Code in `/opt/mcportal`, Daten in `/var/lib/mcportal`, Konfig in `/etc/mcportal` | keine (eigener Prozess, eigener Port) | Dienst stoppen/deaktivieren, Verzeichnisse löschen |
-| S5 | `ufw allow from 192.168.178.0/24 to any port 8080 proto tcp` | keine | `ufw delete …` |
+| S5 | `ufw allow from <heimnetz>/24 to any port 8080 proto tcp` | keine | `ufw delete …` |
 
 Python-Pakete (`fastapi`, `uvicorn`) landen ausschließlich im venv unter `/opt/mcportal/venv`.
 

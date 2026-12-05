@@ -1,6 +1,6 @@
 # Lebendige Grafik freigeben (Änderung M30)
 
-Stand: 2026-12-03 · **auf der Test-VM geprüft, noch nicht auf dem Familienserver** · alle acht Grafik-Packs und
+Stand: 2026-12-03 · alle acht Grafik-Packs und
 die acht Verhaltenspacks, die auf sie verweisen, bekommen die nächste Patch-Version
 
 > **Abhängigkeiten:** Die Änderung betrifft alle Grafik-Packs zugleich. Es genügt **ein** aktives Grafik-Pack ohne
@@ -22,7 +22,7 @@ und verlangt mindestens die Spielversion 1.21.120.
 
 Das Spiel sperrt Lebendige Grafik, sobald die Welt ein Grafik-Pack lädt, das sich nicht ausdrücklich als dafür
 geeignet ausweist. Unsere Packs bringen nur Texturen, Namen, Dunst und Modelle mit; nichts davon verträgt sich nicht
-mit Lebendiger Grafik – es fehlte allein das Kennzeichen. Geprüft am 3.12.2026 auf der Test-VM: mit dem Kennzeichen
+mit Lebendiger Grafik – es fehlte allein das Kennzeichen. Geprüft am 3.12.2026 auf einem Testserver: mit dem Kennzeichen
 in allen acht Packs war der Schalter frei, in der Oberwelt wie in den eigenen Dimensionen.
 
 Wer Lebendige Grafik nicht einschaltet oder ein Gerät hat, das sie nicht kann, sollte keinen Unterschied sehen

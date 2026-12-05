@@ -21,6 +21,7 @@ behavior mcportal_daily
 behavior mcportal_skybound off
 behavior mcportal_graves
 behavior mcportal_uhrwerk off
+behavior mcportal_xmas
 resource mcportal_waypoints_rp
 resource mcportal_events_rp
 resource mcportal_spawntorch_rp
@@ -29,3 +30,4 @@ resource mcportal_shop_rp
 resource mcportal_skybound_rp off
 resource mcportal_graves_rp
 resource mcportal_uhrwerk_rp off
+resource mcportal_xmas_rp

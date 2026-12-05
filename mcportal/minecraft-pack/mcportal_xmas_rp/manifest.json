@@ -1,0 +1,14 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Family Portal Weihnachtsdeko (Grafik)",
+    "description": "Modelle, Texturen und Namen der Lichterketten, des Adventskranzes und des Türkranzes.",
+    "uuid": "e1c181f2-748b-4e55-80a0-c82694c84c88",
+    "version": [1, 0, 1],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    { "type": "resources", "uuid": "6bbb4f4d-7186-4aaa-94a8-1fae728b8c83", "version": [1, 0, 1] }
+  ],
+  "capabilities": ["pbr"]
+}

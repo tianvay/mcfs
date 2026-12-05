@@ -1,7 +1,7 @@
 # Himmelswelt (Änderung M27)
 
 Stand: 2026-12-02 · Packs `mcportal_skybound` 3.0.3 (Verhalten) + `mcportal_skybound_rp` 3.0.3 (Grafik) ·
-im Spiel: Himmelstor, `/skybound` · **seit 2.12.2026 auf dem Familienserver** (Aufbau der 826 Regionen dort in 34,7 Minuten)
+im Spiel: Himmelstor, `/skybound` · Aufbau der 826 Regionen auf einem Server mit 2 Kernen: 17 bis 35 Minuten
 
 > **Erst aktivieren:** Auf einem neu installierten Server ist die Himmelswelt **bereits installiert, aber
 > ausgeschaltet**. Einschalten: Portal → Tab „Funktionen“ → „Himmelswelt“ → Schalter, dann der angebotene Neustart.
@@ -34,8 +34,8 @@ eine Farbe zurück. Leuchten alle sechs, steht der Regenbogen wieder über der S
 und aus ihm wird die Regenbogenelytra.
 
 > **Seit 3.0.0 ohne Himmelswal.** Bis 2.9.4 zog ein Wal aus Blöcken durch die Reiche. Sein ständiges Weiterrücken
-> kostete zu viel Rechenzeit für den Familien-Laptop (ein Schritt pro Sekunde, auf der Test-VM 45 ms, auf dem Laptop
-> geschätzt das Vier- bis Fünffache). Er ist mit einem Schalter abgestellt (`WHALE = false` in `scripts/main.js`);
+> kostete zu viel Rechenzeit für schwache Server (ein Schritt pro Sekunde, auf einem Testserver 45 ms, auf einem
+> schwachen Laptop geschätzt das Vier- bis Fünffache). Er ist mit einem Schalter abgestellt (`WHALE = false` in `scripts/main.js`);
 > seine Dateien, Blöcke und Tests liegen weiter im Pack. Die Abschnitte unten, die ihn beschreiben, gelten für
 > diesen abgeschalteten Teil.
 
@@ -80,7 +80,7 @@ So war er bis 2.9.4, und so käme er mit `WHALE = true` zurück:
 
 ## Wesen (Probelauf, nur Branch `test`, 3.1.1)
 
-Stand 2026-12-02: nur auf der Test-VM, **nicht** auf dem Familienserver. Der Probelauf klärt, ob eigene Wesen
+Der Probelauf klärt, ob eigene Wesen
 (Modell, Animation, Verhalten, Erscheinen) tragen, bevor die Uhrwerkstadt darauf baut.
 
 | Wesen | Art | Wo vor allem | Was es tut |
@@ -102,14 +102,14 @@ Stand 2026-12-02: nur auf der Test-VM, **nicht** auf dem Familienserver. Der Pro
   `textures/entity/`, `animations/`, `render_controllers/mcfs_fauna…` (Grafik). Erzeugt von
   `tools/make_sky_fauna.py` (Modelle, Texturen) und `tools/make_sky_fauna_defs.py` (alles andere).
 - **Konsole:** `scriptevent mcfs:skybound fauna` (Zählung), `fauna on|off`, `fauna herd <art> <spieler>`, `fauna clear`.
-- **Selbst gesehen (VM, 2026-12-02):** alle drei werden gezeichnet, laufen und fliegen; Reiten per Konsole
-  (`event entity … mcfs:on_tame`, `ride … start_riding`) und Steuern mit W gehen. Vom Nutzer im Spiel bestätigt: Locken und Zähmen mit Äpfeln, Aufsitzen per Rechtsklick,
+- **Selbst gesehen (Testserver, 2026-12-02):** alle drei werden gezeichnet, laufen und fliegen; Reiten per Konsole
+  (`event entity … mcfs:on_tame`, `ride … start_riding`) und Steuern mit W gehen. Im Spiel bestätigt: Locken und Zähmen mit Äpfeln, Aufsitzen per Rechtsklick,
   Leuchten bei Nacht, wilder Hirsch stößt zurück und beruhigt sich (etwas später als nach 8 Sekunden).
   Nach dem Entfernen der Spawnregel (3.1.1): in 100 Sekunden nichts von selbst erschienen, Bestand stabil.
-- **Last (VM, 2026-12-02, eine Messung über je 60 s):** Server mit einem Spieler auf der Startinsel 6,2 % eines
+- **Last (Testserver, 2026-12-02, eine Messung über je 60 s):** Server mit einem Spieler auf der Startinsel 6,2 % eines
   Kerns, mit 24 Wesen um ihn herum 7,7 % – also rund 1,5 Prozentpunkte für die volle Obergrenze. Hochgerechnet auf
-  den Laptop (Faktoren 2 bis 3,7) etwa 3 bis 6 Prozentpunkte, solange jemand oben ist; sonst nichts. Gemessen mit
-  `.claude/skills/mcfs-test-vm/scripts/vm-measure-fauna.sh`. **Nicht gemessen:** der Laptop selbst und was das
+  einen schwachen Server (Faktoren 2 bis 3,7) etwa 3 bis 6 Prozentpunkte, solange jemand oben ist; sonst nichts. Gemessen mit
+  `.claude/skills/mcfs-test-vm/scripts/vm-measure-fauna.sh`. **Nicht gemessen:** ein schwacher Server selbst und was das
   Zeichnen auf den Geräten der Kinder kostet.
 - **Rückweg:** Packs 3.0.3 von `main` wieder einspielen; übrige Wesen mit `kill @e[family=mcfs_sky]` entfernen.
 
@@ -225,7 +225,7 @@ Wal-Fassung (Walbeobachter, Walbefreier, Walflüsterer) gibt es seit 3.0.0 nicht
 
 ## Warum so gebaut
 
-Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
+Geprüft am 1.12.2026 auf einem Testserver mit Bedrock 1.26.66.1:
 
 - **Eigene Dimensionen gehen ohne Experimente-Schalter**, über `dimensions/skybound.json` (Format 1.26.50). Die
   Familienwelt muss dafür nichts Unumkehrbares einschalten.
@@ -262,7 +262,7 @@ Geprüft am 1.12.2026 auf einer Test-VM mit Bedrock 1.26.66.1:
 - `mcportal_skybound/scripts/main.js`:
   - **Aufbau:** Region für Region. Es lädt den Bereich, wartet, bis alle 16 Chunks antworten, setzt 1.500 Quader
     pro Tick und wiederholt, was nicht ging. Der Fortschritt steht in der Welt (`sky:built`), ein Neustart macht
-    dort weiter. Auf der Test-VM (2 Kerne, 4 GB) dauert die ganze Welt etwa zwölf Minuten; reisen kann man nach
+    dort weiter. Auf einem Testserver (2 Kerne, 4 GB) dauert die ganze Welt etwa zwölf Minuten; reisen kann man nach
     den neun Regionen um die Startinsel, das sind zehn Sekunden.
   - **Reiche:** einmal pro Sekunde prüft es für jeden Spieler das Reich, wechselt den Dunst, zeigt den Namen und
     lässt es in den Sturmklippen donnern. Dabei merkt es sich den letzten festen Boden für den Absturzschutz.
@@ -356,7 +356,7 @@ dort nichts, wo ein Teil der Welt noch nie einen Block hatte, und meldet keinen 
 so nur ein Drittel, vom Steg ein Viertel. Das Script fragt deshalb jeden Block einzeln (`getBlock`, `isAir`) und
 setzt ihn dann. Ein Filter auf eigene Blöcke funktioniert; damit wird gelöscht.
 
-**Der Wal kostet Rechenzeit, solange jemand in der Himmelswelt ist.** Auf der Test-VM (2 Kerne) rund 45 ms pro
+**Der Wal kostet Rechenzeit, solange jemand in der Himmelswelt ist.** Auf einem Testserver (2 Kerne) rund 45 ms pro
 Schritt, verteilt auf drei Ticks; der Server blieb bei 20 Ticks pro Sekunde. `scriptevent mcfs:skybound whale`
 zeigt die Werte. Ist niemand dort, steht der Wal still und der geladene Bereich wird nach 30 Sekunden freigegeben.
 
@@ -370,7 +370,7 @@ bestimmt seine Farbe auch den Himmel bei Tag. Ein Rosé-Weiß machte den Himmel 
 
 **Das Biom steht im Chunk.** Minecraft speichert das Biom eines Chunks, wenn er zum ersten Mal entsteht, und
 Bedrock kann es danach nicht mehr ändern. **Das Biom der Dimension deshalb nie mehr umbenennen oder wechseln**,
-sobald das Pack auf dem Familienserver läuft. `selftest` zeigt das Biom an der Startinsel. Den Dunst legt
+sobald das Pack auf einem Server läuft. `selftest` zeigt das Biom an der Startinsel. Den Dunst legt
 `main.js` per Befehl auf jeden Spieler (`fog @s push`), er wirkt damit unabhängig vom Biom.
 
 **Version des Grafik-Packs.** Minecraft-Clients behalten ein Grafik-Pack unter UUID und Version im
@@ -383,7 +383,7 @@ entlädt der Server Rand-Chunks der Nachbarregion mit, und die laden dann eine h
 hält deshalb die letzten vier Bereiche geladen. Ohne das dauerte der Aufbau sechsmal so lang.
 
 **Neuer Generator-Stand (`GEN_VERSION`).** Das Script leert jede Region, bevor es sie neu baut. Das entfernt auch,
-was Spieler dort gebaut haben. Nach dem Einbau auf dem Familienserver bleibt `GEN_VERSION` deshalb unverändert.
+was Spieler dort gebaut haben. Sobald die Welt auf einem Server bespielt wird, bleibt `GEN_VERSION` deshalb unverändert.
 
 **Schlüsselblöcke heilen von selbst.** Fundstück-Blöcke, Sockel und Altar lassen sich im Überlebensmodus nicht
 abbauen, im Kreativmodus schon. Alle zehn Sekunden setzt `heal()` in `main.js` fehlende wieder ein, soweit ihr
@@ -430,17 +430,19 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
 
 ## Getestet
 
+- **3.1.3 (5.12.2026):** Der Lichtstrahl hatte Deckel bei Kern und Schein in derselben Ebene, die flackern konnten;
+  sie sind weg ([M32](31-z-fighting.md)). Am Verhalten ändert sich nichts.
 - `node --test mcportal/minecraft-pack/mcportal_skybound/tests/gen.test.mjs` (8 Tests, auch: Säulen, Altar,
   Strahl über jedem Fundstück, sechs Wege von der Startinsel): gleiche Welt bei gleichem
   Seed, Ankunft auf Gras, alle Quader in ihrer Region und in der Bauhöhe, keine Überschneidungen, sechs Reiche mit
   Wahrzeichen und Fundstück-Block an der gemeldeten Stelle, Himmelsrichtungen, Verbindungen.
-- Wegwerf-Server in der VM: Pack lädt ohne Script-Fehler, Welt in 0,9 Sekunden berechnet, 138 Regionen in zwei
+- Wegwerf-Server: Pack lädt ohne Script-Fehler, Welt in 0,9 Sekunden berechnet, 138 Regionen in zwei
   Minuten ohne Hänger, alle sieben Gegenstände bekannt, Biom `mcfs:skybound`. `wake all`: alle sechs Sockel
   leuchten, der Altar ist erwacht, in Höhe 200 steht ein Strahl-Block.
 - Im Spiel (frühere Fassungen): Hinreise, Absturzschutz, Tod, wandernde Sonne, Texturen, Herbstbäume, Dunst,
   Name und Dunstwechsel beim Betreten der Reiche, Rechtsklick auf alle sechs Fundstück-Blöcke, Einsetzen in die
   Säulen, Lichtstrahlen, Selbstheilung.
-- VM-Server mit 2.3.0: Das Tor der Startinsel entsteht von selbst (Bild in der Öffnung, zehn Rahmensteine,
+- Testserver mit 2.3.0: Das Tor der Startinsel entsteht von selbst (Bild in der Öffnung, zehn Rahmensteine,
   als Tor gemerkt), der Himmelsfunke ist dem Server bekannt, keine Fehler beim Laden der Blöcke.
 - Portal-Tests: `python -m unittest discover -s tests` (147 Tests), darunter die zehnte Funktion im Tab „Funktionen“.
 - `node --test mcportal/minecraft-pack/mcportal_skybound/tests/whale.test.mjs` (7 Tests): gleicher Wal bei jedem
@@ -449,7 +451,7 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
   durch alle sechs Reiche, an jedem Wahrzeichen und an der Startinsel vorbei und über jede Insel hinweg; der Heimweg
   endet von überall genau am Steg und berührt keine Insel; der Steg steht in freier Luft, der Wal am Steg berührt
   weder Welt noch Steg.
-- VM-Server mit 2.6.0 (2.12.2026, ohne Spieler, mit `whale run on`): befallen gezeichnet und gezogen, an einer Ecke
+- Testserver mit 2.6.0 (2.12.2026, ohne Spieler, mit `whale run on`): befallen gezeichnet und gezogen, an einer Ecke
   gewendet, zwei Säulen geweckt (Stufe 4), alle geweckt (frei, Heimweg über 2.006 Stellungen, angelegt), danach
   `sleep` (wieder befallen auf der Runde). `whale check` nach jedem Abschnitt: kein Block falsch, kein Block
   zurückgelassen, Steg vollständig. Der Server blieb bei 20 Ticks pro Sekunde.
@@ -459,15 +461,15 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
 - `node --test mcportal/minecraft-pack/mcportal_skybound/tests/ach.test.mjs` (3 Tests): Namen und Stufen stimmen,
   kein Name doppelt (auch nicht mit dem Erfolgs-Pack), ein Zähler sinkt nie, das Erfolgs-Pack nimmt jede Meldung an
   und kennt die Erfolge ohne die Himmelswelt nicht mehr.
-- VM-Server mit 2.8.0 und Erfolge 1.5.0 (2.12.2026, ohne Spieler): Die Katalog-Zeile des Erfolgs-Packs nennt nach
+- Testserver mit 2.8.0 und Erfolge 1.5.0 (2.12.2026, ohne Spieler): Die Katalog-Zeile des Erfolgs-Packs nennt nach
   dem Start die 16 Stufen der Himmelswelt. **Im Spiel ungeprüft:** ob die Erfolge beim Spieler ankommen.
 - `node --test mcportal/minecraft-pack/mcportal_skybound/tests/news.test.mjs` (3 Tests): Wer einen Brief bekommt;
   der Brief nennt die Rezepte so, wie sie im Pack stehen; der Wal ruft nur nachts und ein- bis dreimal pro Nacht.
-- VM-Server mit 2.9.0 (2.12.2026, ohne Spieler): Pack lädt mit `@minecraft/server-ui`; `selftest` meldet
+- Testserver mit 2.9.0 (2.12.2026, ohne Spieler): Pack lädt mit `@minecraft/server-ui`; `selftest` meldet
   `"news":{"letter":true,"form":true,"time":…}`; die Tagesaufgaben 1.1.0 melden `"skyworld":true`; das Portal
   liefert Karte und Bild. **Im Spiel ungeprüft:** ob der Brief ankommt und sich beim Benutzen öffnet (auch auf dem
   Tablet), wie der Ruf klingt.
-- VM-Server mit 2.9.3 (2.12.2026, ohne Spieler): `reset story` aus dem angelegten Zustand – `lit` 0, Strahl-Block
+- Testserver mit 2.9.3 (2.12.2026, ohne Spieler): `reset story` aus dem angelegten Zustand – `lit` 0, Strahl-Block
   weg, der Wal „roams again“ und wird befallen (Stufe 6) auf der Runde neu gezeichnet. Portal: die Schnittstelle
   nimmt `story` an und lehnt anderes ab (Vorschau mit simuliertem Server), zwei Tests für die Befehle.
   `reset all` (2.12.2026, 14:01–14:19): alle 826 Regionen in 1.049 Sekunden geleert und neu gesetzt, kein Hänger;
@@ -478,11 +480,11 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
 - `node --test mcportal/minecraft-pack/mcportal_skybound/tests/rainbow.test.mjs` (3 Tests): sechs Reiche, sechs
   Farben, sechs Bänder mit je einem Block; der Dunst ist fahl, bis die Farbe des Reichs zurück ist, und jede
   Dunst-Datei gibt es; der Bogen ist symmetrisch, hat alle Bänder, liegt im geladenen Bereich.
-- VM-Server mit 3.0.0 (2.12.2026, ohne Spieler): Pack lädt ohne Fehler zu Blöcken oder Dunst. `wake all`: nach
+- Testserver mit 3.0.0 (2.12.2026, ohne Spieler): Pack lädt ohne Fehler zu Blöcken oder Dunst. `wake all`: nach
   zweieinhalb Sekunden `{"rainbow":"stands","blocks":4368}` (zwölf Stellen waren nicht frei, dort steht der Strahl
   des Altars). `reset story`: `{"rainbow":"gone","blocks":4368}`, `lit` 0. **Im Spiel ungeprüft:** wie fahl der
   Himmel wirkt, ob der Wechsel beim Wecken einer Säule sofort sichtbar ist, wie der Bogen aussieht.
-- `reset world` auf der VM (2.12.2026, 14:59–15:16, Fassung 3.0.0): 826 Regionen in 1.051 Sekunden, Sockel und
+- `reset world` auf dem Testserver (2.12.2026, 14:59–15:16, Fassung 3.0.0): 826 Regionen in 1.051 Sekunden, Sockel und
   Altar schlafend, alter Wal und Steg weg. **Dabei gefunden:** Das Tor der Startinsel fehlte danach, bis die Insel
   das nächste Mal geladen wurde (die Selbstheilung sieht nur geladene Stellen). Seit 3.0.1 lädt der Aufbau die
   Startinsel am Ende selbst und setzt das Tor (`{"gate":"home"}`); mit 3.0.1 noch nicht durchgelaufen.
@@ -495,7 +497,7 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
   braucht einen Rechtsklick im Spiel.
 - Im Spiel (2.7.1, 2.12.2026): Die Regenbogenelytra ist da und schimmert, aber blass.
 - Im Spiel (2.7.2, 2.12.2026): Die Flügel der Regenbogenelytra sind kräftig bunt und die Bänder wandern – das Grafik-Pack erkennt sie also an der Abnutzung.
-- VM-Server mit 2.7.2 (2.12.2026, ohne Spieler): Pack lädt ohne Fehler zu Rezept, Gegenstand oder Grafik;
+- Testserver mit 2.7.2 (2.12.2026, ohne Spieler): Pack lädt ohne Fehler zu Rezept, Gegenstand oder Grafik;
   `selftest` meldet `"elytra":{"crafted":true,"damage":7,"of":432,"unbreakable":true,"mark":true,"enchanted":["unbreaking 3"]}` –
   der Server kennt den Gegenstand, kann eine Elytra unzerstörbar machen und verzaubern.
 

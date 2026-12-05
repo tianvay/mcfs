@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "mcfs:lichterkette_blink_white_faerben"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "tag": "mcfs:lichterkette_blink"
+      },
+      {
+        "item": "minecraft:white_dye"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:white_dye"
+      }
+    ],
+    "result": {
+      "item": "mcfs:lichterkette_blink_white",
+      "count": 1
+    }
+  }
+}

@@ -167,10 +167,12 @@ def custom_items(packs: list[dict]) -> dict[str, dict]:
                 stack = comp.get("minecraft:max_stack_size", 64)
                 stack = stack.get("value", 64) if isinstance(stack, dict) else stack
                 menu = _in_menu(item["description"])
+                tags = comp.get("minecraft:tags", {}).get("tags", [])
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue
             items[ident] = {"name": str(name), "png": textures.get(str(icon)) if icon else None,
-                            "stack": stack if isinstance(stack, int) and 1 <= stack <= 64 else 64, "menu": menu}
+                            "stack": stack if isinstance(stack, int) and 1 <= stack <= 64 else 64, "menu": menu,
+                            "tags": [str(t) for t in tags] if isinstance(tags, list) else []}
         for f in sorted((bp["path"] / "blocks").glob("*.json")) if (bp["path"] / "blocks").is_dir() else []:
             try:
                 block = _json(f)["minecraft:block"]
@@ -208,7 +210,13 @@ def _ingredient(entry, own: dict[str, dict]) -> dict | None:
     if isinstance(entry, dict) and isinstance(entry.get("item"), str):
         return _item(entry["item"], own, int(entry.get("count", 1)))
     if isinstance(entry, dict) and isinstance(entry.get("tag"), str):
-        return {"id": entry["tag"], "name": entry["tag"], "icon": None, "count": 1, "own": False}
+        # "any item with this tag" (a fairy light of any colour): shown as the item of the same name, or the first one
+        tag = entry["tag"]
+        with_tag = sorted(i for i, it in own.items() if tag in it.get("tags", ()))
+        if with_tag:
+            shown = _item(tag if tag in with_tag else with_tag[0], own)
+            return {**shown, "id": tag, "name": f"{shown['name']} (beliebig)"}
+        return {"id": tag, "name": tag, "icon": None, "count": 1, "own": False}
     return None
 
 
@@ -238,7 +246,42 @@ def recipes(packs: list[dict], own: dict[str, dict]) -> list[dict]:
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue
             out.append({"result": result, "grid": grid, "shapeless": shapeless})
-    return out
+    return group_recipes(out)
+
+
+GROUP_MIN = 3   # this many recipes alike make one card that changes
+
+
+def group_recipes(rs: list[dict]) -> list[dict]:
+    """Recipes alike in all but one cell and the result (a fairy light with each of the 16 dyes) become one recipe
+    with "variants": [{"cell": [row, col], "item": ingredient, "result": result}] - the page shows them in turn.
+    The first variant is also the recipe's own grid and result. Order: where the first of a group stood."""
+    def ids(r):
+        return [[c["id"] if c else None for c in row] for row in r["grid"]]
+
+    candidates: dict[tuple, list[int]] = {}
+    for n, r in enumerate(rs):
+        g = ids(r)
+        for y, row in enumerate(g):
+            for x, cell in enumerate(row):
+                if cell is None:
+                    continue
+                masked = tuple(tuple("*" if (yy, xx) == (y, x) else c for xx, c in enumerate(rr))
+                               for yy, rr in enumerate(g))
+                candidates.setdefault((r["shapeless"], r["result"]["count"], masked, y, x), []).append(n)
+    taken: set[int] = set()
+    groups: dict[int, dict] = {}   # index of the first recipe -> the grouped recipe
+    for key, members in sorted(candidates.items(), key=lambda kv: -len(kv[1])):
+        members = [n for n in members if n not in taken]
+        results = {rs[n]["result"]["id"] for n in members}
+        if len(members) < GROUP_MIN or len(results) < len(members):
+            continue
+        y, x = key[3], key[4]
+        first = rs[members[0]]
+        groups[members[0]] = {**first, "variants": [
+            {"cell": [y, x], "item": rs[n]["grid"][y][x], "result": rs[n]["result"]} for n in members]}
+        taken.update(members)
+    return [groups[n] if n in groups else r for n, r in enumerate(rs) if n in groups or n not in taken]
 
 
 class PacksService:

@@ -1,11 +1,11 @@
 # Reproduzierbarer Aufbau – Plan für den echten Server
 
-Stand: 2026-10-26 (abends, nach Events-Paket 3 + 1.4.0) · Entscheidungen bisher: **derselbe Laptop**,
+Stand: 2026-10-26 (abends, nach Events-Paket 3 + 1.4.0) · Entscheidungen bisher: **derselbe Rechner**,
 **neue Welt**, **sauberer Aufbau unter `/opt/minecraft`**
 
 ## Ziel
 
-Ein Ablauf richtet den kompletten Server so ein, wie er in der Testphase entstanden ist – auf diesem Laptop zum
+Ein Ablauf richtet den kompletten Server so ein, wie er in der Testphase entstanden ist – auf dem bisherigen Rechner zum
 Start des echten Servers, und genauso auf jedem frischen Ubuntu/Linux Mint. Alles Wissen aus der Testphase steckt
 in Scripts, nicht in Handarbeit oder im Chatverlauf.
 
@@ -13,7 +13,7 @@ in Scripts, nicht in Handarbeit oder im Chatverlauf.
 
 | Teil | Wo heute | Herkunft |
 |---|---|---|
-| Bedrock-Server 1.26.52.3 | `~/Downloads/bedrock-server-1.21.51.02` (Benutzer `fred`) | von Hand entpackt |
+| Bedrock-Server 1.26.52.3 | `~/Downloads/bedrock-server-1.21.51.02` (Benutzer `<benutzer>`) | von Hand entpackt |
 | systemd `minecraft-bedrock.service` | `/etc/systemd/system/` | **von Hand geschrieben, nicht im Repo** |
 | Konsole + sauberer Stopp (M2) | `minecraft-bedrock.socket`, `…service.d/10-portal.conf` | Repo (`m2-console.sh`) |
 | Startprüfung (M8) | `…service.d/20-startcheck.conf`, `/opt/mcportal/bin/mc-start-check` | Repo (`install.sh`) |
@@ -31,7 +31,7 @@ in Scripts, nicht in Handarbeit oder im Chatverlauf.
 | Heute (Testphase) | Problem |
 |---|---|
 | Server in `~/Downloads/…`, Ordner 777, Teile gehörten root | hat das erste Update scheitern lassen |
-| Minecraft läuft als `fred` | hätte Zugriff auf alles von fred (inkl. Laravel-Projekt) |
+| Minecraft läuft als `<benutzer>` | hätte Zugriff auf alles von `<benutzer>` (inkl. Laravel-Projekt) |
 | Haupt-Unit von Hand, nicht im Repo | geht beim Neuaufsetzen verloren |
 | Packs nacheinander mit Neustarts eingesetzt | Reihenfolge und Versionen stehen nur in den Docs |
 | `server.properties`-Abweichungen | nirgends als Datei festgehalten |
@@ -98,9 +98,9 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
   - Das passiert **nur, wenn etwas nicht lesbar ist**; im Testordner ist alles lesbar, dort ändert sich nichts.
   - `install.sh` bricht ab, wenn danach noch etwas nicht lesbar ist. `uninstall.sh` entfernt auch die rekursiven
     Einträge.
-- **`world-pack.sh`** läuft als Benutzer der Unit (heute `fred`, unverändert) **oder mit sudo**. Das ist später
-  nötig, weil `minecraft` das Repo in `/home/fred` nicht lesen kann. Mit sudo gehört alles, was es schreibt,
-  danach `minecraft`. Sicherungen liegen im Home des Minecraft-Benutzers: heute `~fred/mcportal-backups` wie bisher,
+- **`world-pack.sh`** läuft als Benutzer der Unit (heute `<benutzer>`, unverändert) **oder mit sudo**. Das ist später
+  nötig, weil `minecraft` das Repo in `/home/<benutzer>` nicht lesen kann. Mit sudo gehört alles, was es schreibt,
+  danach `minecraft`. Sicherungen liegen im Home des Minecraft-Benutzers: heute `~<benutzer>/mcportal-backups` wie bisher,
   später `/opt/minecraft/mcportal-backups`. `import-players.sh` sichert an dieselbe Stelle.
 - **Unverändert passend:** `m2-console.sh`, die Update-Helfer-Units, `mc-start-check` und `no-suspend.sh` nehmen
   Pfad und Benutzer schon aus der Unit bzw. sind pfadunabhängig.
@@ -109,7 +109,7 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
   - `mc-start-check` prüft fest die Ports 19132/19133; das passt, solange `server.conf` die Standard-Ports behält.
 - **Skill:** Abschnitt „Install into the world“ beschreibt beide Phasen. Nach dem Umstieg braucht `world-pack.sh`
   sudo, Packs installiert dann der Admin mit dem angegebenen Befehl.
-- **Geprüft:** Syntax aller Scripts, `world-pack.sh status` als `fred` wie vorher, Testordner vollständig lesbar
+- **Geprüft:** Syntax aller Scripts, `world-pack.sh status` als `<benutzer>` wie vorher, Testordner vollständig lesbar
   (die neue ACL-Stelle greift dort nicht). Die sudo-Wege (ACL, `chown`) laufen in R5.
 - **Für R5 vorgemerkt:** Die neue Haupt-Unit selbst (Sandbox) einmal unter einem eigenen Namen auf den Probe-Ports
   starten, statt nur das Programm. Sonst würde sie erst am Stichtag zum ersten Mal laufen.
@@ -126,7 +126,7 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
   `server.properties`), setzt die Abweichungen in Mojangs Datei (Kommentare und Reihenfolge bleiben) und füllt
   Vorlagen; unbekannte Platzhalter sind ein Fehler.
 - **Geprüft:** 4 Tests (`python -m unittest discover -s provision/tests` in `mcportal/`): gültige/ungültige Einstellungen,
-  Zusammenführen, Unit. Auf dem Laptop: Mojangs `server.properties` aus dem Zip + heutige Werte ergibt **genau** die
+  Zusammenführen, Unit. Auf dem bisherigen Rechner: Mojangs `server.properties` aus dem Zip + heutige Werte ergibt **genau** die
   heutige `server.properties`; die erzeugte Unit besteht `systemd-analyze verify` (bis auf das noch fehlende
   Serverprogramm am Zielort).
 
@@ -145,7 +145,7 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
   `minecraft`, nichts ist für alle schreibbar.
 - Fasst **nicht** an: systemd-Units, Testserver, Portal, Laravel. Mehrfach ausführbar (Programm und eine vorhandene
   Welt bleiben).
-- **Geprüft** (als `fred`, ohne Systemänderung): Download 1.26.52.3 (319 MB, Rechte 755/644); dieselben Schritte in
+- **Geprüft** (als `<benutzer>`, ohne Systemänderung): Download 1.26.52.3 (319 MB, Rechte 755/644); dieselben Schritte in
   einem Wegwerf-Ordner auf 19160/19161 – Bedrock übernimmt die vorab eingetragenen Packs beim Anlegen der Welt, alle
   4 Behavior Packs melden sich, keine Fehler. Das Log enthält ein NUL-Byte → `grep -a`. Der Lauf mit `sudo`
   (Benutzer, `/opt/minecraft`) ist R5.
@@ -175,7 +175,7 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
   - Die Logik steckt in `provision/players.py` mit 6 Tests.
 - **Geprüft:**
   - **Tests:** 10 Tests in `provision/tests` grün.
-  - **`verify.sh` als `fred` gegen den Testserver:** alles OK bis auf einen echten Befund, den 777-Ordner der
+  - **`verify.sh` als `<benutzer>` gegen den Testserver:** alles OK bis auf einen echten Befund, den 777-Ordner der
     Testinstallation (verschwindet mit `/opt/minecraft`). Die 5 Minecraft-Meldungen über die alte 1.21-Welt
     erscheinen als HINWEIS; die neue Welt im Probestart hatte keine.
   - **`players.py import`** mit Kopien der echten Dateien in einen Wegwerf-Ordner: inhaltlich identisch (3 Einträge,
@@ -210,7 +210,7 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
 
 - **Fund beim Bauen – die Startprüfung (M8) wäre am Stichtag gescheitert:** `mc-start-check post` liest die
   Zeilen des Servers mit `journalctl`.
-  - Das ging bisher nur, weil `fred` in der Gruppe `adm` ist. Der Systembenutzer `minecraft` darf das Journal
+  - Das ging bisher nur, weil `<benutzer>` in der Gruppe `adm` ist. Der Systembenutzer `minecraft` darf das Journal
     nicht lesen. Die Prüfung hätte „Server started.“ nie gesehen, den Server nach 150 s gestoppt, und systemd
     hätte es 4-mal versucht und dann aufgegeben.
   - Jetzt läuft `post` als root (`ExecStartPost=+…` in `20-startcheck.conf`); `pre` läuft weiter als Benutzer.
@@ -223,7 +223,7 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
     zeigen (sauber über die Konsole gestoppt), keine Fehler.
   - **Startprüfung aus dem Repo:** Sie wird mit `bash` aus `/run` ausgeführt (`/run` ist noexec) – so wird auch
     eine noch nicht installierte Version geprüft.
-  - **Geprüft als `fred`:** gerenderte Units mit Drop-ins bestehen `systemd-analyze verify`, `Restart=no` aus dem
+  - **Geprüft als `<benutzer>`:** gerenderte Units mit Drop-ins bestehen `systemd-analyze verify`, `Restart=no` aus dem
     Probe-Drop-in gewinnt.
 - **`install.sh` richtet das Portal nach der Unit aus:** Steht in `/etc/mcportal/config.toml` ein anderer
   `server_dir`, wird nur diese Zeile angepasst (Admin-Passwort usw. bleiben); vorher wird die Datei gesichert.
@@ -297,7 +297,7 @@ die Anleitungen, nach denen gearbeitet wird (Skill, dieses Dokument).
   - Wiederherstellungspunkt unter `/var/backups/mcportal-switch/<Zeit>/`
   - Aufräumen erst, wenn die neue Welt ein paar Tage gut läuft.
 
-## Umstieg am Stichtag (auf diesem Laptop)
+## Umstieg am Stichtag (auf dem bisherigen Rechner)
 
 ```text
 Vorher (ohne Ausfall):
@@ -319,7 +319,7 @@ Rückweg: sudo bash ~/mcportal-src/provision/setup.sh --switch-back – die Test
 | **R2** | `setup.sh` mit `--prepare` (Probe-Installation in eigenem Ordner, andere Ports, eigener Benutzer) |
 | **R3** | `verify.sh` und `import-players.sh` |
 | **R4** | `world-pack.sh` & Co. für den Benutzer `minecraft`; Docs und Skill auf neue Pfade |
-| **R5** | Probelauf auf dem Laptop parallel zum laufenden Testserver (`--prepare`), danach aufräumen |
+| **R5** | Probelauf auf demselben Rechner parallel zum laufenden Testserver (`--prepare`), danach aufräumen |
 | **R6** | `--switch` / `--switch-back` – **Umstieg am 30.10.2026 erledigt** |
 
 ## Zu entscheiden

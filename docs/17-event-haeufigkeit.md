@@ -55,7 +55,7 @@ Im Spiel bzw. an der Konsole geht dasselbe mit `/scriptevent mcfs:event every <6
    zurück: `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_events rollback`; das alte Pack ignoriert den
    gespeicherten Wert `every`.
 
-Auf dem Laptop installieren (Portal, dann das Pack mit Neustart des Servers):
+Auf einem laufenden Server installieren (Portal, dann das Pack mit Neustart des Servers):
 
 ```bash
 sudo bash ~/mcportal-src/deploy/install.sh

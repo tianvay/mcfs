@@ -42,7 +42,7 @@ Zeit 0 ist 6 Uhr morgens, 6000 ist Mittag, 18000 Mitternacht.
 
 Die erste Fassung (2.1.0) hängte die Tageszeit an die Startzeile: `{"v":2,"started":true,"sky":{…}}`. Die
 Installationsskripte (`world-pack.sh`, `m5-stats-pack.sh`, `provision/lib.sh`) warten nach dem Neustart aber auf
-genau `{"v":…,"started":true}`. Auf dem Laptop lief 2.1.0 deshalb ab 23:20 und meldete die Tageszeit, doch
+genau `{"v":…,"started":true}`. Auf dem Server lief 2.1.0 deshalb ab 23:20 und meldete die Tageszeit, doch
 `world-pack.sh` erkannte die Startzeile nicht, wartete 400 Sekunden und stellte um 23:27 wieder 2.0.1 her. Danach kam
 keine Tageszeit mehr, und das Portal blendete die Uhrzeit nach 90 Sekunden aus.
 
@@ -69,23 +69,23 @@ passt.
 **Neuer Server:** nichts Neues. `provision/packs.list` enthält `mcportal_stats` schon, die Version kommt aus
 `manifest.json`. `setup.sh --install` bringt also 2.1.1 mit, `deploy/install.sh` das Portal.
 
-**Familienserver (Laptop) aktualisieren.** Den Stand habe ich nach `~/mcportal-src/` kopiert. Das Pack braucht einen
+**Einen laufenden Server aktualisieren.** Der neue Stand liegt in `~/mcportal-src/`. Das Pack braucht einen
 Minecraft-Neustart, also dann installieren, wenn niemand spielt. `world-pack.sh` wartet auf die Startzeile des Packs
 und stellt sonst den alten Stand wieder her.
 
-1. Auf dem Windows-PC in PowerShell auf den Laptop wechseln:
+1. Auf dem Entwicklungsrechner per ssh auf den Server wechseln:
 
    ```powershell
-   ssh fred@192.168.178.38
+   ssh <benutzer>@<server-ip>
    ```
 
-2. Auf dem Laptop das Portal neu installieren (Minecraft läuft weiter):
+2. Auf dem Server das Portal neu installieren (Minecraft läuft weiter):
 
    ```bash
    sudo bash ~/mcportal-src/deploy/install.sh
    ```
 
-3. Auf dem Laptop das Statistik-Pack 2.1.1 in die Welt bringen (Minecraft startet einmal neu):
+3. Auf dem Server das Statistik-Pack 2.1.1 in die Welt bringen (Minecraft startet einmal neu):
 
    ```bash
    sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats apply
@@ -98,7 +98,7 @@ und stellt sonst den alten Stand wieder her.
 (Pack-Liste der Welt und alter Pack-Ordner), `install.sh` `/var/lib/mcportal/backups/<zeit>_pre_portal_install/`.
 Statistikdaten ändern sich nicht.
 
-**Rückweg:** Auf dem Laptop das Pack auf 2.0.1 zurückstellen (Minecraft startet einmal neu):
+**Rückweg:** Auf dem Server das Pack auf 2.0.1 zurückstellen (Minecraft startet einmal neu):
 
 ```bash
 sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats rollback

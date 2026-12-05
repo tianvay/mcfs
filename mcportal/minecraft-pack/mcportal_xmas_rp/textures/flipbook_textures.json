@@ -1,0 +1,116 @@
+[
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink",
+    "atlas_tile": "mcfs_lichterkette_blink",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_white",
+    "atlas_tile": "mcfs_lichterkette_blink_white",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_orange",
+    "atlas_tile": "mcfs_lichterkette_blink_orange",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_magenta",
+    "atlas_tile": "mcfs_lichterkette_blink_magenta",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_light_blue",
+    "atlas_tile": "mcfs_lichterkette_blink_light_blue",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_yellow",
+    "atlas_tile": "mcfs_lichterkette_blink_yellow",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_lime",
+    "atlas_tile": "mcfs_lichterkette_blink_lime",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_pink",
+    "atlas_tile": "mcfs_lichterkette_blink_pink",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_gray",
+    "atlas_tile": "mcfs_lichterkette_blink_gray",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_light_gray",
+    "atlas_tile": "mcfs_lichterkette_blink_light_gray",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_cyan",
+    "atlas_tile": "mcfs_lichterkette_blink_cyan",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_purple",
+    "atlas_tile": "mcfs_lichterkette_blink_purple",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_blue",
+    "atlas_tile": "mcfs_lichterkette_blink_blue",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_brown",
+    "atlas_tile": "mcfs_lichterkette_blink_brown",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_green",
+    "atlas_tile": "mcfs_lichterkette_blink_green",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_red",
+    "atlas_tile": "mcfs_lichterkette_blink_red",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_black",
+    "atlas_tile": "mcfs_lichterkette_blink_black",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_lichterkette_blink_bunt",
+    "atlas_tile": "mcfs_lichterkette_blink_bunt",
+    "ticks_per_frame": 10,
+    "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/mcfs_adventskranz_flamme",
+    "atlas_tile": "mcfs_adventskranz_flamme",
+    "ticks_per_frame": 4,
+    "blend_frames": false
+  }
+]

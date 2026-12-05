@@ -67,21 +67,21 @@ Einen weiteren Skin anlegen:
 **Neuer Server:** nichts Neues. `deploy/install.sh` kopiert den ganzen Ordner `app/`, die Ein-Zeilen-Installation
 bringt das neue Design also mit.
 
-**Familienserver (Laptop) aktualisieren** – Minecraft läuft dabei weiter:
+**Einen laufenden Server aktualisieren** – Minecraft läuft dabei weiter:
 
-1. Auf dem Windows-PC in PowerShell den neuen Stand auf den Laptop kopieren:
-
-   ```powershell
-   scp -r C:/mcctl/mcportal/. fred@192.168.178.38:mcportal-src/
-   ```
-
-2. Auf dem Windows-PC in PowerShell auf den Laptop wechseln:
+1. Auf dem Entwicklungsrechner in PowerShell den neuen Stand auf den Server kopieren:
 
    ```powershell
-   ssh fred@192.168.178.38
+   scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/
    ```
 
-3. Auf dem Laptop (in derselben ssh-Sitzung) das Portal neu installieren:
+2. Auf dem Entwicklungsrechner per ssh auf den Server wechseln:
+
+   ```powershell
+   ssh <benutzer>@<server-ip>
+   ```
+
+3. Auf dem Server (in derselben ssh-Sitzung) das Portal neu installieren:
 
    ```bash
    sudo bash ~/mcportal-src/deploy/install.sh
@@ -93,20 +93,20 @@ bringt das neue Design also mit.
 
 **Rückweg** zum Stand von M19:
 
-1. Auf dem Windows-PC in PowerShell die alten Web-Dateien zurückholen und auf den Laptop kopieren:
+1. Auf dem Entwicklungsrechner in PowerShell die alten Web-Dateien zurückholen und auf den Server kopieren:
 
    ```powershell
-   git -C C:/mcctl checkout 3988f27 -- mcportal/app/web
+   git checkout 3988f27 -- mcportal/app/web
    ```
 
    ```powershell
-   scp -r C:/mcctl/mcportal/. fred@192.168.178.38:mcportal-src/
+   scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/
    ```
 
-2. Auf den Laptop wechseln und neu installieren:
+2. Auf den Server wechseln und neu installieren:
 
    ```powershell
-   ssh fred@192.168.178.38
+   ssh <benutzer>@<server-ip>
    ```
 
    ```bash

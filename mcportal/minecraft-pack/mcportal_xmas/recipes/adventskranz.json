@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "mcfs:adventskranz"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "KTK",
+      "T T",
+      "KTK"
+    ],
+    "key": {
+      "K": {
+        "item": "minecraft:candle"
+      },
+      "T": {
+        "item": "minecraft:spruce_leaves"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:candle"
+      }
+    ],
+    "result": {
+      "item": "mcfs:adventskranz",
+      "count": 1
+    }
+  }
+}
