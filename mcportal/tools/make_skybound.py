@@ -636,13 +636,14 @@ def main():
                 "minecraft:map_color": "#%02x%02x%02x" % colours[1]}}})
     # two columns inside each other, like a beacon's beam: the bright core (6 px) in a see-through glow (10 px)
     glow, core = {"uv": [0, 0], "uv_size": [10, 16]}, {"uv": [10, 0], "uv_size": [6, 16]}
-    none = {"uv": [0, 0], "uv_size": [0, 0]}  # no caps: stacked blocks must not show a seam
     write_json(RP / "models/blocks/mcfs_beam.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": "geometry.mcfs_beam", "texture_width": 16, "texture_height": 16,
                         "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+        # no caps at all: stacked blocks must not show a seam, and the caps of core and glow would lie in one plane
+        # and flicker (z-fighting; a face with uv_size 0 is still drawn)
         "bones": [{"name": "beam", "pivot": [0, 0, 0], "cubes": [
-            {"origin": [-3, 0, -3], "size": [6, 16, 6], "uv": {"north": core, "south": core, "east": core, "west": core, "up": none, "down": none}},
-            {"origin": [-5, 0, -5], "size": [10, 16, 10], "uv": {"north": glow, "south": glow, "east": glow, "west": glow, "up": none, "down": none}}]}]}]})
+            {"origin": [-3, 0, -3], "size": [6, 16, 6], "uv": {"north": core, "south": core, "east": core, "west": core}},
+            {"origin": [-5, 0, -5], "size": [10, 16, 10], "uv": {"north": glow, "south": glow, "east": glow, "west": glow}}]}]}]})
     write_json(RP / "textures/flipbook_textures.json", [
         {"flipbook_texture": f"textures/blocks/mcfs_beam_{realm}", "atlas_tile": f"mcfs_beam_{realm}", "ticks_per_frame": 2}
         for realm, _ in beams])

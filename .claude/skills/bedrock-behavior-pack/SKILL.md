@@ -183,6 +183,13 @@ Looks, colours and anything "does it feel right" are checked in the game - see t
 - Fog per player: `fog @s push <id> <tag>` / `fog @s remove <tag>`, definitions in the resource pack's `fogs/`.
   Costs nothing. Two states of a place must differ strongly - pastel against light grey was invisible at noon.
 
+**Own models (geo.json): no z-fighting** - the user saw flickering stripes several times (fairy light 1.0.0).
+- Never two faces in one plane. A flat part at a wall stays 0.25-0.5 px away from the block edge (0.05 flickers
+  from a few blocks away).
+- A cube lying on a plane or another cube leaves out that face (`skip` in `box()` of `tools/make_xmas.py`);
+  with `alpha_test` Bedrock draws back faces too.
+- Neighbouring cubes must not share a side plane - make one a little wider. Check that no cube hides inside another.
+
 **Items**
 - A custom item cannot glide (no glider component in 1.26.66). What must behave like an elytra IS a real
   `minecraft:elytra` with a mark: the recipe gives a custom item with its own icon, the script swaps it in the

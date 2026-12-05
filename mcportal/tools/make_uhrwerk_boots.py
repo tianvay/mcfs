@@ -68,17 +68,18 @@ def boots() -> Model:
     rod = metal(IRON_D, SOOT, 11)
     coil = turn(BRASS, BRASS_D)
 
-    # x of the right leg's boxes; the shaft is half a unit wider than the leg on every side
-    both([-4.4, 0, -2.5], [5, 7, 5], iron)          # shaft
-    both([-4.4, 7, -3], [5, 1, 6], copper)          # cuff, standing out to the front and the back
-    both([-4.4, 0, -3.5], [5, 2, 1], copper)        # toe cap
-    both([-2.9, 3, -3.5], [2, 2, 1], gauge)         # gauge on the instep
-    both([-5.4, 0, -1], [1, 1, 2], brass)           # piston on the outer ankle: foot,
-    both([-5.4, 1, -0.5], [1, 5, 1], copper)        #   cylinder
-    both([-5.4, 6, -1], [1, 2, 2], brass)           #   and head
-    both([-2.4, 0, 2.5], [1, 7, 1], rod)            # the spring down the heel: its rod
+    # x of the right leg's boxes. The shaft is wider than the leg and ends at x 0 inside: the boots of both legs must
+    # not overlap, or their fronts lie in one plane and flicker (z-fighting, 0.11.2 had 1.2 px of overlap)
+    both([-5.0, 0, -2.5], [5, 7, 5], iron)          # shaft
+    both([-5.0, 7, -3], [5, 1, 6], copper)          # cuff, standing out to the front and the back
+    both([-5.0, 0, -3.5], [5, 2, 1], copper)        # toe cap
+    both([-3.5, 3, -3.5], [2, 2, 1], gauge)         # gauge on the instep
+    both([-6.0, 0, -1], [1, 1, 2], brass)           # piston on the outer ankle: foot,
+    both([-6.0, 1, -0.5], [1, 5, 1], copper)        #   cylinder
+    both([-6.0, 6, -1], [1, 2, 2], brass)           #   and head
+    both([-3.0, 0.5, 3], [1, 6, 1], rod)            # the spring down the heel: its rod, ending inside the turns
     for y in (0, 2, 4, 6):
-        both([-3.4, y, 2.5], [3, 1, 2], coil)       #   and four turns with air between them
+        both([-4.0, y, 2.5], [3, 1, 2], coil)       #   and four turns with air between them
     return m
 
 

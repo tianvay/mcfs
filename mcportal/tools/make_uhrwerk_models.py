@@ -166,7 +166,7 @@ def goblin(name, skin, skin_d, cloth, cloth_d, eye, seed, extra):
                       {("north", 2, 6): SOOT, ("north", 3, 6): SOOT, ("north", 4, 6): SOOT, ("north", 5, 6): SOOT, ("north", 3, 5): skin_d, ("north", 4, 5): skin_d})
     m.cube("head", [-4, top, -4], [8, 8, 7], face)
     m.mirrored("head", [4, top + 4, -1], [3, 2, 1], hide)     # ears that stick out
-    m.mirrored("head", [6, top + 5, -1], [2, 2, 1], hide)
+    m.mirrored("head", [7, top + 5, -1], [2, 2, 1], hide)     # (beside the ear, not in it: no faces in one plane)
     extra(m, top)
     return m
 
@@ -388,7 +388,7 @@ def wetterhahn():
     m.cube("head", [-0.5, 7, -7], [1, 2, 1], red)                # wattle
     m.bone("tail", [0, 8, 4], "body")
     iron = metal(IRON, IRON_D, 75)
-    m.cube("tail", [-0.5, 8, 4], [1, 1, 5], iron)                # the shaft of the arrow
+    m.cube("tail", [-0.5, 8, 4], [1, 1, 4], iron)                # the shaft of the arrow, up to the feathers
     m.cube("tail", [-0.5, 6, 8], [1, 5, 1], iron)                # its feathers
     m.cube("tail", [-0.5, 7, 9], [1, 3, 1], iron)
     m.bone("wing_l", [3, 9, -1], "body")
@@ -398,7 +398,7 @@ def wetterhahn():
     for i, x in enumerate((-2, 1)):
         m.bone(f"leg{i}", [x + 0.5, 4, 0], "body")
         m.cube(f"leg{i}", [x, 0, -0.5], [1, 4, 1], plain((240, 200, 60)))
-        m.cube(f"leg{i}", [x - 0.5, 0, -2.5], [2, 0, 3], plain((240, 200, 60)))
+        m.cube(f"leg{i}", [x - 0.5, 0.25, -2.5], [2, 0, 3], plain((240, 200, 60)))   # foot a little above the ground
     return m
 
 
@@ -495,9 +495,9 @@ def messingbiene():
     m.cube("body", [-0.5, 3.5, 4], [1, 1, 2], metal(BRASS, BRASS_D, 93))
     m.cube("body", [-0.5, 2.5, 6], [1, 3, 1], metal(BRASS, BRASS_D, 93))
     m.bone("wing_l", [1, 7, 0], "body")
-    m.cube("wing_l", [1, 7, -3], [7, 0, 6], glass)
+    m.cube("wing_l", [1, 7.25, -3], [7, 0, 6], glass)           # a little above the back, not on it
     m.bone("wing_r", [-1, 7, 0], "body")
-    m.cube("wing_r", [-8, 7, -3], [7, 0, 6], glass)
+    m.cube("wing_r", [-8, 7.25, -3], [7, 0, 6], glass)
     for i, x in enumerate((-2, 1)):
         m.bone(f"leg{i}", [x + 0.5, 1, 0], "body")
         m.cube(f"leg{i}", [x, 0, -2], [1, 1, 4], plain(SOOT))
@@ -519,9 +519,9 @@ def gaertnergolem():
     m.cube("head", [0.5, top + 8, -0.5], [2, 1, 1], leaf)
     m.cube("head", [-1.5, top + 10, -1.5], [3, 2, 3], bloom)
     can = metal(IRON, IRON_D, 101)
-    m.cube("arm_l", [4, top - 9, -2], [3, 3, 4], can)            # the can
-    m.cube("arm_l", [5, top - 8, -5], [1, 1, 3], can)            # its spout
-    m.cube("arm_l", [4.5, top - 8.5, -6], [2, 2, 1], can)
+    m.cube("arm_l", [3.5, top - 9, -2], [3, 3, 4], can)          # the can, round the middle of the arm
+    m.cube("arm_l", [4.5, top - 8, -5], [1, 1, 3], can)          # its spout
+    m.cube("arm_l", [4, top - 8.5, -6], [2, 2, 1], can)
     return m
 
 
