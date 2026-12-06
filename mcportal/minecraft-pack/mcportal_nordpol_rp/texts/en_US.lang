@@ -1,0 +1,6 @@
+item.mcfs:rentiersattel=Reindeer Saddle
+item.mcfs:schneekugel=Snow Globe
+entity.mcfs:elf.name=Elf
+entity.mcfs:polarfuchs.name=Arctic Fox
+entity.mcfs:rentier.name=Reindeer
+item.spawn_egg.entity.mcfs:rentier.name=Reindeer Spawn Egg

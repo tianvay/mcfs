@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .adapters import create_adapter
-from .adapters.bedrock.commands import SKYBOUND_RESETS, UHRWERK_RESETS
+from .adapters.bedrock.commands import NORDPOL_RESETS, SKYBOUND_RESETS, UHRWERK_RESETS
 from .audit import AuditLog
 from .auth import SESSION_DAYS, Lockout, Sessions, verify_password
 from .config import Config
@@ -44,6 +44,7 @@ HOLIDAYS_PACK = "mcportal_holidays"
 DAILY_PACK = "mcportal_daily"
 SKYBOUND_PACK = "mcportal_skybound"
 UHRWERK_PACK = "mcportal_uhrwerk"
+NORDPOL_PACK = "mcportal_nordpol"
 GRAVES_PACK = "mcportal_graves"
 SSE_PING_SECONDS = 15
 # Status fields everyone may see; everything else (seed, whitelist, update, events, errors ...) is admin only.
@@ -473,6 +474,25 @@ def create_app(cfg: Config) -> FastAPI:
             audit.write("UHRWERK_RESET", "FAILED", user, mode=body.mode, error=str(e))
             raise PortalError(f"Zurücksetzen fehlgeschlagen: {e}", 500) from e
         audit.write("UHRWERK_RESET", "SUCCESS", user, mode=body.mode)
+        return {"accepted": body.mode}
+
+    @app.post("/api/nordpol/reset", status_code=202)
+    async def nordpol_reset(body: SkyResetIn, user: str = Depends(require_admin)):
+        """The north pole from the beginning (tab "Welt"): story, world (= the land anew) or all."""
+        if body.mode not in NORDPOL_RESETS:
+            raise PortalError("Unbekannte Art des Zurücksetzens")
+        if not await asyncio.to_thread(packs.active, NORDPOL_PACK):
+            raise PortalError("Der Nordpol ist ausgeschaltet (Tab Funktionen).", 409)
+        if mc.op_lock.locked():
+            raise PortalError(f"Es läuft gerade eine Aktion: {mc.busy}", 409)
+        if not adapter.console_available():
+            raise PortalError("Die Server-Konsole ist nicht erreichbar (Server aus?)", 409)
+        try:
+            await asyncio.to_thread(adapter.nordpol_reset_live, body.mode)
+        except Exception as e:
+            audit.write("NORDPOL_RESET", "FAILED", user, mode=body.mode, error=str(e))
+            raise PortalError(f"Zurücksetzen fehlgeschlagen: {e}", 500) from e
+        audit.write("NORDPOL_RESET", "SUCCESS", user, mode=body.mode)
         return {"accepted": body.mode}
 
     # ---------- donations (tab "Spenden") ----------

@@ -210,6 +210,17 @@ def uhrwerk_reset(mode: str) -> str:
     return f"scriptevent mcfs:uhrwerk reset {mode}"
 
 
+NORDPOL_RESETS = ("story", "world", "all")
+
+
+def nordpol_reset(mode: str) -> str:
+    """The north pole from the beginning. story: the storm is back, the dome broken and the tree dark; world: the
+    land is emptied and built anew (what players built there is gone); all: both."""
+    if mode not in NORDPOL_RESETS:
+        raise ValueError("unknown reset")
+    return f"scriptevent mcfs:nordpol reset {mode}"
+
+
 def achievement_titles(on: bool) -> str:
     """Titles in front of the players' names: off at once when the achievements pack is switched off (it runs on
     until the restart), on again when it is switched back on."""

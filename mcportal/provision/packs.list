@@ -1,11 +1,12 @@
 # Packs that go into a new world before its first start, in this order (= order in world_*_packs.json).
 # <kind> <directory under mcportal/minecraft-pack>; the version always comes from the pack's manifest.json.
 # Same order as the test world on 26.10.2026; the Sterntaler shop (M19) came on 11.11.2026, the holidays (M23) on 29.11.2026, the daily tasks (M24) later,
-# the sky dimension (M27) on 01.12.2026, the gravestones (M28) on 03.12.2026, the clockwork city (M29, first version) on 03.12.2026.
+# the sky dimension (M27) on 01.12.2026, the gravestones (M28) on 03.12.2026, the clockwork city (M29, first version) on 03.12.2026,
+# the north pole (M33, with its dimension) on 06.12.2026.
 # Dependencies (docs/16-funktionen-schalten.md): every behavior pack with a *_rp needs it (manifest), never list one
 # without the other; holidays need the shop >= 1.1.0, daily tasks the shop >= 1.2.0 for Sterntaler (optional).
 # A third word "off": the pack is copied into the new world but not entered in its pack list - installed, switched
-# on in the portal (tab Funktionen). That is the rule for every own DIMENSION (sky world, clockwork city):
+# on in the portal (tab Funktionen). That is the rule for every own DIMENSION (sky world, clockwork city, north pole):
 # a dimension cannot be taken out of a world again without traces and builds itself for half an hour, so everybody
 # decides for themselves. Behavior pack and its *_rp always carry the same state. A world that already has such a
 # pack switched on keeps it on (deploy/world-pack.sh).
@@ -22,6 +23,7 @@ behavior mcportal_skybound off
 behavior mcportal_graves
 behavior mcportal_uhrwerk off
 behavior mcportal_xmas
+behavior mcportal_nordpol off
 resource mcportal_waypoints_rp
 resource mcportal_events_rp
 resource mcportal_spawntorch_rp
@@ -31,3 +33,4 @@ resource mcportal_skybound_rp off
 resource mcportal_graves_rp
 resource mcportal_uhrwerk_rp off
 resource mcportal_xmas_rp
+resource mcportal_nordpol_rp off

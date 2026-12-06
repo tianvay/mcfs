@@ -145,14 +145,15 @@ const SKY_PARTS = {
     + "schon nach wenigen Sekunden wieder.",
 };
 
-/** Each of the two cards is there only while its world runs. */
+/** Each of the three cards is there only while its world runs. */
 async function loadWorldSky() {
-  const sky = $("#world-sky"), uw = $("#world-uw");
+  const sky = $("#world-sky"), uw = $("#world-uw"), np = $("#world-np");
   try {
     const data = await api("GET", "/api/features");
     sky.hidden = !data.features.some((f) => f.id === SKY_FEATURE);
     uw.hidden = !data.features.some((f) => f.id === UW_FEATURE);
-  } catch { sky.hidden = true; uw.hidden = true; }
+    np.hidden = !data.features.some((f) => f.id === NP_FEATURE);
+  } catch { sky.hidden = true; uw.hidden = true; np.hidden = true; }
 }
 
 function skyChosen() {
@@ -228,6 +229,47 @@ async function uwRun() {
 document.getElementById("uw-story").addEventListener("change", uwSwitched);
 document.getElementById("uw-world").addEventListener("change", uwSwitched);
 document.getElementById("uw-run").addEventListener("click", uwRun);
+
+// ---------- the north pole from the beginning (admin, tab "Welt") ----------
+
+const NP_FEATURE = "mcportal_nordpol";
+const NP_PARTS = {
+  story: "Der Schneesturm ist wieder da, die Regenbogenkuppel ist wieder zerbrochen und der große Baum dunkel.",
+  world: "⚠ Das ganze Land wird geleert und neu gesetzt: Was Spieler dort gebaut oder in Truhen gelegt haben, ist "
+    + "danach weg. Wer gerade dort ist, wird zurückgeholt. Das dauert etwa 2 bis 5 Minuten; betreten kann man den "
+    + "Nordpol schon nach wenigen Sekunden wieder.",
+};
+
+function npChosen() {
+  const story = $("#np-story").checked, land = $("#np-world").checked;
+  return story && land ? "all" : story ? "story" : land ? "world" : null;
+}
+
+function npSwitched() {
+  $("#np-run").disabled = !npChosen();
+}
+
+async function npRun() {
+  const mode = npChosen();
+  if (!mode) return;
+  const parts = [];
+  if (mode !== "world") parts.push(`Geschichte neu starten: ${NP_PARTS.story}`);
+  if (mode !== "story") parts.push(`Nordpol neu aufbauen: ${NP_PARTS.world}`);
+  parts.push("Schneekugeln, Rentiersättel und Rentiere in den anderen Welten bleiben.");
+  if (!(await dialog(`Nordpol zurücksetzen?\n\n${parts.join("\n\n")}`))) return;
+  $("#np-run").disabled = true;
+  try {
+    await api("POST", "/api/nordpol/reset", { mode });
+    $("#np-story").checked = false;
+    $("#np-world").checked = false;
+    toast(mode === "story" ? "Die Geschichte des Nordpols beginnt von vorn" : "Der Nordpol wird neu aufgebaut (etwa 2 bis 5 Minuten)");
+  } catch (e) { toast(e.message, true); }
+  npSwitched();
+}
+
+document.getElementById("np-story").addEventListener("change", npSwitched);
+document.getElementById("np-world").addEventListener("change", npSwitched);
+document.getElementById("np-run").addEventListener("click", npRun);
 
 function packWarning(f) {
   const lines = [`„${f.name}“ ausschalten?`];

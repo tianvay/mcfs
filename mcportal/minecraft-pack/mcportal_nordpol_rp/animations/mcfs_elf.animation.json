@@ -1,0 +1,50 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.mcfs.elf.walk": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0))",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)) * 0.7",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)) * 0.7",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.elf.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

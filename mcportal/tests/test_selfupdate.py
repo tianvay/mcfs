@@ -214,7 +214,8 @@ class SelfUpdateTest(unittest.TestCase):
     def test_own_dimensions_come_switched_off(self):
         text = (Path(__file__).resolve().parents[1] / "provision" / "packs.list").read_text(encoding="utf-8")
         off = {parts[1] for parts in (line.split() for line in text.splitlines()) if len(parts) == 3 and parts[2] == "off"}
-        self.assertEqual(off, {"mcportal_skybound", "mcportal_skybound_rp", "mcportal_uhrwerk", "mcportal_uhrwerk_rp"})
+        self.assertEqual(off, {"mcportal_skybound", "mcportal_skybound_rp", "mcportal_uhrwerk", "mcportal_uhrwerk_rp",
+                               "mcportal_nordpol", "mcportal_nordpol_rp"})
         self.assertEqual(len(parse_packs_list(text)), sum(1 for l in text.splitlines() if l.split()[:1] and l.split()[0] in ("behavior", "resource")))
 
     def test_fetch_only_talks_to_github(self):

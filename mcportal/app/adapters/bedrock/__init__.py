@@ -77,6 +77,9 @@ class BedrockAdapter:
     def uhrwerk_reset_live(self, mode: str) -> None:
         console.send(self.fifo, commands.uhrwerk_reset(mode))
 
+    def nordpol_reset_live(self, mode: str) -> None:
+        console.send(self.fifo, commands.nordpol_reset(mode))
+
     def achievement_titles_live(self, on: bool) -> None:
         console.send(self.fifo, commands.achievement_titles(on))
 

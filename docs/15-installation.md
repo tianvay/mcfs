@@ -96,7 +96,7 @@ Systempaket, kein Grafik-Pack.
 kommen über `packs.list` mit, **aber ausgeschaltet** (drittes Wort `off`): Die Dateien liegen in der Welt, in
 `world_behavior_packs.json` und `world_resource_packs.json` stehen sie nicht. **Wer die Himmelswelt möchte, schaltet
 sie im Portal ein: Tab „Funktionen“ → Himmelswelt → Schalter, dann der Neustart, den das Portal anbietet.** Das gilt
-für jede eigene Dimension (auch die Uhrwerkstadt; sobald eine läuft, stellt das Portal sie auf der Startseite mit einer Karte vor – bei mehreren im Wechsel, `app/web/worlds.js`, kommt mit dem Portal-Code): Eine Dimension lässt sich nicht rückstandslos wieder aus
+für jede eigene Dimension (auch die Uhrwerkstadt und den Nordpol; sobald eine läuft, stellt das Portal sie auf der Startseite mit einer Karte vor – bei mehreren im Wechsel, `app/web/worlds.js`, kommt mit dem Portal-Code): Eine Dimension lässt sich nicht rückstandslos wieder aus
 einer Welt nehmen, und ihr Aufbau beschäftigt den Server eine halbe Stunde im Hintergrund. `verify.sh` meldet solche
 Packs als Hinweis „installiert, ausgeschaltet“, nicht als Fehler. Ein Server, auf dem die Himmelswelt schon läuft,
 behält sie bei jedem Update eingeschaltet. `deploy/world-pack.sh <pack> apply` setzt ein solches Pack in einer Welt,
@@ -122,6 +122,14 @@ sie bei jedem Start **selbst** ein; sie steht deshalb mit Absicht **nicht** in `
 im Portal ausgeschaltet, nimmt das Portal die Regel mit demselben Klick wieder zurück (ist der Server gerade aus,
 nach dem nächsten Start). Kein `server.properties`-Wert, kein Systempaket, kein neuer Rechte-Schritt. Die Grabsteine
 erscheinen auf der Karte im Portal, sobald sich das Pack zum ersten Mal meldet.
+
+**Nordpol (M33, [Nordpol](32-nordpol.md)):** die Packs `mcportal_nordpol` und `mcportal_nordpol_rp` kommen über
+`packs.list` mit, **aber ausgeschaltet** (`off`), wie jede eigene Dimension. **Wer den Nordpol möchte: Tab
+„Funktionen“ → Nordpol → Schalter, dann der angebotene Neustart** – vorher die Welt sichern. Der erste Start danach
+baut das Land im Hintergrund (das Dorf steht nach Sekunden, der Rest nach wenigen Minuten). Hin kommt jeder mit einer
+selbst gebauten Schneekugel (Rezept bringt das Pack mit, `/nordpol kugel` zeigt es). Zurücksetzen lässt sich der
+Nordpol im Tab „Welt“; auf der Startseite stellt ihn eine Karte vor. Kein Systempaket, keine Spielregel, kein
+`server.properties`-Wert, kein Rechte-Schritt.
 
 **Weihnachtsdeko (M31, [Weihnachtsdeko](30-weihnachtsdeko.md)):** die Packs `mcportal_xmas` und `mcportal_xmas_rp`
 kommen über `packs.list` mit und laufen vom ersten Start an (außerhalb der Adventszeit tut das Pack nichts).

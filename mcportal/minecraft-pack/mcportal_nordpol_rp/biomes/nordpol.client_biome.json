@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "mcfs:nordpol"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#6f93c8"
+      },
+      "minecraft:fog_appearance": {
+        "fog_identifier": "mcfs:nordpol"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#3c6ea8"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#7fa27a"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#4f7a58"
+      }
+    }
+  }
+}

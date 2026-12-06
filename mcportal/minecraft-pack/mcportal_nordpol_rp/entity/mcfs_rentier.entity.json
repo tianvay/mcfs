@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:rentier",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_rentier",
+        "red_nose": "textures/entity/mcfs_rentier_rotnase"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.rentier"
+      },
+      "animations": {
+        "walk": "animation.mcfs.rentier.walk",
+        "look": "animation.mcfs.rentier.look"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "look"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_rentier"
+      ],
+      "spawn_egg": {
+        "base_color": "#8a6242",
+        "overlay_color": "#b6242c"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "mcfs_nordpol",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "mcfs_rentiersattel": {
+      "textures": "textures/items/mcfs_rentiersattel"
+    },
+    "mcfs_schneekugel": {
+      "textures": "textures/items/mcfs_schneekugel"
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:elf",
+      "spawn_category": "creature",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mcfs_nordpol_folk",
+          "elf",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.5,
+        "height": 1.5
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:physics": {},
+      "minecraft:nameable": {
+        "always_show": true,
+        "allow_name_tag_renaming": false
+      },
+      "minecraft:movement": {
+        "value": 0.18
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "can_open_doors": true,
+        "can_pass_doors": true
+      },
+      "minecraft:home": {
+        "restriction_radius": 5,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 4,
+        "look_distance": 8.0,
+        "probability": 0.5
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.7,
+        "xz_dist": 4,
+        "y_dist": 1,
+        "interval": 260
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      }
+    },
+    "component_groups": {
+      "mcfs:red_coat": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "set_home_position": {}
+          },
+          {
+            "randomize": [
+              {
+                "weight": 1
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "mcfs:red_coat"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "mcfs:red_coat": {
+        "add": {
+          "component_groups": [
+            "mcfs:red_coat"
+          ]
+        }
+      },
+      "mcfs:green_coat": {
+        "remove": {
+          "component_groups": [
+            "mcfs:red_coat"
+          ]
+        }
+      }
+    }
+  }
+}

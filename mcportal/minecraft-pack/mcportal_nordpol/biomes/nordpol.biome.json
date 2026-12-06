@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.110",
+  "minecraft:biome": {
+    "description": {
+      "identifier": "mcfs:nordpol"
+    },
+    "components": {
+      "minecraft:climate": {
+        "temperature": 0.0,
+        "downfall": 0.5,
+        "snow_accumulation": [
+          0.0,
+          0.125
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "mcfs_nordpol"
+        ]
+      }
+    }
+  }
+}

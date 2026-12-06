@@ -3,8 +3,18 @@
 // tab). Every slide can be hidden for this browser.
 //
 // A NEW DIMENSION gets one entry at the top of WORLD_NEWS and a picture of 900 x 300 in this folder
-// (tools/skybound_card.mjs, tools/uhrwerk_card.mjs draw them from the real generator). Nothing else.
+// (tools/skybound_card.mjs, tools/uhrwerk_card.mjs, tools/nordpol_card.mjs draw them from the real generator).
+// Nothing else.
 const WORLD_NEWS = [
+  {
+    pack: "mcportal_nordpol",
+    img: "/static/nordpol-dorf.png",
+    alt: "Das Dorf am Nordpol in der Dämmerung: der große Weihnachtsbaum zwischen den Resten der Regenbogenkuppel, dahinter die Eisberge",
+    title: "Neu: der Nordpol",
+    text: "Die Regenbogenkuppel über dem Dorf des Weihnachtsmanns ist zerbrochen, und seitdem tobt am Nordpol ein "
+      + "Schneesturm. Wer eine Schneekugel baut, reist hin – zu den Elfen, zum großen Baum und zu den Rentieren, "
+      + "die sich mit Karotten zähmen lassen und mit dem Rentiersattel fliegen.",
+  },
   {
     pack: "mcportal_uhrwerk",
     img: "/static/uhrwerk-stadt.png",

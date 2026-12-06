@@ -1,0 +1,6 @@
+item.mcfs:rentiersattel=Rentiersattel
+item.mcfs:schneekugel=Schneekugel
+entity.mcfs:elf.name=Elf
+entity.mcfs:polarfuchs.name=Polarfuchs
+entity.mcfs:rentier.name=Rentier
+item.spawn_egg.entity.mcfs:rentier.name=Rentier-Spawn-Ei

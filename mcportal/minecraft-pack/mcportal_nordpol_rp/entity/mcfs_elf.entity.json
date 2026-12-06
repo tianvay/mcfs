@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:elf",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_elf",
+        "red": "textures/entity/mcfs_elf_rot"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.elf"
+      },
+      "animations": {
+        "walk": "animation.mcfs.elf.walk",
+        "look": "animation.mcfs.elf.look"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "look"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_elf"
+      ]
+    }
+  }
+}
