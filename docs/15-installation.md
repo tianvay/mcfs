@@ -127,7 +127,8 @@ erscheinen auf der Karte im Portal, sobald sich das Pack zum ersten Mal meldet.
 `packs.list` mit, **aber ausgeschaltet** (`off`), wie jede eigene Dimension. **Wer den Nordpol möchte: Tab
 „Funktionen“ → Nordpol → Schalter, dann der angebotene Neustart** – vorher die Welt sichern. Der erste Start danach
 baut das Land im Hintergrund (das Dorf steht nach Sekunden, der Rest nach wenigen Minuten). Hin kommt jeder mit einer
-selbst gebauten Schneekugel (Rezept bringt das Pack mit, `/nordpol kugel` zeigt es). Zurücksetzen lässt sich der
+selbst gebauten Schneekugel (Rezept bringt das Pack mit, `/nordpol kugel` zeigt es). Seine Erfolge zeigt das
+Erfolgs-Pack an, wenn es läuft (lose Verbindung). Zurücksetzen lässt sich der
 Nordpol im Tab „Welt“; auf der Startseite stellt ihn eine Karte vor. Kein Systempaket, keine Spielregel, kein
 `server.properties`-Wert, kein Rechte-Schritt.
 

@@ -1,7 +1,7 @@
 // The plan of the north pole, checked without the game:  node --test mcportal/minecraft-pack/mcportal_nordpol/tests/
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BLOCKS, DOME_R, G, PLACES, REGION, WORLD_RADIUS, heightAt, makeWorld, regionBuf, regions, zoneAt } from "../scripts/plan.js";
+import { BLOCKS, DOME_EYE, DOME_R, G, PLACES, REGION, WORLD_RADIUS, heightAt, makeWorld, regionBuf, regions, zoneAt } from "../scripts/plan.js";
 
 const world = makeWorld(), all = regions(world);
 const block = (x, y, z, state) => BLOCKS[regionBuf(world, Math.floor(x / REGION), Math.floor(z / REGION), state).get(x, y, z)].split("|")[0];
@@ -43,13 +43,34 @@ test("the land ends at the wall of mountains, and the peak cannot be walked up",
   assert.equal(heightAt(p.x, p.z), p.top);
 });
 
-test("the dome: broken at the start, whole and closed over the tree at the end, a gate towards the Pole in both", () => {
-  const whole = { lit: 5, dome: true };
-  assert.equal(block(0, G + DOME_R, 0, whole), "minecraft:quartz_block", "the crown: the ribs meet");
-  assert.equal(block(6, G + DOME_R - 1, 5, whole), "minecraft:purple_stained_glass", "violet at the top");
+test("the dome: broken at the start, whole over the tree at the end with an eye to fly through, a gate towards the Pole in both", () => {
+  const whole = { lit: 5, dome: true, star: true };
+  assert.equal(block(0, G + DOME_R, 0, whole), "minecraft:air", "the eye at the top is open");
+  assert.equal(block(0, G + DOME_R - 1, -(DOME_EYE + 3), whole), "minecraft:quartz_block", "a rib comes up to the eye");
+  assert.equal(block(8, G + DOME_R - 1, 6, whole), "minecraft:purple_stained_glass", "violet at the top");
   assert.equal(block(0, G + DOME_R, 0), "minecraft:air", "open sky while it is broken");
   assert.equal(block(0, G + 2, DOME_R, whole), "minecraft:air", "the gate");
   assert.equal(block(0, G + 23, 0, whole), "minecraft:spruce_log", "the tree stands under it");
+});
+
+test("the story's places: Santa has room, eight letters and ten presents lie where one can walk, the stable holds the paddock", () => {
+  const m = world.meta;
+  assert.notEqual(block(m.santa.x, m.santa.y - 1, m.santa.z), "minecraft:air");
+  assert.equal(block(m.santa.x, m.santa.y, m.santa.z), "minecraft:air");
+  assert.equal(block(m.santa.x, m.santa.y + 2, m.santa.z), "minecraft:air", "he is two blocks tall");
+  assert.equal(m.letters.length, 8);
+  assert.equal(m.gifts.length, 10);
+  const free = (at) => { // as the script looks: a free place within two blocks
+    const y0 = at.y ?? heightAt(at.x, at.z) + 1;
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (const dy of [0, 1, -1, 2]) {
+      if (!["minecraft:air", "minecraft:water"].includes(block(at.x + dx, y0 + dy - 1, at.z + dz)) && block(at.x + dx, y0 + dy, at.z + dz) === "minecraft:air" && block(at.x + dx, y0 + dy + 1, at.z + dz) === "minecraft:air") return true;
+    }
+    return false;
+  };
+  for (const at of [...m.letters, ...m.gifts, m.starLies]) assert.ok(free(at), JSON.stringify(at));
+  for (const at of m.letters) assert.ok(heightAt(at.x, at.z) < G + 14, `a letter must not lie high in the mountains: ${JSON.stringify(at)}`);
+  assert.ok(m.stable.x0 <= 92 && m.stable.x1 >= 112 && m.stable.z0 <= 42 && m.stable.z1 >= 72);
+  assert.equal(m.starLies.y, PLACES.peak.top + 3);
 });
 
 test("animals: none in the village or on the peak, bears only at the lake", () => {

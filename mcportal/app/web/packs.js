@@ -234,7 +234,8 @@ document.getElementById("uw-run").addEventListener("click", uwRun);
 
 const NP_FEATURE = "mcportal_nordpol";
 const NP_PARTS = {
-  story: "Der Schneesturm ist wieder da, die Regenbogenkuppel ist wieder zerbrochen und der große Baum dunkel.",
+  story: "Der Schneesturm ist wieder da, die Regenbogenkuppel ist wieder zerbrochen, der große Baum dunkel und ohne "
+    + "Stern. Alle fünf Aufgaben sind wieder offen, Wunschzettel und Geschenke liegen wieder im Schnee.",
   world: "⚠ Das ganze Land wird geleert und neu gesetzt: Was Spieler dort gebaut oder in Truhen gelegt haben, ist "
     + "danach weg. Wer gerade dort ist, wird zurückgeholt. Das dauert etwa 2 bis 5 Minuten; betreten kann man den "
     + "Nordpol schon nach wenigen Sekunden wieder.",
@@ -255,7 +256,7 @@ async function npRun() {
   const parts = [];
   if (mode !== "world") parts.push(`Geschichte neu starten: ${NP_PARTS.story}`);
   if (mode !== "story") parts.push(`Nordpol neu aufbauen: ${NP_PARTS.world}`);
-  parts.push("Schneekugeln, Rentiersättel und Rentiere in den anderen Welten bleiben.");
+  parts.push("Schneekugeln, Rentiersättel, Weihnachtsmannhosen und Erfolge der Spieler bleiben.");
   if (!(await dialog(`Nordpol zurücksetzen?\n\n${parts.join("\n\n")}`))) return;
   $("#np-run").disabled = true;
   try {

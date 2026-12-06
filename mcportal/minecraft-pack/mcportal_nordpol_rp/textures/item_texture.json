@@ -7,6 +7,9 @@
     },
     "mcfs_schneekugel": {
       "textures": "textures/items/mcfs_schneekugel"
+    },
+    "mcfs_weihnachtshose": {
+      "textures": "textures/items/mcfs_weihnachtshose"
     }
   }
 }

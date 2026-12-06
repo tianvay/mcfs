@@ -33,7 +33,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Himmelswelt | `mcportal_skybound` + Grafik | 53 Blöcke (darunter Himmelstor-Stein, die sechs Bänder des Regenbogens und die neun des abgeschalteten Himmelswals), sechs Fundstücke, Himmelsherz, Himmelsfunke, Regenbogenelytra, Himmelsbrief, Dimension `mcfs:skybound` | **Himmelstore in der Oberwelt, Blöcke der Inseln, der Regenbogen, Fundstücke, Himmelsherzen und Himmelsbriefe werden gelöscht**; Regenbogenelytren bleiben als unzerstörbare Elytren, aber mit violettem statt buntem Schimmer; `/skybound` geht nicht mehr. Vorher alle mit `/skybound heim` zurückholen |
 | Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | dreizehn Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre, Uhrwerktor-Rahmen, Uhrwerktor), Gegenstände Aufziehschlüssel und Federwerk-Stiefel (wirken in allen Welten), 23 eigene Wesen (`mcfs:uw_…`), Dimension `mcfs:uhrwerk` | **die eigenen Blöcke und Wesen der Stadt** (auch gezähmte Katzen) verschwinden, sobald Minecraft die Chunks ohne das Pack lädt, die Federwerk-Stiefel aus Inventaren und Truhen aller Welten; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
 | Weihnachtsdeko | `mcportal_xmas` + Grafik | 38 Blöcke (Lichterketten in 18 Farben, dauerhaft und blinkend; Adventskranz, Türkranz) mit 38 Gegenständen zum Setzen | **gesetzte Lichterketten und Kränze werden gelöscht**, ebenso die Gegenstände im Inventar ([Weihnachtsdeko](30-weihnachtsdeko.md)) |
-| Nordpol | `mcportal_nordpol` + Grafik | Dimension `mcfs:nordpol`, Wesen Rentier (`mcfs:rentier`), Elf (`mcfs:elf`) und Polarfuchs (`mcfs:polarfuchs`), Gegenstände Rentiersattel und Schneekugel | **Rentiere verschwinden** (auch gezähmte und gesattelte), sobald Minecraft ihre Chunks ohne das Pack lädt, ebenso Elfen und Polarfüchse sowie Rentiersättel und Schneekugeln aus Inventaren und Truhen. Das Land und alles dort Gebaute bleibt in der Welt, ist aber nicht mehr erreichbar; wer dort steht, landet in der Oberwelt. **Standardmäßig ausgeschaltet** ([Nordpol](32-nordpol.md)) |
+| Nordpol | `mcportal_nordpol` + Grafik | Dimension `mcfs:nordpol`, Wesen Rentier (`mcfs:rentier`), Elf (`mcfs:elf`), Polarfuchs (`mcfs:polarfuchs`), Weihnachtsmann und Fundstück, Gegenstände Rentiersattel, Schneekugel und Weihnachtsmannhose (wirkt in allen Welten) | **Rentiere verschwinden** (auch gezähmte und gesattelte), sobald Minecraft ihre Chunks ohne das Pack lädt, ebenso Elfen, Polarfüchse und der Weihnachtsmann sowie Rentiersättel, Weihnachtsmannhosen und Schneekugeln aus Inventaren und Truhen. Das Land und alles dort Gebaute bleibt in der Welt, ist aber nicht mehr erreichbar; wer dort steht, landet in der Oberwelt. **Standardmäßig ausgeschaltet** ([Nordpol](32-nordpol.md)) |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -86,7 +86,7 @@ Blöcke der Funktionen, die gerade laufen – mit Namen und Bild wie bei den Rez
 
 ## Abhängigkeiten zwischen den Funktionen
 
-Stand 2026-12-06 (bis M33). Bei jedem neuen Pack wird diese Liste ergänzt. Der Nordpol (M33) hat nur die feste Bindung an sein Grafik-Pack und keine losen Verbindungen. Die Weihnachtsdeko (M31) hat nur die
+Stand 2026-12-06 (bis M33). Bei jedem neuen Pack wird diese Liste ergänzt. Der Nordpol (M33) hat die feste Bindung an sein Grafik-Pack und seit 0.3.0 eine lose Verbindung zu den Erfolgen (Tabelle unten). Die Weihnachtsdeko (M31) hat nur die
 feste Bindung an ihr Grafik-Pack und keine losen Verbindungen. Die Uhrwerkstadt (M29) hat nur die feste
 Bindung an ihr Grafik-Pack; lose Verbindungen zu anderen Packs gibt es keine. Ihr Tor (seit 0.6.0) hat eigene Blöcke und einen eigenen Schlüssel; mit dem Himmelstor teilt es nur die Bauform, nicht den Code – beide Tore stehen auch nebeneinander, und jedes Pack lässt sich ohne das andere schalten.
 
@@ -106,7 +106,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_skybound` | `mcportal_skybound_rp` | Texturen der Blöcke und Fundstücke, der fahle und der farbige Dunst der Reiche, Bild im Himmelstor, Modelle von Tor und Lichtstrahlen, Regenbogen-Schimmer der Regenbogenelytra (ersetzt dafür die Elytra-Definition des Spiels), Namen, Dunst der sechs Reiche |
 | `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der dreizehn Blöcke, Himmelsfarbe, Atmosphäre und Dunst der Stadt (auch der dichte Dunst der schlafenden Viertel), Modelle und Texturen der 23 Wesen (ohne das Grafik-Pack sind sie unsichtbar), Symbol und getragenes Modell der Federwerk-Stiefel |
 | `mcportal_xmas` | `mcportal_xmas_rp` | Modelle, Texturen, Bildfolgen (Blinken, Kerzenflammen) und Namen der Lichterketten und Kränze |
-| `mcportal_nordpol` | `mcportal_nordpol_rp` | Modelle, Texturen und Bewegungen von Rentier und Elf, Aussehen des Polarfuchses (ohne das Grafik-Pack sind sie unsichtbar), Bilder und Namen von Rentiersattel und Schneekugel, Himmelsfarbe und Dunst des Nordpols (auch der dichte Dunst des Schneesturms) |
+| `mcportal_nordpol` | `mcportal_nordpol_rp` | Modelle, Texturen und Bewegungen von Rentier und Elf, Aussehen des Polarfuchses, Modelle von Weihnachtsmann und Fundstücken (ohne das Grafik-Pack sind sie unsichtbar), Bilder und Namen von Rentiersattel, Schneekugel und Weihnachtsmannhose, das getragene Modell der Hose, Himmelsfarbe und Dunst des Nordpols (auch der dichte Dunst des Schneesturms) |
 
 Alle Grafik-Packs sind für Lebendige Grafik gekennzeichnet ([M30](29-lebendige-grafik.md)). Ein einziges aktives
 Grafik-Pack ohne das Kennzeichen sperrt den Schalter für die ganze Welt.
@@ -131,6 +131,7 @@ es fehlt nur der Teil, der vom Partner kommt:
 | Sterntaler (`mcportal_shop`) | Events | `mcfs:event_news` | keine neuen Sterntaler aus Events; `/shop` und Kontostände bleiben |
 | Erfolge (`mcportal_achievements`) | Events | `mcfs:event_news` | keine Event-Erfolge; alle anderen Erfolge gehen weiter |
 | Himmelswelt (`mcportal_skybound`) | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge der Himmelswelt; sie zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Himmelswelt kennt das Erfolgs-Pack diese Erfolge nicht, alle anderen gehen weiter |
+| Nordpol (`mcportal_nordpol`) **ab 0.3.0** | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge des Nordpols; er zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Nordpol kennt das Erfolgs-Pack diese Erfolge nicht |
 | Uhrwerkstadt (`mcportal_uhrwerk`) **ab 0.10.0** | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge der Uhrwerkstadt; sie zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Uhrwerkstadt kennt das Erfolgs-Pack diese Erfolge nicht, alle anderen gehen weiter |
 | Feiertage (`mcportal_holidays`) | Sterntaler **ab 1.1.0** | `mcfs:holiday_news` | Türchen ohne Sterntaler, die Gegenstände kommen trotzdem |
 | Tagesaufgaben (`mcportal_daily`) | Sterntaler **ab 1.2.0** | `mcfs:daily_news` | Aufgaben ohne Sterntaler |
@@ -139,7 +140,7 @@ es fehlt nur der Teil, der vom Partner kommt:
 
 Die Versionsgrenzen gelten in eine Richtung: Ein älterer Shop hört die Nachrichten einfach nicht. Darum beim
 Installieren **zuerst den Shop** aktualisieren (`NO_RESTART=1`), dann das Pack, das ihm Nachrichten schickt.
-Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der Himmelswelt und der Uhrwerkstadt nicht.
+Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der Himmelswelt, der Uhrwerkstadt und des Nordpols nicht.
 
 ### Im Portal
 

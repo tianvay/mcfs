@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # with -I the script'
 
 from PIL import Image  # noqa: E402
 
+import make_nordpol_story as story  # noqa: E402
 from make_bosses import load as load_sample  # noqa: E402
 from make_sky_fauna import GLOW, LIGHT, Model, clamp, coat, with_marks  # noqa: E402
 
@@ -313,20 +314,21 @@ CLIENT = {"format_version": "1.10.0", "minecraft:client_entity": {"description":
 
 ITEM_TEXTURES = {"resource_pack_name": "mcfs_nordpol", "texture_name": "atlas.items",
                  "texture_data": {"mcfs_rentiersattel": {"textures": "textures/items/mcfs_rentiersattel"},
-                                  "mcfs_schneekugel": {"textures": "textures/items/mcfs_schneekugel"}}}
+                                  "mcfs_schneekugel": {"textures": "textures/items/mcfs_schneekugel"},
+                                  **story.ITEM_TEXTURES}}
 
 LANG_DE = ("item.mcfs:rentiersattel=Rentiersattel\n"
            "item.mcfs:schneekugel=Schneekugel\n"
            "entity.mcfs:elf.name=Elf\n"
            "entity.mcfs:polarfuchs.name=Polarfuchs\n"
            "entity.mcfs:rentier.name=Rentier\n"
-           "item.spawn_egg.entity.mcfs:rentier.name=Rentier-Spawn-Ei\n")
+           "item.spawn_egg.entity.mcfs:rentier.name=Rentier-Spawn-Ei\n") + story.NAMES_DE
 LANG_EN = ("item.mcfs:rentiersattel=Reindeer Saddle\n"
            "item.mcfs:schneekugel=Snow Globe\n"
            "entity.mcfs:elf.name=Elf\n"
            "entity.mcfs:polarfuchs.name=Arctic Fox\n"
            "entity.mcfs:rentier.name=Reindeer\n"
-           "item.spawn_egg.entity.mcfs:rentier.name=Reindeer Spawn Egg\n")
+           "item.spawn_egg.entity.mcfs:rentier.name=Reindeer Spawn Egg\n") + story.NAMES_EN
 
 # The saddle's icon, 16x16: . nothing, R red, r dark red, W fur, G gold, g dark gold, B brown strap, k outline
 ICON = """
@@ -593,11 +595,12 @@ def main(preview: Path | None) -> None:
         (RP / "textures" / "entity").mkdir(parents=True, exist_ok=True)
         img.save(RP / "textures" / "entity" / f"{file}.png")
         pictures[file] = img
+    story.write(BP, RP, write, elf(), pictures)
     if preview:
         preview.mkdir(parents=True, exist_ok=True)
         for name, img in pictures.items():
             img.resize((img.width * 8, img.height * 8), Image.NEAREST).save(preview / f"{name}.png")
-    print("north pole written: reindeer, saddle, elf, snow globe, dimension, biome, haze")
+    print("north pole written: reindeer, saddle, elf, snow globe, dimension, biome, haze, finds, Santa, trousers")
 
 
 if __name__ == "__main__":

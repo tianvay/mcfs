@@ -278,9 +278,9 @@ function snowmen(b) {
   }
 }
 
-/** The great tree. lit: how many of its five rings of lights burn (the story lights them, later). */
+/** The great tree. lit: how many of its five rings of lights burn; star: the star sits on its top again. */
 export const TREE_RINGS = [9, 16, 23, 30, 37];
-function greatTree(b, lit = 0) {
+function greatTree(b, lit = 0, star = false) {
   const y0 = G + 1, radius = (k) => 13 * (1 - (k - 6) / (TREE_H - 5)) + (k % 4 < 2 ? 1 : 0);
   b.box(-1, y0, -1, 1, y0 + 8, 1, LOG);
   b.col(0, 0, y0 + 9, y0 + TREE_H - 2, LOG);
@@ -299,10 +299,17 @@ function greatTree(b, lit = 0) {
       b.set(dx, y0 + k, dz, block);
     }
   }
+  if (star) { // a cross of gold around a light, standing on the tip
+    const y = y0 + TREE_H + 1;
+    b.col(0, 0, y, y + 4, GOLD);
+    b.box(-2, y + 2, 0, 2, y + 2, 0, GOLD);
+    b.set(0, y + 2, 0, SEA);
+  }
 }
 
 /** What is left of the dome: jagged remains of glass up to `tall` blocks high, stumps of the ribs. full: the whole dome. */
 export const DOME_BAND = DOME_R / 7; // height of one colour
+export const DOME_EYE = 6;            // radius of the opening at the top of the whole dome
 function dome(b, full = false) {
   const R = DOME_R, tall = full ? R : 31;
   b.area(-R - 1, -R - 1, R + 1, R + 1, (x, z) => {
@@ -312,6 +319,7 @@ function dome(b, full = false) {
     for (let yy = 1; yy <= tall; yy++) {
       if (Math.abs(Math.hypot(dh, yy) - R) > 0.5) continue;
       if (z > 0 && Math.abs(x) <= 2 && yy <= 4) continue;                              // the gate to the Pole
+      if (full && dh < DOME_EYE) continue;                                             // the eye at the top: riders fly in and out
       if (!full) { // every stretch of the wall broke off at another height, some are gone to the ground; the edge is jagged
         const stretch = noise(az / 11, 0, 31), left = stretch < 0.3 ? 0 : 2 + (stretch - 0.3) * 34;
         if (yy > (rib ? left + 5 : left * (0.55 + 0.45 * hash(x * 7 + (yy >> 1), z * 13, 32)))) continue;
@@ -338,7 +346,7 @@ export function makeWorld() {
   add(1, [c.x - 18, c.z - 18, c.x + c.r + 4, c.z + 18], cave);
   add(1, [p.x - 9, p.z - 9, p.x + 9, p.z + 9], peakTop);
   add(3, [-17, -22, 92, 81], ground);
-  add(4, [-90, -90, 90, 90], shards);
+  add(4, [-90, -90, 90, 90], (b, st) => { if (!st.dome) shards(b); }); // the whole dome has taken its shards back
   for (const h of BUILDINGS) {
     const F = frame(h.x, h.z, h.dir);
     add(5, F.bounds(-h.hw - 2, -2, h.hw + 2, h.depth + 2), (b) => house(b, F, h.hw, h.depth, h.wallH, h.roof, h.inside));
@@ -346,7 +354,7 @@ export function makeWorld() {
   add(5, [90, 40, RUNWAY.x1 + 1, 72], paddockAndRunway);
   add(5, [-3, 81, 3, 87], pole);
   add(5, [-11, -11, 11, 11], snowmen);
-  add(6, [-15, -15, 15, 15], (b, st) => greatTree(b, st.lit));
+  add(6, [-15, -15, 15, 15], (b, st) => greatTree(b, st.lit, st.star));
   add(7, [-DOME_R - 1, -DOME_R - 1, DOME_R + 1, DOME_R + 1], (b, st) => dome(b, st.dome));
   features.sort((a, d) => a.layer - d.layer);
   for (const [n, f] of features.entries()) for (let rx = Math.floor(f.x0 / REGION); rx <= Math.floor(f.x1 / REGION); rx++) for (let rz = Math.floor(f.z0 / REGION); rz <= Math.floor(f.z1 / REGION); rz++) {
@@ -357,6 +365,14 @@ export function makeWorld() {
     spawn: at(0, 78),
     star: { x: p.x, y: p.top + 3, z: p.z },
     treeTop: { x: 0, y: G + 1 + TREE_H + 1, z: 0 },
+    starLies: { x: p.x, y: p.top + 3, z: p.z },                 // on the little pedestal of the Star Peak
+    santa: at(-4, 20),
+    stable: { x0: 90, z0: 40, x1: 114, z1: 74 },                // stable and paddock: a tamed reindeer in here has come home
+    // what the storm has scattered: wish letters around the village, presents at the lake and in the cave (those with
+    // their height, the mountain lies above them). The script looks for a free place within a few blocks.
+    letters: [[62, -68], [-78, -52], [-58, 92], [45, 110], [120, -20], [-95, -10], [20, -100], [140, 110]].map(([x, z]) => ({ x, z })),
+    gifts: [[l.x, l.z], [l.x - 15, l.z - 15], [l.x + 15, l.z + 20], [l.x - 25, l.z + 15], [l.x + 25, l.z - 10], [l.x - 5, l.z + 30]].map(([x, z]) => ({ x, z }))
+      .concat([[c.x - 3, c.z - 2], [c.x + 5, c.z + 6], [c.x - 6, c.z + 7], [c.x + 3, c.z - 8]].map(([x, z]) => ({ x, y: G + 1, z }))),
     buildings: BUILDINGS.map(({ id, name, x, z }) => ({ id, name, x, z })),
     // the elves: where each of them lives and works
     elves: [
@@ -376,8 +392,9 @@ export function regions(world) {
   const mid = (r) => Math.hypot(r[0] * REGION + REGION / 2, r[1] * REGION + REGION / 2);
   return [...world.index.keys()].map((k) => k.split(",").map(Number)).sort((a, c) => mid(a) - mid(c));
 }
-/** How the world looks right now. lit: burning rings of the tree (0-5); dome: the dome stands whole again. */
-export const START = { lit: 0, dome: false };
+/** How the world looks right now. lit: burning rings of the tree (0-5); dome: the dome stands whole again;
+ *  star: the star sits on the tree. */
+export const START = { lit: 0, dome: false, star: false };
 /** One region painted: a buffer. */
 export function regionBuf(world, rx, rz, state = START) {
   const b = new Buf(rx, rz);
@@ -389,5 +406,14 @@ export function* regionJob(world, rx, rz, state = START) {
   const b = new Buf(rx, rz);
   for (const n of world.index.get(`${rx},${rz}`) ?? []) { world.features[n].draw(b, state); yield; }
   return b.boxes();
+}
+/** In a box list: "take away what stands here" (the game gets air for it). */
+export const CLEAR = 255;
+/** What has to be placed in one region when the world changes its look: only the blocks that differ. */
+export function changeBoxes(world, rx, rz, from, to) {
+  const a = regionBuf(world, rx, rz, from).d, b = regionBuf(world, rx, rz, to).d, d = new Buf(rx, rz);
+  let n = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { d.d[i] = b[i] || CLEAR; n++; }
+  return n ? d.boxes() : [];
 }
 void S; void COLD_FIRE;

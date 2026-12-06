@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mcfs:weihnachtshose",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mcfs_weihnachtshose",
+      "minecraft:display_name": {
+        "value": "Weihnachtsmannhose"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.legs",
+        "protection": 3
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_legs",
+        "value": 10
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:fund",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "brief": "textures/entity/mcfs_fund_brief",
+        "paket": "textures/entity/mcfs_fund_paket",
+        "stern": "textures/entity/mcfs_fund_stern"
+      },
+      "geometry": {
+        "brief": "geometry.mcfs.fund_brief",
+        "paket": "geometry.mcfs.fund_paket",
+        "stern": "geometry.mcfs.fund_stern"
+      },
+      "animations": {
+        "turn": "animation.mcfs.fund.turn"
+      },
+      "scripts": {
+        "animate": [
+          "turn"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_fund"
+      ]
+    }
+  }
+}

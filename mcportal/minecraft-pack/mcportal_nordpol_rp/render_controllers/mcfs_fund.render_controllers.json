@@ -1,0 +1,32 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.mcfs_fund": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.brief",
+            "Texture.paket",
+            "Texture.stern"
+          ]
+        },
+        "geometries": {
+          "Array.shapes": [
+            "Geometry.brief",
+            "Geometry.paket",
+            "Geometry.stern"
+          ]
+        }
+      },
+      "geometry": "Array.shapes[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    }
+  }
+}

@@ -4,3 +4,6 @@ entity.mcfs:elf.name=Elf
 entity.mcfs:polarfuchs.name=Polarfuchs
 entity.mcfs:rentier.name=Rentier
 item.spawn_egg.entity.mcfs:rentier.name=Rentier-Spawn-Ei
+item.mcfs:weihnachtshose=Weihnachtsmannhose
+entity.mcfs:fund.name=Fundstück
+entity.mcfs:weihnachtsmann.name=Weihnachtsmann

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:weihnachtsmann",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_weihnachtsmann",
+        "red": "textures/entity/mcfs_weihnachtsmann"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.weihnachtsmann"
+      },
+      "animations": {
+        "walk": "animation.mcfs.elf.walk",
+        "look": "animation.mcfs.elf.look"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "look"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_elf"
+      ]
+    }
+  }
+}

@@ -12,8 +12,8 @@ const WORLD_NEWS = [
     alt: "Das Dorf am Nordpol in der Dämmerung: der große Weihnachtsbaum zwischen den Resten der Regenbogenkuppel, dahinter die Eisberge",
     title: "Neu: der Nordpol",
     text: "Die Regenbogenkuppel über dem Dorf des Weihnachtsmanns ist zerbrochen, und seitdem tobt am Nordpol ein "
-      + "Schneesturm. Wer eine Schneekugel baut, reist hin – zu den Elfen, zum großen Baum und zu den Rentieren, "
-      + "die sich mit Karotten zähmen lassen und mit dem Rentiersattel fliegen.",
+      + "Schneesturm. Wer eine Schneekugel baut, reist hin und hilft den Elfen: Wunschzettel suchen, Rentiere "
+      + "zähmen, den Stern zurück auf den großen Baum fliegen – dann wartet der Weihnachtsmann mit einem Geschenk.",
   },
   {
     pack: "mcportal_uhrwerk",

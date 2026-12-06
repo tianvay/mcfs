@@ -11,11 +11,13 @@
 // A snow globe (item mcfs:schneekugel, crafted) takes its owner to the Pole and back.
 // Elves stand at their workplaces; reindeer, hares, foxes and polar bears are put around the players (the game's own
 // spawning knows no limit there). The reindeer itself is data: entities/mcfs_rentier.json.
-// The tasks, the star, the dome that builds itself again and the rewards come in the next stage.
+// The story - five tasks, the star, the dome that builds itself again, the rewards - is played by quest.js
+// (rules: tasks.js).
 import {
   system, world, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player,
 } from "@minecraft/server";
-import { BLOCKS, G, PLACES, REGION, START, WORLD_RADIUS, heightAt, makeWorld, regionJob, regions, zoneAt } from "./plan.js";
+import { BLOCKS, G, PLACES, REGION, WORLD_RADIUS, heightAt, makeWorld, regionJob, regions, zoneAt } from "./plan.js";
+import { startQuest } from "./quest.js";
 
 const TAG = "[mcportal-nordpol]";
 const DIM = "mcfs:nordpol";
@@ -45,13 +47,10 @@ async function inSlices(job) {
   }
 }
 
-// ---- the story so far: how the world looks (world property np:story) -----------------------------------------------
-let story = null;
-function state() {
-  if (!story) { try { story = { ...START, ...JSON.parse(world.getDynamicProperty("np:story") ?? "{}") }; } catch { story = { ...START }; } }
-  return story;
-}
-const storm = () => !state().dome; // the storm blows until the dome stands again
+// ---- the story (world property np:story) is kept by quest.js; it is started further down, when all it needs exists ----
+let quest = null;
+const state = () => quest.look();
+const storm = () => quest.storm(); // the storm blows until the dome stands again
 
 // ---- building the land -------------------------------------------------------------------------------------------------
 
@@ -137,6 +136,7 @@ async function build() {
 // ---- travel: the snow globe ----------------------------------------------------------------------------------------------
 
 const ready = () => built >= Math.min(READY_AFTER, REGIONS.length);
+quest = startQuest({ log, errText, pole, here, LAND, DIM, ready, loadArea, place, permutations });
 const percent = () => Math.floor(built * 100 / REGIONS.length);
 const spawnPoint = () => ({ x: LAND.meta.spawn.x + 0.5, y: LAND.meta.spawn.y, z: LAND.meta.spawn.z + 0.5 });
 const HOWTO = "§6So kommst du zum Nordpol:\n"
@@ -290,14 +290,6 @@ system.runInterval(() => {
 // is missing, a new one is put there. Elves cannot be hurt and do not wander off (entities/mcfs_elf.json).
 
 const ELF = "mcfs:elf", elfTag = (e) => `np_elf_${e.id}`;
-const SAYS = {
-  flocke: "§fOberelf Flocke§7: Da bist du ja! Die Kuppel ist zerbrochen, der Sturm hat uns alles durcheinandergeweht – Geschenke, Wunschzettel, die Rentiere, sogar den Stern vom Baum. Sieh dich erst einmal um. Bald haben wir Arbeit für dich.",
-  span: "§fWerkmeister Span§7: Die Werkstatt steht still. Kein Holz, keine Wolle, keine Kohle – und so kurz vor Weihnachten!",
-  siegel: "§fPostelfe Siegel§7: Alle Fächer leer! Die Wunschzettel hat der Wind über den ganzen Nordpol verteilt.",
-  zimt: "§fBäckerin Zimt§7: Der Ofen ist kalt. Ohne Plätzchen arbeitet hier kein Elf, das sage ich dir.",
-  huf: "§fStallmeister Huf§7: Meine Rentiere sind in den Wald gelaufen. Mit Karotten kommen sie zu dir – und wer mir acht zurückbringt, bekommt einen Sattel, mit dem sie fliegen.",
-  glocke: "§fElfe Glöckchen§7: Siehst du die bunten Scherben im Schnee? Das war einmal unsere Kuppel. Sie hat den Sturm draußen gehalten.",
-};
 function tendElves() {
   const players = here();
   if (!players.length || !ready()) return;
@@ -324,7 +316,7 @@ world.afterEvents.playerInteractWithEntity?.subscribe((ev) => {
     if ((spoke.get(ev.player.id) ?? 0) > system.currentTick) return;
     spoke.set(ev.player.id, system.currentTick + 30);
     const e = LAND.meta.elves.find((x) => ev.target.hasTag(elfTag(x)));
-    ev.player.sendMessage(SAYS[e?.id] ?? "§fElf§7: Frohe Weihnachten!");
+    if (e) quest.talk(ev.player, e.id); else ev.player.sendMessage("§fElf§7: Frohe Weihnachten!");
     ev.player.playSound("note.bell", { volume: 0.6, pitch: 1.4 });
   } catch (e) { log({ error: errText(e), where: "elf talk" }); }
 });
@@ -419,6 +411,9 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
 //   scriptevent mcfs:nordpol tp <player> <x> <y> <z>   put a player somewhere at the north pole (for looking at it)
 //   scriptevent mcfs:nordpol fauna [on|off|clear]      the animals: how many are loaded / fill up or leave alone / remove
 //   scriptevent mcfs:nordpol reset story|world|all     story: everything from the start; world: the land anew; all: both
+//   scriptevent mcfs:nordpol story [<player>]           how the story stands (and what that player has counted)
+//   scriptevent mcfs:nordpol story <player> task post|werk|back|gesch|stall      a task is done
+//   scriptevent mcfs:nordpol story <player> star peak|held | finale | talk <elf> | give hose|sattel | wear | day
 system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
   if (ev.id !== "mcfs:nordpol") return;
   const [what, ...n] = ev.message.split(" ");
@@ -450,13 +445,14 @@ system.afterEvents.scriptEventReceive.subscribe(async (ev) => {
       if (anew) {
         for (const p of here()) { try { travelHome(p); p.sendMessage("§7Der Nordpol wird neu errichtet. Du bist wieder dort, wo du aufgebrochen bist."); } catch (e) { log({ error: errText(e), where: "reset" }); } }
       }
-      if (n[0] !== "world") { story = { ...START }; world.setDynamicProperty("np:story", JSON.stringify(story)); }
+      if (n[0] !== "world") quest.reset(!anew); // with a new land the building itself paints the beginning
       world.sendMessage(anew ? "§bDer Nordpol wird neu errichtet. §7Betreten kann man ihn gleich wieder, ganz fertig ist er in ein paar Minuten." : "§bAm Nordpol beginnt alles von vorn.");
       log({ reset: n[0] });
       if (!anew) return;
       world.setDynamicProperty("np:built", JSON.stringify({ v: GEN_VERSION, done: 0, clean: true }));
       return build();
     }
+    if (what === "story") return log({ admin: n[1] ?? "story", ...quest.admin(n[1], n.slice(2), player()) });
     if (what === "go") { const p = player(); return p ? travelIn(p) : log({ go: "no such player" }); }
     if (what === "tp" && n.length === 4) {
       const p = player();

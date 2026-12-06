@@ -4,3 +4,6 @@ entity.mcfs:elf.name=Elf
 entity.mcfs:polarfuchs.name=Arctic Fox
 entity.mcfs:rentier.name=Reindeer
 item.spawn_egg.entity.mcfs:rentier.name=Reindeer Spawn Egg
+item.mcfs:weihnachtshose=Santa's Trousers
+entity.mcfs:fund.name=Find
+entity.mcfs:weihnachtsmann.name=Santa Claus
