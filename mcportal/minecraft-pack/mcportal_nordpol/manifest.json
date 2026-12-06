@@ -2,17 +2,17 @@
   "format_version": 2,
   "header": {
     "name": "Family Portal Nordpol",
-    "description": "Nordpol: das Dorf des Weihnachtsmanns unter den Resten einer Regenbogenkuppel - ein Schneesturm tobt, seit sie zerbrochen ist. Hin kommt man mit einer Schneekugel. Rentiere zum Zähmen und Fliegen, Elfen, Stall, See, Höhle und Sternengipfel. Die Aufgaben folgen.",
+    "description": "Nordpol: das Dorf des Weihnachtsmanns unter den Resten einer Regenbogenkuppel - ein Schneesturm tobt, seit sie zerbrochen ist. Hin kommt man mit einer Schneekugel. Rentiere zum Zähmen und Fliegen, Elfen, Stall, See, Höhle und Sternengipfel. Fünf Aufgaben lassen den großen Baum leuchten; wer den Stern zurückbringt, baut die Kuppel neu auf und bekommt die Hose des Weihnachtsmanns.",
     "uuid": "43a91e48-0881-4e1e-b755-16e9caad32f6",
-    "version": [0, 3, 3],
+    "version": [0, 3, 4],
     "min_engine_version": [1, 26, 60]
   },
   "modules": [
-    { "type": "data", "uuid": "77dcd699-c962-43c9-9b03-44c74c166f53", "version": [0, 3, 3] },
-    { "type": "script", "language": "javascript", "uuid": "8ff56fc6-182b-4c1a-b23f-a29e2cf548fe", "version": [0, 3, 3], "entry": "scripts/main.js" }
+    { "type": "data", "uuid": "77dcd699-c962-43c9-9b03-44c74c166f53", "version": [0, 3, 4] },
+    { "type": "script", "language": "javascript", "uuid": "8ff56fc6-182b-4c1a-b23f-a29e2cf548fe", "version": [0, 3, 4], "entry": "scripts/main.js" }
   ],
   "dependencies": [
     { "module_name": "@minecraft/server", "version": "@SERVER_API@" },
-    { "uuid": "e603bbb0-1f69-45fb-a34b-0887f16a391c", "version": [0, 3, 3] }
+    { "uuid": "e603bbb0-1f69-45fb-a34b-0887f16a391c", "version": [0, 3, 4] }
   ]
 }

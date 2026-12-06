@@ -1,6 +1,6 @@
 # Nordpol (Änderung M33)
 
-Stand: 2026-12-06 · Packs `mcportal_nordpol` 0.3.3 (Verhalten) + `mcportal_nordpol_rp` 0.3.3 (Grafik) · Funktion
+Stand: 2026-12-06 · Packs `mcportal_nordpol` 0.3.4 (Verhalten) + `mcportal_nordpol_rp` 0.3.4 (Grafik) · Funktion
 „Nordpol“ im Tab „Funktionen“ · **dritte Stufe: die Geschichte mit Aufgaben, Stern, Kuppel, Rentiersattel und Hose**
 
 > **Installiert, aber ausgeschaltet.** Wie jede eigene Dimension kommt der Nordpol mit der Installation auf den

@@ -425,15 +425,16 @@ class PacksService:
         return out
 
     def icon_path(self, name: str) -> Path:
-        """Picture of an own item of a running feature ("mcfs.waypoint" = mcfs:waypoint)."""
+        """Picture of an own item of a feature ("mcfs.waypoint" = mcfs:waypoint): of a running one first; a feature
+        that is switched off shows its recipes in the tab "Funktionen" too and needs its pictures there."""
         if not ITEM_ICON_RE.fullmatch(name):
             raise PortalError("Unbekanntes Item", 404)
         ident = name.replace(".", ":", 1)
-        for f in self._features():
-            if f["state"] in ("on", "pending_off"):
-                item = custom_items(f["_packs"]).get(ident)
-                if item and item["png"]:
-                    return item["png"]
+        features = self._features()
+        for f in sorted(features, key=lambda f: f["state"] not in ("on", "pending_off")):
+            item = custom_items(f["_packs"]).get(ident)
+            if item and item["png"]:
+                return item["png"]
         raise PortalError("Kein Bild für dieses Item", 404)
 
     def summary(self) -> dict:

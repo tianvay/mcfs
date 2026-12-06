@@ -264,7 +264,8 @@ class SwitchTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.svc.icon_path("mcfs.spawn_torch").is_file())
         for item in ("bergbrecher", "holzfaeller", "magnet", "erntesichel", "taucherhelm"):   # pictures of the Sterntaler shop
             self.assertTrue(self.svc.icon_path(f"mcfs.{item}").is_file(), item)
-        for bad in ("mcfs.blueprint", "mcfs.nope", "../x", "mcfs:waypoint"):
+        self.assertTrue(self.svc.icon_path("mcfs.blueprint").is_file(), "switched off: the tab Funktionen still shows its recipe")
+        for bad in ("mcfs.nope", "../x", "mcfs:waypoint"):
             with self.assertRaises(PortalError, msg=bad):
                 self.svc.icon_path(bad)
         json.dumps(self.svc.summary())   # admin view serialises (no paths left in it)

@@ -2,13 +2,13 @@
   "format_version": 2,
   "header": {
     "name": "Family Portal Nordpol (Grafik)",
-    "description": "Modell, Texturen und Namen für Rentier und Rentiersattel.",
+    "description": "Modelle, Texturen und Namen für den Nordpol: Rentier, Elfen, Polarfuchs, Weihnachtsmann, Fundstücke, Rentiersattel, Schneekugel und Weihnachtsmannhose.",
     "uuid": "e603bbb0-1f69-45fb-a34b-0887f16a391c",
-    "version": [0, 3, 3],
+    "version": [0, 3, 4],
     "min_engine_version": [1, 26, 60]
   },
   "modules": [
-    { "type": "resources", "uuid": "b4d35d17-c063-4c38-b39f-c7219fea81fb", "version": [0, 3, 3] }
+    { "type": "resources", "uuid": "b4d35d17-c063-4c38-b39f-c7219fea81fb", "version": [0, 3, 4] }
   ],
   "capabilities": ["pbr"]
 }
