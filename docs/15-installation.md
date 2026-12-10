@@ -167,8 +167,8 @@ Rechte-Schritt. `deploy/stamp-copy.sh` gehört nur zu Servern, die ihren Stand a
 Name, Welt, Seed, Spielmodus und Ports aus `server.conf`.
 
 **Zugang von außen:** `mc-public-ip` fragt vor jedem Start den Router (UPnP) nach der öffentlichen IPv4. Beim
-Installieren wird dafür das Standard-Gateway eingetragen (`31-router.conf`). Das klappt mit einer Fritzbox. Bei
-anderen Routern meldet `verify.sh` nur einen Hinweis. Die Portfreigaben (TCP+UDP 19132, UDP 19140–19149) richtet
+Installieren wird dafür das Standard-Gateway eingetragen (`31-router.conf`). Das klappt mit Routern, die UPnP
+anbieten. Sonst meldet `verify.sh` nur einen Hinweis. Die Portfreigaben (TCP+UDP 19132, UDP 19140–19149) richtet
 man im Router von Hand ein, siehe [Zugang von außen](12-zugang-von-aussen.md).
 
 **Autostart:** `minecraft-bedrock.service` und `mcportal.service` sind aktiviert und starten beim Hochfahren von
@@ -185,7 +185,7 @@ selbst. Die Konsole (`minecraft-bedrock.socket`) startet mit Minecraft.
     Bei Bedarf von Hand: `sudo bash ~/mcfs/mcportal/deploy/wifi-no-powersave.sh apply`
   - `deploy/stamp-copy.sh`: hält den Commit für einen Server fest, der den Code als Kopie statt über git bekommt
     ([Portal und Packs prüfen](24-portal-und-packs-pruefen.md#server-mit-kopiertem-stand)).
-  - Feste IP: stellt man im Router ein (Fritzbox: „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“).
+  - Feste IP: stellt man im Router ein (meist „diesem Gerät immer die gleiche IPv4-Adresse zuweisen“).
   - Portfreigaben im Router: von Hand, siehe [Zugang von außen](12-zugang-von-aussen.md). Ohne Freigaben spielt
     man nur im Heimnetz. `mc-public-ip` läuft trotzdem mit und blockiert nichts.
 
@@ -247,14 +247,15 @@ frisch installierter Server ließ damit jeden herein, die Whitelist im Portal ha
 `allow-list=true` in den Overrides, und `verify.sh` meldet einen Fehler, wenn der Wert fehlt. Auf einem schon installierten Server holt ein erneutes
 `sudo bash ~/mcfs/mcportal/provision/setup.sh --install` den Wert nach (wirksam beim nächsten Neustart).
 
-Nachgetragen (30.11.), Durchlauf fürs Erklärvideo: frische VM mit Ubuntu 24.04.5 (2 Kerne, 4 GB RAM),
+Nachgetragen (30.11.), Durchlauf fürs Erklärvideo: frischer Testserver mit Ubuntu 24.04.5 (2 Kerne, 4 GB RAM),
 der Einzeiler aus der README interaktiv mit allen Vorschlägen. Bis zum Prompt hat es 55 s gedauert. Die Abnahme
 meldet „Alles in Ordnung.“, `allow-list=true` ist gesetzt, und das Portal ist vom PC aus erreichbar. Dabei fielen
-in der Ausgabe von `deploy/install.sh` Begriffe vom ersten Server auf: „Laravel: HTTP 000 auf Port 80“, „folgt
+in der Ausgabe von `deploy/install.sh` Begriffe auf, die nur auf einem Server mit einer anderen Webanwendung Sinn
+ergeben: „… HTTP 000 auf Port 80“, „folgt
 bei M2“ und die Kürzel S1–S5/M1/M3 in den Schrittnamen. Jetzt vergleicht `install.sh` die Antwort auf Port 80 nur
 noch, wenn dort vorher etwas antwortet (etwa eine andere Webanwendung, HTTP 302). Auf einem frischen
 Server erscheint die Zeile nicht mehr. Die Schrittnamen heißen ohne Kürzel, und die Kürzel bleiben nur in den
-Kommentaren. Am Verhalten ändert sich nichts, ein erneuter Lauf in der VM endete mit Exit 0.
+Kommentaren. Am Verhalten ändert sich nichts, ein erneuter Lauf auf dem Testserver endete mit Exit 0.
 
 ## Änderung M16
 
@@ -263,8 +264,8 @@ Kommentaren. Am Verhalten ändert sich nichts, ein erneuter Lauf in der VM endet
    `<router-ip>` und gibt nur einen Hinweis statt eines Fehlers, wenn der Router keine öffentliche IPv4 nennt.
    `verify.sh` und `deploy/install.sh` lesen vom Portal nur noch die Felder, die man ohne Anmeldung sieht.
 2. **Warum:** Andere sollen den Server mit einem Befehl genauso aufsetzen können, mit eigener Welt.
-3. **Dateien auf dem echten Server:** keine. `--install` bricht dort ab, weil auf dem echten Server schon eine
-   Unit für einen anderen Ordner existiert. Wenn man dort `~/mcportal-src` aktualisiert, ändert sich nur das
+3. **Dateien auf einem schon laufenden Server:** keine. `--install` bricht dort ab, wenn schon eine
+   Unit für einen anderen Ordner existiert. Wenn man dort den Code aktualisiert, ändert sich nur das
    Prüfen: `verify.sh` prüft dann auch die Blaupause, nimmt weiter `<router-ip>` als Router und meldet das Portal
    wieder grün.
 4. **Backup:** nicht nötig, auf einem frischen Server gibt es nichts zu sichern. `install.sh` legt wie immer

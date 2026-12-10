@@ -26,16 +26,18 @@ deploy/
 
 ## Installation (auf dem Server)
 
-Code liegt bereits unter `~/mcportal-src` (kopiert vom Entwicklungsrechner).
+Code liegt unter `~/mcfs/mcportal` (`git clone` wie in der [README](../README.md#installation)). Ein frischer
+Server wird am einfachsten mit `provision/setup.sh --install` eingerichtet; die Schritte hier sind für einen
+schon vorhandenen Bedrock-Server unter systemd.
 
 ```bash
-sudo bash ~/mcportal-src/deploy/install.sh
+sudo bash ~/mcfs/mcportal/deploy/install.sh
 ```
 
 Danach, **wenn niemand spielt**, einmalig (Minecraft ist ca. 30 s weg):
 
 ```bash
-sudo bash ~/mcportal-src/deploy/m2-console.sh apply
+sudo bash ~/mcfs/mcportal/deploy/m2-console.sh apply
 ```
 
 ## Wo liegt was
@@ -188,7 +190,7 @@ Daten gar nicht aus (401), und der Live-Status enthält nur die freigegebenen Fe
 Passwort setzen oder ändern (fragt zweimal, speichert nur einen scrypt-Hash, startet nur das Portal neu):
 
 ```bash
-sudo bash ~/mcportal-src/deploy/set-password.sh
+sudo bash ~/mcfs/mcportal/deploy/set-password.sh
 ```
 
 - Ohne Passwort sind die Admin-Bereiche für alle gesperrt.
@@ -201,8 +203,8 @@ sudo bash ~/mcportal-src/deploy/set-password.sh
 ## Rückgängig machen
 
 ```bash
-sudo bash ~/mcportal-src/deploy/m2-console.sh rollback   # nur M2
-sudo bash ~/mcportal-src/deploy/uninstall.sh              # Portal komplett (vorher M2-Rollback)
+sudo bash ~/mcfs/mcportal/deploy/m2-console.sh rollback   # nur M2
+sudo bash ~/mcfs/mcportal/deploy/uninstall.sh              # Portal komplett (vorher M2-Rollback)
 ```
 
 ## Entwicklung (lokal, ohne echten Server)

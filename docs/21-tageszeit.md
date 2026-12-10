@@ -69,7 +69,7 @@ passt.
 **Neuer Server:** nichts Neues. `provision/packs.list` enthält `mcportal_stats` schon, die Version kommt aus
 `manifest.json`. `setup.sh --install` bringt also 2.1.1 mit, `deploy/install.sh` das Portal.
 
-**Einen laufenden Server aktualisieren.** Der neue Stand liegt in `~/mcportal-src/`. Das Pack braucht einen
+**Einen laufenden Server aktualisieren.** Der neue Stand liegt in `~/mcfs/mcportal/`. Das Pack braucht einen
 Minecraft-Neustart, also dann installieren, wenn niemand spielt. `world-pack.sh` wartet auf die Startzeile des Packs
 und stellt sonst den alten Stand wieder her.
 
@@ -82,13 +82,13 @@ und stellt sonst den alten Stand wieder her.
 2. Auf dem Server das Portal neu installieren (Minecraft läuft weiter):
 
    ```bash
-   sudo bash ~/mcportal-src/deploy/install.sh
+   sudo bash ~/mcfs/mcportal/deploy/install.sh
    ```
 
 3. Auf dem Server das Statistik-Pack 2.1.1 in die Welt bringen (Minecraft startet einmal neu):
 
    ```bash
-   sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats apply
+   sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_stats apply
    ```
 
 4. Am iPad die Portalseite neu laden und ins Spiel gehen. Nach höchstens 20 Sekunden steht rechts oben
@@ -101,7 +101,7 @@ Statistikdaten ändern sich nicht.
 **Rückweg:** Auf dem Server das Pack auf 2.0.1 zurückstellen (Minecraft startet einmal neu):
 
 ```bash
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats rollback
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_stats rollback
 ```
 
 Das Portal darf bleiben: Meldet das Pack 90 Sekunden lang nichts, obwohl jemand spielt, nimmt es wieder die Uhr des

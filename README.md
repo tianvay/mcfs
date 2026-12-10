@@ -50,10 +50,10 @@ Details und Optionen: [Installation auf einem frischen Server](docs/15-installat
 
 ## Dokumentation
 
-1. [Analyse & Architektur](docs/01-analyse-und-architektur.md) – Ausgangslage, Rechtekonzept, M1–M3
+1. [Architektur & Rechtekonzept](docs/01-analyse-und-architektur.md) – wie Portal und Server zusammenspielen, Rechte, M1–M3
 2. [Update per Knopfdruck](docs/02-update-per-knopfdruck.md) – Ablauf, geschützte Dateien, M4
 3. [Statistik](docs/03-block-statistik.md) – Behavior Pack, M5/M6
-4. [Reproduzierbarer Aufbau](docs/04-reproduzierbarer-aufbau.md) – Plan für den echten Server
+4. [Reproduzierbarer Aufbau](docs/04-reproduzierbarer-aufbau.md) – Aufbau unter `/opt/minecraft`, setup.sh, verify.sh, Ablösen eines vorhandenen Servers
 5. [Erfolge](docs/05-erfolge.md) – eigene Achievements mit Nachricht im Spiel; Titel als Belohnung (`/titel`), Übersicht für Admins im Portal; andere Packs können eigene Erfolge mitbringen, M7
 6. [Zuverlässiger Start & Cheats](docs/06-zuverlaessiger-start.md) – Startprüfung M8
 7. [Wegpunkte](docs/07-wegpunkte.md) – craften, bauen, `/warp`, M9

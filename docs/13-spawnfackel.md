@@ -67,9 +67,9 @@ Im Zweifel zeigt die Spawnfackel lieber Rot.
 Wenn niemand spielt, auf dem Server (ein Update auf eine neue Version geht genauso, nur das Behavior Pack):
 
 ```bash
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_spawntorch_rp apply
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_spawntorch apply
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_spawntorch_rp apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_spawntorch apply
 ```
 
-Rückgängig: `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_spawntorch rollback` (danach das RP genauso).
+Rückgängig: `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_spawntorch rollback` (danach das RP genauso).
 Vorhandene Spawnfackeln verschwinden dann aus den Inventaren.

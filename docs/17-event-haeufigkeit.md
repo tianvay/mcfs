@@ -52,15 +52,15 @@ Im Spiel bzw. an der Konsole geht dasselbe mit `/scriptevent mcfs:event every <6
 4. **Backup:** `world-pack.sh mcportal_events apply` sichert Pack-Ordner und Pack-Liste vorher, `install.sh` legt
    `/var/lib/mcportal/backups/<zeit>_pre_portal_install/` an.
 5. **Rückgängig:** Regler zurück auf den alten Wert (bei 2–3 Spielern entsprach das etwa 120–150 Minuten). Ganz
-   zurück: `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_events rollback`; das alte Pack ignoriert den
+   zurück: `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_events rollback`; das alte Pack ignoriert den
    gespeicherten Wert `every`.
 
 Auf einem laufenden Server installieren (Portal, dann das Pack mit Neustart des Servers):
 
 ```bash
-sudo bash ~/mcportal-src/deploy/install.sh
+sudo bash ~/mcfs/mcportal/deploy/install.sh
 ```
 
 ```bash
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_events apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_events apply
 ```

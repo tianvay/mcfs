@@ -133,15 +133,15 @@ im Portal auf einem echten Server, und was aus den Steinen wird, wenn das Pack a
 Auf einem laufenden Server installieren (vom Entwicklungsrechner aus, in dieser Reihenfolge; niemand darf online sein):
 
 ```powershell
-ssh -t <benutzer>@<server-ip> 'sudo bash ~/mcportal-src/deploy/install.sh'
+ssh -t <benutzer>@<server-ip> 'sudo bash ~/mcfs/mcportal/deploy/install.sh'
 ```
 
 ```powershell
-ssh -t <benutzer>@<server-ip> 'sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_graves_rp apply'
+ssh -t <benutzer>@<server-ip> 'sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_graves_rp apply'
 ```
 
 ```powershell
-ssh -t <benutzer>@<server-ip> 'sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_graves apply'
+ssh -t <benutzer>@<server-ip> 'sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_graves apply'
 ```
 
 Auf einem frischen Server kommt alles mit der Ein-Zeilen-Installation aus der README (`provision/packs.list`).

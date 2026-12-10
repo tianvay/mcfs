@@ -297,8 +297,8 @@ Neue Server bekommen beide Packs über die Ein-Zeilen-Installation, ausgeschalte
 Tab „Funktionen“ → Nordpol → Schalter → Neustart. Auf einem laufenden Server, der die Packs noch nicht hat:
 
 ```bash
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_nordpol_rp apply
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_nordpol apply
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_nordpol_rp apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_nordpol apply
 ```
 
 Kein Systempaket, keine Spielregel, kein `server.properties`-Wert, kein Rechte-Schritt.
@@ -319,5 +319,5 @@ sudo tar -C /opt/minecraft/bedrock -czf /opt/minecraft/mcportal-backups/vor-nord
 
 Im Portal die Funktion „Nordpol“ ausschalten (Neustart): Rentiere, Elfen, Sättel und Schneekugeln verschwinden,
 das Land bleibt unerreichbar in der Welt liegen. Von Hand: erst
-`sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_nordpol rollback`, dann `… mcportal_nordpol_rp rollback`.
+`sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_nordpol rollback`, dann `… mcportal_nordpol_rp rollback`.
 Ganz ohne Spuren geht es nur mit der Sicherung von vor dem ersten Einschalten.

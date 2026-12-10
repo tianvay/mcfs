@@ -129,11 +129,11 @@ können nur in Behältern liegen, und deren Inhalt fällt immer weg.
 Wenn niemand spielt, auf dem Server (ein Neustart):
 
 ```bash
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_blueprint_rp apply
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_blueprint_rp apply
 ```
 
 ```bash
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_blueprint apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_blueprint apply
 ```
 
-Rückgängig: `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_blueprint rollback` (danach das RP genauso).
+Rückgängig: `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_blueprint rollback` (danach das RP genauso).

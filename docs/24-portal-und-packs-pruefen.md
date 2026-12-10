@@ -60,7 +60,7 @@ Nach dem Aktualisieren hält `install.sh` den neuen Commit fest, das Portal star
 
 ## Server mit kopiertem Stand
 
-Ein Server kann seinen Stand auch als Kopie vom Entwicklungsrechner bekommen (`scp` nach `~/mcportal-src`),
+Ein Server kann seinen Stand auch als Kopie vom Entwicklungsrechner bekommen (`scp` nach `~/mcfs/mcportal`),
 nicht über git. Damit das Portal trotzdem vergleichen kann, schreibt `deploy/stamp-copy.sh` den Commit vor dem
 Kopieren in die Datei `mcportal/.mcfs-commit` (steht in `.gitignore`). Auf dem Entwicklungsrechner (Git-Bash),
 direkt vor dem `scp`:

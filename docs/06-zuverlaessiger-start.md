@@ -57,21 +57,22 @@ gescheiterten Nachprüfung automatisch neu startet.
 - Reproduzierbarer Aufbau: `allow-cheats=true` gehört zu den Abweichungen vom Mojang-Standard
   (`provision/server.properties.overrides`, siehe [04-reproduzierbarer-aufbau.md](04-reproduzierbarer-aufbau.md)).
 
-## Ruhezustand nach dem Hochfahren (gefunden beim Neustart-Test, 2026-10-26)
+## Ruhezustand nach dem Hochfahren (Rechner mit Deckel)
 
-Beim Test mit `sudo reboot` war der Rechner (ein Laptop) um 07:56:47 hochgefahren, Minecraft aber erst um 08:03:54
-erreichbar: Zwei Sekunden nach der automatischen Anmeldung hat systemd-logind ihn wegen des
-**geschlossenen Deckels** in den Ruhezustand geschickt („Suspending…“) – geweckt erst durch „Lid opened“.
-Im laufenden Betrieb verhindert das die Cinnamon-Energieverwaltung; direkt nach dem Hochfahren greift
+Läuft der Server auf einem Laptop mit zugeklapptem Deckel, kann nach einem Neustart Folgendes passieren: Der
+Rechner fährt hoch, doch kurz nach der automatischen Anmeldung schickt systemd-logind ihn wegen des
+**geschlossenen Deckels** in den Ruhezustand („Suspending…“) – geweckt erst durch „Lid opened“.
+Im laufenden Betrieb verhindert das meist die Energieverwaltung des Desktops; direkt nach dem Hochfahren greift
 aber die systemd-Voreinstellung „Deckel zu = Ruhezustand“.
 
-Abhilfe (einmalig): `sudo bash ~/mcportal-src/deploy/no-suspend.sh apply`
+Abhilfe (einmalig): `sudo bash ~/mcfs/mcportal/deploy/no-suspend.sh apply`
 
 - Deckel schließen löst nie mehr einen Ruhezustand aus (Konfiguration wird
   ohne Neustart neu eingelesen; laufende Sitzungen bleiben).
 - Ruhezustand und Hibernate sind ganz abgeschaltet – auch aus dem Menü oder per
   Energiespar-Einstellung. Für einen Server gewollt.
-- Rückgängig: `sudo bash ~/mcportal-src/deploy/no-suspend.sh rollback`
+- Rückgängig: `sudo bash ~/mcfs/mcportal/deploy/no-suspend.sh rollback`
 
-Ergebnis des Neustart-Tests sonst: Minecraft (Startprüfung OK, Port offen), Konsole, Portal und Laravel
-kamen von selbst; das WLAN ist für alle Benutzer freigegeben, Passwort systemweit gespeichert.
+Nach einem Neustart kommen Minecraft (Startprüfung OK, Port offen), Konsole und Portal von selbst. Hängt der
+Server am WLAN, die Verbindung für alle Benutzer freigeben und das Passwort systemweit speichern, sonst
+verbindet er sich erst nach einer Anmeldung.

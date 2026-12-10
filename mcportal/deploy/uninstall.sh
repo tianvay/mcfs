@@ -21,7 +21,10 @@ rm -f /etc/systemd/system/mcportal.service \
       /etc/systemd/system/mcportal-update-apply.service /etc/systemd/system/mcportal-update-rollback.service
 systemctl daemon-reload
 rm -f /etc/polkit-1/rules.d/50-mcportal.rules
-ufw status numbered 2>/dev/null | grep -q mcportal && ufw delete allow from "${LAN_CIDR:-192.168.178.0/24}" to any port 8080 proto tcp || true
+# the rule carries the comment 'mcportal' (install.sh); delete it by number, whatever network it allows
+while n="$(ufw status numbered 2>/dev/null | sed -n 's/^\[ *\([0-9]*\)\].*# mcportal *$/\1/p' | head -n 1)"; [[ -n "$n" ]]; do
+  ufw --force delete "$n" >/dev/null || break
+done
 
 if [[ -f /var/lib/mcportal/acl-added.txt ]]; then
   while read -r p; do

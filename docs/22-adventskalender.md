@@ -139,14 +139,14 @@ tragen die Modul-ID (`mcfs_hol:<id>:<Name>`, `"holiday":"<id>"`), das Portal hä
 
 ## Installieren
 
-Der Code liegt nach `scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/` (Entwicklungsrechner) auf dem Server.
+Den neuen Stand holt `git -C ~/mcfs pull` auf den Server.
 Dann auf dem Server (`ssh <benutzer>@<server-ip>`): erst das Portal, dann das Shop-Upgrade ohne Neustart, dann das neue
 Pack mit einem Neustart. Niemand darf online sein:
 
 ```bash
-sudo bash ~/mcportal-src/deploy/install.sh
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop apply
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_holidays apply
+sudo bash ~/mcfs/mcportal/deploy/install.sh
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_holidays apply
 ```
 
 Zum Ausprobieren vor dem 1.12. an der Server-Konsole bzw. über das Portal: `scriptevent mcfs:holiday date 2026-12-01`
@@ -165,6 +165,6 @@ Zum Ausprobieren vor dem 1.12. an der Server-Konsole bzw. über das Portal: `scr
    bzw. `…_pre_mcportal_shop/` an (Pack-Liste und vorige Pack-Version), `install.sh`
    `/var/lib/mcportal/backups/<zeit>_pre_portal_install/`.
 5. **Rückweg:** im Portal ausschalten (Tab „Funktionen“) oder
-   `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_holidays rollback`, der Shop ebenso mit
+   `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_holidays rollback`, der Shop ebenso mit
    `… mcportal_shop rollback`. Verschenkte Gegenstände sind normale Minecraft-Gegenstände und bleiben, die
    Türchen-Stände bleiben als ungenutzter Eintrag in der Welt.

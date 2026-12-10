@@ -136,19 +136,19 @@ nicht für Operatoren.
 4. **Backup:** `world-pack.sh` legt `<Home des Minecraft-Nutzers>/mcportal-backups/<zeit>_pre_mcportal_shop*/` an,
    `install.sh` `/var/lib/mcportal/backups/<zeit>_pre_portal_install/`.
 5. **Rückgängig:** im Portal ausschalten (Tab „Funktionen“) oder
-   `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop rollback` (danach das Grafik-Pack genauso).
+   `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop rollback` (danach das Grafik-Pack genauso).
    Gekaufte Werkzeuge verschwinden dann; die Kontostände bleiben als ungenutzter Eintrag in der Welt.
 
 Auf einem laufenden Server installieren, wenn niemand spielt (erst das Portal, dann die Packs mit einem Neustart):
 
 ```bash
-sudo bash ~/mcportal-src/deploy/install.sh
+sudo bash ~/mcfs/mcportal/deploy/install.sh
 ```
 
 ```bash
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop_rp apply
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop_rp apply
 ```
 
 ```bash
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop apply
 ```

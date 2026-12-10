@@ -102,9 +102,9 @@ Auf einem laufenden Server (niemand online; erst das Portal, dann das Grafik-Pac
 Verhaltenspack mit einem Neustart):
 
 ```bash
-sudo bash ~/mcportal-src/deploy/install.sh
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_xmas_rp apply
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_xmas apply
+sudo bash ~/mcfs/mcportal/deploy/install.sh
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_xmas_rp apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_xmas apply
 ```
 
 ## Sicherung
@@ -115,5 +115,5 @@ sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_xmas apply
 ## Rückweg
 
 Im Portal die Funktion „Weihnachtsdeko“ ausschalten (Neustart) – gesetzte Lichterketten und Kränze verschwinden
-dabei. Von Hand: erst `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_xmas rollback`, dann
+dabei. Von Hand: erst `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_xmas rollback`, dann
 `… mcportal_xmas_rp rollback`.

@@ -35,7 +35,7 @@ und aus ihm wird die Regenbogenelytra.
 
 > **Seit 3.0.0 ohne Himmelswal.** Bis 2.9.4 zog ein Wal aus Blöcken durch die Reiche. Sein ständiges Weiterrücken
 > kostete zu viel Rechenzeit für schwache Server (ein Schritt pro Sekunde, auf einem Testserver 45 ms, auf einem
-> schwachen Laptop geschätzt das Vier- bis Fünffache). Er ist mit einem Schalter abgestellt (`WHALE = false` in `scripts/main.js`);
+> schwachen Server mit 2 Kernen geschätzt das Vier- bis Fünffache). Er ist mit einem Schalter abgestellt (`WHALE = false` in `scripts/main.js`);
 > seine Dateien, Blöcke und Tests liegen weiter im Pack. Die Abschnitte unten, die ihn beschreiben, gelten für
 > diesen abgeschalteten Teil.
 
@@ -109,7 +109,7 @@ Der Probelauf klärt, ob eigene Wesen
 - **Last (Testserver, 2026-12-02, eine Messung über je 60 s):** Server mit einem Spieler auf der Startinsel 6,2 % eines
   Kerns, mit 24 Wesen um ihn herum 7,7 % – also rund 1,5 Prozentpunkte für die volle Obergrenze. Hochgerechnet auf
   einen schwachen Server (Faktoren 2 bis 3,7) etwa 3 bis 6 Prozentpunkte, solange jemand oben ist; sonst nichts. Gemessen mit
-  `.claude/skills/mcfs-test-vm/scripts/vm-measure-fauna.sh`. **Nicht gemessen:** ein schwacher Server selbst und was das
+  einem eigenen Messscript. **Nicht gemessen:** ein schwacher Server selbst und was das
   Zeichnen auf den Geräten der Kinder kostet.
 - **Rückweg:** Packs 3.0.3 von `main` wieder einspielen; übrige Wesen mit `kill @e[family=mcfs_sky]` entfernen.
 
@@ -228,7 +228,7 @@ Wal-Fassung (Walbeobachter, Walbefreier, Walflüsterer) gibt es seit 3.0.0 nicht
 Geprüft am 1.12.2026 auf einem Testserver mit Bedrock 1.26.66.1:
 
 - **Eigene Dimensionen gehen ohne Experimente-Schalter**, über `dimensions/skybound.json` (Format 1.26.50). Die
-  Familienwelt muss dafür nichts Unumkehrbares einschalten.
+  Welt muss dafür nichts Unumkehrbares einschalten.
 - **Bedrock erzeugt dort nichts.** Es gibt nur den Typ „leer“. Deshalb berechnet das Pack die Welt selbst
   (`scripts/gen.js`) und setzt sie beim ersten Start einmalig in die Welt. Die Größe ist damit frei wählbar; die
   Grenze ist der Inhalt, nicht die Technik.
@@ -416,7 +416,7 @@ cd ~/mcfs && sudo NO_RESTART=1 bash mcportal/deploy/world-pack.sh mcportal_skybo
 ## Sicherung und Rückweg
 
 - **Sicherung:** `world-pack.sh` sichert die Pack-Listen der Welt nach `<Home des Minecraft-Benutzers>/mcportal-backups/`.
-  Vor dem Einbau in die Familienwelt zusätzlich die ganze Welt sichern, denn die Dimension legt neue Daten in der
+  Vor dem Einbau in eine bestehende Welt zusätzlich die ganze Welt sichern, denn die Dimension legt neue Daten in der
   Welt an.
 - **Rückweg:** erst das Verhaltenspack, dann das Grafik-Pack zurückrollen:
 

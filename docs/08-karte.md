@@ -100,7 +100,7 @@ Jede Phase wird zuerst gegen Kopien der echten Welt und den Testserver (`~/bds-t
   `/var/lib/mcportal/map`.
 - Minecraft: nur die Konsolenbefehle `save hold` / `save query` / `save resume` während des Kopierens
   (wenige Sekunden). Keine Datei des Servers oder der Welt wird geschrieben.
-- Keine neuen Ports, Pakete, Units oder Rechte; keine Änderungen an Laravel oder am Webserver.
+- Keine neuen Ports, Pakete, Units oder Rechte; keine Änderungen an anderen Diensten oder an einem Webserver.
 - **Sicherung gegen hängendes `save hold`:** `save resume` im `finally`; Markierungsdatei
   `/var/lib/mcportal/map/save-hold.active` → beim nächsten Portal-Start wird `save resume` nachgeholt.
 - **Rückweg:** vorherige Portal-Version per Install-Backup zurück, `/var/lib/mcportal/map` löschen.

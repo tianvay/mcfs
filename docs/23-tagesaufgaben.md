@@ -234,20 +234,20 @@ Das Erfolge-Pack kann zusätzlich auf `mcfs:daily_news` hören: „Fleißig“ (
 
 ## Installieren
 
-Der Code kommt mit `scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/` (Entwicklungsrechner) auf den Server.
+Den neuen Stand holt `git -C ~/mcfs pull` auf den Server.
 Dann auf dem Server (`ssh <benutzer>@<server-ip>`), wenn niemand online ist: erst das Portal, dann der Shop ohne
 Neustart, dann das neue Pack mit einem Neustart.
 
 ```bash
-sudo bash ~/mcportal-src/deploy/install.sh
+sudo bash ~/mcfs/mcportal/deploy/install.sh
 ```
 
 ```bash
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop apply
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop apply
 ```
 
 ```bash
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_daily apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_daily apply
 ```
 
 Zum Ausprobieren an der Server-Konsole bzw. über das Portal: `scriptevent mcfs:daily state`, ein Testdatum mit
@@ -269,6 +269,6 @@ Neue Server bekommen das Pack über `provision/packs.list` (nach `mcportal_holid
    `…_pre_mcportal_shop/` an (Pack-Liste und vorige Pack-Version), `install.sh`
    `/var/lib/mcportal/backups/<zeit>_pre_portal_install/`.
 5. **Rückweg:** im Portal ausschalten (Tab „Funktionen“) oder
-   `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_daily rollback`, der Shop ebenso mit
+   `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_daily rollback`, der Shop ebenso mit
    `… mcportal_shop rollback`. Verdiente Sterntaler bleiben, die Aufgaben-Stände bleiben als ungenutzter Eintrag in
    der Welt.

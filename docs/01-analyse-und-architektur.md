@@ -1,70 +1,45 @@
-# Minecraft Family Portal – Analyse & Architekturvorschlag
+# Minecraft Family Portal – Architektur & Rechtekonzept
 
-Stand: 2026-10-25 · Server `<server>` / `<server-ip>` · Analyse rein lesend (Rohdaten: `analyse/report.txt`)
+Diese Seite beschreibt, wie Portal und Minecraft-Server zusammenspielen, welche Rechte das Portal bekommt und
+welche Änderungen die Installation dafür macht (M1–M3, S1–S5).
 
 ---
 
-## 1. Ist-Zustand Minecraft Bedrock
+## 1. Ausgangslage
+
+Das Portal ist für einen Bedrock Dedicated Server unter Linux gebaut, der als **systemd-Dienst**
+`minecraft-bedrock.service` läuft. Auf demselben Rechner dürfen andere Dienste laufen, etwa eine Webanwendung auf
+Port 80 oder eine Datenbank. Das Portal darf sie weder stören noch Zugriff auf ihre Dateien bekommen.
+
+Ein frischer Server wird mit `provision/setup.sh --install` komplett eingerichtet
+([Installation](15-installation.md)). Die Scripts unter `deploy/` funktionieren aber auch mit einem schon
+vorhandenen Server: Sie lesen Ordner und Benutzer aus der Unit, statt sie vorauszusetzen.
+
+### Was Bedrock mitbringt und was fehlt
 
 | Punkt | Befund |
 |---|---|
-| Installationsverzeichnis | `/home/<benutzer>/Downloads/bedrock-server-1.21.51.02` |
-| **Tatsächliche Version** | **1.26.51.1** (laut Server-Log beim Start). Der Verzeichnisname „1.21.51.02“ ist veraltet – am 20.09.2026 wurde ein neues Zip (`bedrock-server.zip`) über die alte Installation entpackt. |
-| Vorherige Version | 1.21.124.2 (letzter Start mit dieser Version: 20.09.2026 13:16) |
-| Letztes Update | 20.09.2026 ~13:20 (erster Start mit 1.26.51.1) |
-| Startmechanismus | **systemd**: `/etc/systemd/system/minecraft-bedrock.service`, `User=<benutzer>`, `Restart=on-failure` |
-| Autostart | ja (`enabled`, `WantedBy=multi-user.target`) |
-| Läuft seit | 20.09.2026 14:05:29 (PID 114914, ~35 Tage) |
-| Konsole (stdin) | **`/dev/null`** → aktuell können **keine Befehle** an den Server geschickt werden (kein `list`, kein `save`, kein sauberes `stop`). |
-| Logausgabe | systemd-Journal (`journalctl -u minecraft-bedrock`), persistent seit 17.12.2024 |
-| Welt | `worlds/Bedrock level` (104 MB) |
-| Netzwerk | `transport=nethernet`, Port 19132 (TCP), LAN-Sichtbarkeit an |
-| Allowlist | `allowlist.json` – 3 Einträge: `Steve`, `Alex`, `Sunny` (Letzterer ohne XUID = noch nie verbunden, normal) |
-| ⚠ Allowlist-Besitzer | **`root:root`, Modus 664** – der Minecraft-Prozess (läuft als `<benutzer>`) kann die Datei **nicht** schreiben. In-Game-/Konsolenbefehle `allowlist add/remove` würden nicht dauerhaft gespeichert. |
-| Operatoren | `permissions.json`: XUIDs von `Steve` und `Alex` = operator |
-| `allow-list` in server.properties | `true` |
-| Weitere Startmechanismen | keine (kein cron, kein screen/tmux, kein rc.local, kein Autostart-Script) |
+| Steuerung von außen | Bedrock hat **kein RCON**. Das UDP-Query-Protokoll fällt mit `transport=nethernet` praktisch weg. |
+| Konsole | Befehle nimmt der Server nur über **stdin** an. Eine einfache systemd-Unit hängt stdin an `/dev/null`: dann gibt es weder `list` noch `save` noch ein sauberes `stop`. |
+| Log | Der Server schreibt nach stdout, systemd legt es im Journal ab (`journalctl -u minecraft-bedrock`). |
+| Spieler online | `Player connected: <Name>, xuid: …` / `Player disconnected: …` im Log als Echtzeit-Ereignisse; der Konsolenbefehl `list` als maßgebliche Gegenprobe (braucht die Konsole, siehe M2). |
+| Allowlist, Operatoren | `allowlist.json` und `permissions.json` im Serverordner. Der Server muss `allowlist.json` selbst schreiben können, sonst gehen `allowlist add/remove` beim Neustart verloren (siehe M1). |
 
-**Spieler-Erkennung:** Bedrock hat **kein RCON**. Das klassische UDP-Query-Protokoll fällt mit `transport=nethernet` praktisch weg. Robuste offizielle Quellen sind:
-1. Server-Log (Journal): `Player connected: <Name>, xuid: …` / `Player disconnected: …` → Echtzeit-Ereignisse.
-2. Konsolenbefehl `list` → maßgebliche Gegenprobe (benötigt stdin-Zugang, siehe Änderung M2).
+### Folgen für das Portal
 
-**Sonstige Beobachtungen (werden NICHT geändert, nur zur Kenntnis):**
-- Verzeichnis `Downloads/` und Serververzeichnis haben Modus **777** (für jeden lokalen Benutzer beschreibbar).
-- Im Serververzeichnis liegen Altlasten: `bedrock-server.zip` (95 MB), `xampp-linux-x64-8.2.12-0-installer.run` (160 MB), `wget-log*`.
-
-## 2. Ist-Zustand Laravel & Umgebung
-
-| Punkt | Befund |
-|---|---|
-| Laravel-Projekt (aktiv) | `/var/www/html/webapp` (Owner `<benutzer>:<benutzer>`), DocumentRoot `…/public` |
-| Zweite Kopie | `/opt/lampp/htdocs/webapp` (nicht als DocumentRoot aktiv) |
-| Webserver | **XAMPP-Apache** (`xampp.service`, läuft als root, `/opt/lampp`) |
-| Datenbank | XAMPP-MySQL/MariaDB auf Port 3306 |
-| System-Apache (`apache2`) | disabled / failed – unbenutzt |
-| nginx, php-fpm, Docker, Supervisor | nicht vorhanden |
-| PHP / Composer | 8.3.6 (CLI) / 2.7.1 |
-| Node.js / npm | 18.19.1 / 9.2.0 |
-| Python | 3.12.3 – **`python3-venv` fehlt** (kein `ensurepip`) |
-| Hilfsscript | `~/bin/webapp-update` (gehört zur Webanwendung, wird nicht angefasst) |
-| Firewall | **ufw aktiv** (Regeln ohne sudo nicht lesbar) |
-| RAM / CPU / Disk | 3,7 GB (davon ~2 GB frei, 1,3 GB Swap belegt) / 2 Kerne / 81 GB frei |
-
-**Belegte TCP-Ports:** 21 (FTP, XAMPP), 22 (SSH), 53 (lokal DNS), 80/443 (XAMPP-Apache → Laravel), 139/445 (Samba), 631 (CUPS, lokal), 3306 (MySQL), 19132 (Minecraft).
-**Port 8080 ist frei** und kommt in keiner Apache-/XAMPP-Konfiguration vor.
-
-**Konfliktbewertung:** Keine Konflikte, wenn das Portal
+Keine Konflikte mit anderen Diensten, wenn das Portal
 - einen eigenen Prozess auf Port 8080 nutzt (kein Apache-vHost, kein Reverse-Proxy),
-- **nicht** PHP/Composer/Node verwendet (keine gemeinsamen Abhängigkeiten),
-- **keine** Datenbank braucht (MySQL bleibt unberührt),
-- unter einem **eigenen Linux-Benutzer** läuft. Wichtig: Läuft das Portal als `<benutzer>`, hätte es automatisch Schreibrechte auf das Laravel-Projekt (`webapp` gehört `<benutzer>`, `storage/` ist 775). Deshalb eigener Benutzer.
+- **nicht** PHP, Composer oder Node verwendet (keine gemeinsamen Abhängigkeiten),
+- **keine** Datenbank braucht,
+- unter einem **eigenen Linux-Benutzer** läuft. Liefe es unter dem Benutzer, dem auch andere Projekte gehören,
+  hätte es automatisch Schreibrechte darauf.
 
 ---
 
-## 3. Architekturvorschlag
+## 2. Architektur
 
 ### Technik
-- **Python 3.12 (System) + venv** – kein Eingriff in PHP/Node/XAMPP.
+- **Python 3 (System) + venv** – kein Eingriff in andere Laufzeitumgebungen.
 - **FastAPI + Uvicorn** (im venv, nicht global): API + Auslieferung der Web-UI.
 - **Server-Sent Events (SSE)** für Live-Status, Spielerliste und Konsole (einfacher und robuster als WebSocket, ideal für „Server → Browser“).
 - **Frontend:** reines HTML/CSS/JavaScript, kein Build-Schritt, mobil-first.
@@ -75,13 +50,13 @@ Stand: 2026-10-25 · Server `<server>` / `<server-ip>` · Analyse rein lesend (R
 ```text
 mcportal (eigener systemd-Dienst, User "mcportal", Port 8080)
 │
-├── web/                   UI (Dashboard, Whitelist, Server, später Konsole/Backups)
+├── web/                   UI (Übersicht, Whitelist, Server, Konsole, Sicherungen …)
 ├── api/                   FastAPI-Routen, SSE-Stream, Eingabevalidierung
 ├── services/
 │   ├── MinecraftService   Status, Spieler, start/stop/restart, sendCommand (nur Allowlist an Befehlen)
 │   ├── AllowlistService   lesen, hinzufügen, entfernen (Backup + atomares Schreiben)
-│   ├── BackupService      (Phase 2)
-│   └── UpdateService      (Phase 3)
+│   ├── BackupService
+│   └── UpdateService      siehe Update per Knopfdruck
 ├── adapters/bedrock/      ← einzige Stelle mit Bedrock-Wissen
 │   ├── systemd.py         systemctl start/stop/restart/show (feste Argumente, kein Shell)
 │   ├── journal.py         Log lesen & folgen, Player connected/disconnected, Version
@@ -92,94 +67,90 @@ mcportal (eigener systemd-Dienst, User "mcportal", Port 8080)
 
 Ändert sich später Pfad, Version oder Startmechanismus, wird nur `adapters/bedrock` bzw. die Konfiguration angepasst.
 
-### Verzeichnisse (alle außerhalb von Laravel und außerhalb des Minecraft-Verzeichnisses)
+### Verzeichnisse (außerhalb des Minecraft-Ordners und fremder Projekte)
 
 ```text
 /opt/mcportal/            Programmcode + venv          (root:root, nur lesbar für mcportal)
 /etc/mcportal/config.toml Konfiguration                (root:mcportal, 640)
 /var/lib/mcportal/        Daten: audit.jsonl, backups/ (mcportal)
-    └── backups/2026-10-25_14-30_pre_allowlist/ …
+    └── backups/<Zeit>_pre_allowlist/ …
 ```
 
 ### Sicherheit & Rechte
 
 | Was | Wie | Warum so |
 |---|---|---|
-| Portal-Prozess | System-User `mcportal`, ohne Login-Shell, ohne sudo | minimale Rechte, kein Zugriff auf Laravel |
-| Start/Stop/Restart | **polkit-Regel**: `mcportal` darf *ausschließlich* `start/stop/restart` von `minecraft-bedrock.service` | kein `sudo`, kein Shell-Aufruf, genau eine Unit |
+| Portal-Prozess | System-User `mcportal`, ohne Login-Shell, ohne sudo | minimale Rechte, kein Zugriff auf andere Projekte |
+| Start/Stop/Restart | **polkit-Regel**: `mcportal` darf *ausschließlich* `start/stop/restart` von `minecraft-bedrock.service` (und den eigenen Helfer-Units) | kein `sudo`, kein Shell-Aufruf, genau benannte Units |
 | Logs lesen | `mcportal` in Gruppe `systemd-journal` | offizieller Weg zum Journal-Lesen (Nebenwirkung: darf das gesamte System-Journal lesen, nicht schreiben) |
-| Dateizugriff Minecraft | **ACLs** nur auf das Minecraft-Verzeichnis + „Durchgangsrecht“ (x) auf `/home/<benutzer>` und `~/Downloads` | `mcportal` sieht keine anderen Dateien in `/home/<benutzer>`; Laravel bleibt unerreichbar |
+| Dateizugriff Minecraft | **ACLs** nur auf den Minecraft-Ordner + „Durchgangsrecht“ (x) auf die Ordner darüber, wo es fehlt | `mcportal` sieht keine anderen Dateien in diesen Ordnern |
 | Konsolenbefehle | nur feste Befehlsliste (`list`, `save hold/query/resume`, `say <Text>`, `allowlist …`), Spielernamen per Regex geprüft | keine beliebigen Befehle aus User-Input |
 | Prozessaufrufe | immer `subprocess` mit Argumentliste, nie `shell=True` | keine Shell-Injection |
-| Zugang | nur LAN: ufw-Regel 8080 nur für `<heimnetz>/24` | |
-
-Optional (empfohlen): einfacher PIN/Passwort-Schutz für Start/Stop/Whitelist, damit Kinder im WLAN nicht versehentlich den Server stoppen. Lesender Zugriff (Dashboard) bleibt ohne Login.
+| Zugang | nur aus dem lokalen Netz: ist ufw aktiv, gibt eine Regel Port 8080 nur für das Netz der Standardroute frei (`LAN_CIDR`, z. B. `192.168.1.0/24`) | |
+| Schreibende Aktionen | Admin-Anmeldung mit Passwort; lesender Zugriff (Übersicht) ohne Login | niemand im WLAN stoppt den Server aus Versehen |
 
 ---
 
-## 4. Notwendige Änderungen
+## 3. Änderungen bei der Installation
 
-### 4a. Am Minecraft-Server (M1–M3)
+### 3a. Am Minecraft-Server (M1–M3)
 
 **M1 – Besitzer von `allowlist.json` korrigieren**
-1. *Was:* `root:root` → `<benutzer>:<benutzer>` (Inhalt bleibt unverändert).
-2. *Warum:* Der Server (läuft als `<benutzer>`) muss die Datei bei `allowlist add/remove` speichern können; aktuell würde das scheitern.
+1. *Was:* Gehört `allowlist.json` nicht dem Benutzer der Unit (etwa `root`, weil die Datei von Hand angelegt
+   wurde), wird der Besitzer auf diesen Benutzer gesetzt. Der Inhalt bleibt unverändert. Bei einer Installation mit
+   `setup.sh --install` passt der Besitzer schon, dann passiert nichts.
+2. *Warum:* Der Server muss die Datei bei `allowlist add/remove` speichern können.
 3. *Dateien:* `…/allowlist.json`
-4. *Backup:* `cp -a allowlist.json /var/lib/mcportal/backups/<zeit>_pre_portal_install/` (plus Gesamtsicherung, s. u.)
-5. *Rückgängig:* `sudo chown root:root allowlist.json`
+4. *Backup:* `install.sh` hält den bisherigen Besitzer in `/var/lib/mcportal/backups/<Zeit>_pre_portal_install/allowlist-owner-before.txt` fest (plus Gesamtsicherung, s. u.).
+5. *Rückgängig:* `sudo chown <alter Besitzer> allowlist.json` (der Befehl steht in der Ausgabe von `install.sh`).
 
-**M2 – Konsole & sauberes Stoppen (systemd-Ergänzung, Originaldatei bleibt unverändert)**
+**M2 – Konsole & sauberes Stoppen (systemd-Ergänzung, Haupt-Unit bleibt unverändert)**
 1. *Was:* Neue Datei `minecraft-bedrock.socket` stellt eine Befehls-FIFO `/run/minecraft-bedrock/console` bereit. Eine Ergänzungsdatei (Drop-in) verbindet diese FIFO mit stdin des Servers und setzt `ExecStop`, das `stop` in die Konsole schreibt und auf das saubere Beenden wartet (Timeout 60 s, danach normales SIGTERM durch systemd – **kein kill -9**).
 2. *Warum:* Ohne stdin gibt es weder `list` (Spielerliste), `save`-Befehle für Backups, eine Web-Konsole noch einen garantiert sauberen Stop mit Welt-Speicherung.
 3. *Dateien (neu):* `/etc/systemd/system/minecraft-bedrock.socket`, `/etc/systemd/system/minecraft-bedrock.service.d/10-portal.conf`. **`minecraft-bedrock.service` selbst wird nicht verändert.**
-4. *Backup:* Kopie der Original-Unit + vollständige Sicherung von Welt, Allowlist, permissions.json und server.properties vor dem Neustart.
-5. *Rückgängig:* beide Dateien löschen → `systemctl daemon-reload` → `systemctl restart minecraft-bedrock`. Danach ist exakt der heutige Zustand wiederhergestellt.
-- **Erfordert einen einmaligen Neustart des Minecraft-Servers (~10 s Ausfall)** – zu einem Zeitpunkt, an dem niemand spielt.
+4. *Backup:* Kopie der Haupt-Unit + Sicherung von Welt, Allowlist, permissions.json und server.properties vor dem Neustart.
+5. *Rückgängig:* `sudo bash ~/mcfs/mcportal/deploy/m2-console.sh rollback` (löscht beide Dateien, `daemon-reload`, Neustart).
+- Bei einem vorhandenen Server **einmaliger Neustart von Minecraft (~10 s Ausfall)**, zu einem Zeitpunkt, an dem niemand spielt. `setup.sh --install` richtet die Konsole gleich mit ein.
 
-**M3 – Leserechte für das Portal (ACL)**
-1. *Was:* `setfacl`: `mcportal` erhält rwx auf das Minecraft-Verzeichnis (inkl. Default-ACL für neue Dateien) und nur `x` (Durchgang, kein Auflisten) auf `/home/<benutzer>` und `/home/<benutzer>/Downloads`.
-2. *Warum:* Allowlist bearbeiten, Backups lesen, später Update – ohne dem Portal Zugriff auf den Rest von `<benutzer>` (inkl. Laravel) zu geben.
-3. *Dateien:* nur ACL-Metadaten, keine Inhalte.
-4. *Backup:* `getfacl -R` vorher in eine Datei sichern.
-5. *Rückgängig:* `setfacl -R -x u:mcportal <verzeichnis>` bzw. `setfacl --restore=<sicherung>`
+**M3 – Zugriffsrechte für das Portal (ACL)**
+1. *Was:* `setfacl`: `mcportal` erhält Lesen/Schreiben auf `allowlist.json`, `permissions.json` und die Pack-Listen der Welt, Lesezugriff auf den Serverordner (rekursiv mit Default-ACL für neue Dateien, nur wo er fehlt) und nur `x` (Durchgang, kein Auflisten) auf die Ordner darüber, wo es fehlt.
+2. *Warum:* Whitelist bearbeiten, Funktionen schalten, Karte und Seed lesen, Sicherung vor einem Update – ohne dem Portal Zugriff auf andere Dateien zu geben.
+3. *Dateien:* nur ACL-Metadaten, keine Inhalte. Jeder gesetzte Eintrag wird in `/var/lib/mcportal/acl-added.txt` festgehalten.
+4. *Backup:* `getfacl` vorher in die Installations-Sicherung.
+5. *Rückgängig:* `uninstall.sh` entfernt genau die Einträge aus `acl-added.txt`.
 
-### 4b. System (S1–S5) – kein Einfluss auf Laravel/XAMPP
+### 3b. System (S1–S5) – kein Einfluss auf andere Dienste
 
-| # | Änderung | Auswirkung auf Laravel | Rückgängig |
+| # | Änderung | Auswirkung auf andere Dienste | Rückgängig |
 |---|---|---|---|
-| S1 | `apt install python3-venv` (Ubuntu-Paket, nur Python-Zusatz) | keine – XAMPP bringt eigenes PHP/MySQL mit, System-PHP unberührt | `apt remove python3-venv` |
+| S1 | `apt install python3-venv` (Ubuntu-Paket, nur Python-Zusatz) | keine | `apt remove python3-venv` |
 | S2 | System-User `mcportal` anlegen (+ Gruppe `systemd-journal`) | keine | `userdel mcportal` |
 | S3 | polkit-Regel `/etc/polkit-1/rules.d/50-mcportal.rules` | keine | Datei löschen |
 | S4 | Dienst `/etc/systemd/system/mcportal.service`, Code in `/opt/mcportal`, Daten in `/var/lib/mcportal`, Konfig in `/etc/mcportal` | keine (eigener Prozess, eigener Port) | Dienst stoppen/deaktivieren, Verzeichnisse löschen |
-| S5 | `ufw allow from <heimnetz>/24 to any port 8080 proto tcp` | keine | `ufw delete …` |
+| S5 | nur wenn ufw aktiv ist: `ufw allow from <LAN_CIDR> to any port 8080 proto tcp` | keine | `ufw delete …` |
 
 Python-Pakete (`fastapi`, `uvicorn`) landen ausschließlich im venv unter `/opt/mcportal/venv`.
+Alles zusammen entfernt `sudo bash ~/mcfs/mcportal/deploy/uninstall.sh` (vorher den M2-Rollback).
 
 ---
 
-## 5. Installationsablauf (Phase 1)
+## 4. Ablauf von `deploy/install.sh`
 
 ```text
-1. Inspect   – erneut prüfen: Server läuft, Port 8080 frei, keine Spieler online
-2. Backup    – /var/lib/mcportal/backups/<zeit>_pre_portal_install/
-               (Welt, allowlist.json, permissions.json, server.properties, Unit-Datei, ACLs)
-3. Change    – S1–S5, M1, M3 (alles ohne Minecraft-Neustart)
-4. Validate  – systemd-analyze verify, Portal startet, Dashboard lädt, Laravel erreichbar (HTTP 200 auf Port 80)
-5. Change    – M2 (Socket + Drop-in), dann Minecraft-Neustart
-6. Verify    – Server „Server started.“ im Log, Port 19132 offen, `list` funktioniert, Welt geladen
-   Fehler?   → Drop-in/Socket entfernen, daemon-reload, Restart, Bericht
+1. Prüfen     – Unit gefunden, Minecraft-Ordner und allowlist.json gültig, Port 8080 frei.
+                Antwortet auf Port 80 schon ein Webserver, wird seine Antwort für den Vergleich am Ende gemerkt.
+2. Sichern    – /var/lib/mcportal/backups/<Zeit>_pre_portal_install/
+                (Welt, allowlist.json, permissions.json, server.properties, Unit-Datei, ACLs)
+3. Ändern     – S1–S5, M1, M3 (alles ohne Minecraft-Neustart)
+4. Prüfen     – Portal antwortet, Status lädt, Minecraft lief ohne Neustart weiter,
+                ein vorhandener Webserver auf Port 80 antwortet wie vorher
 ```
 
-Jeder Schritt mit sudo wird dir vorher als Befehl gezeigt; sudo-Befehle führst du selbst aus (oder gibst sie einzeln frei).
+M2 ist ein eigenes Script (`deploy/m2-console.sh apply`), weil es einen Neustart von Minecraft braucht.
+`install.sh` kann beliebig oft laufen; Code und Dienstdatei werden dabei aktualisiert.
 
-## 6. Phasen
+## 5. Weiter
 
-- **Phase 1 (MVP):** Dashboard (Status, Version, Uptime, letzter Start, letztes Update, Spieler online live per SSE, Anzahl Whitelist), Start/Stop/Restart, Allowlist anzeigen/hinzufügen/entfernen (mit Backup), Aktionsprotokoll. Mobil-tauglich von Anfang an.
-- **Phase 2:** Backup-System (manuell + automatisch, „keep last N“, Welt-Backup im laufenden Betrieb via `save hold/query/resume`), Web-Konsole mit Befehlsliste, Log-Ansicht.
-- **Phase 3:** Auto-Update. Versionsprüfung über die offizielle Download-API von minecraft.net (`serverBedrockLinux`), Download nur von `minecraft.net`-Hosts, Prüfung des Zips (Integrität, erwartete Dateien – Mojang veröffentlicht leider keine Prüfsummen), Update **in ein neues Verzeichnis** statt Überschreiben, Übernahme von Welt/Allowlist/permissions/server.properties, Umschalten, Gesundheitscheck, automatischer Rollback auf das alte Verzeichnis bei Fehler. Dabei schlage ich vor, die Installation nach `/opt/minecraft-bedrock/` (versionierte Unterordner) umzuziehen – das entscheiden wir separat vor Phase 3.
-
-## 7. Offene Entscheidungen
-
-1. Freigabe von S1–S5 und M1–M3 wie beschrieben.
-2. Zeitpunkt für den einmaligen Minecraft-Neustart (M2).
-3. PIN-Schutz für schreibende Aktionen: ja/nein.
+- Update per Knopfdruck mit Sicherung und Rückweg: [02-update-per-knopfdruck.md](02-update-per-knopfdruck.md)
+- Aufbau unter `/opt/minecraft` mit eigenem Benutzer: [04-reproduzierbarer-aufbau.md](04-reproduzierbarer-aufbau.md)
+- Installation auf einem frischen Server: [15-installation.md](15-installation.md)

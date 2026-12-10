@@ -69,22 +69,22 @@ bringt das neue Design also mit.
 
 **Einen laufenden Server aktualisieren** – Minecraft läuft dabei weiter:
 
-1. Auf dem Entwicklungsrechner in PowerShell den neuen Stand auf den Server kopieren:
-
-   ```powershell
-   scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/
-   ```
-
-2. Auf dem Entwicklungsrechner per ssh auf den Server wechseln:
+1. Per ssh auf den Server wechseln:
 
    ```powershell
    ssh <benutzer>@<server-ip>
    ```
 
+2. Auf dem Server den neuen Stand holen:
+
+   ```bash
+   git -C ~/mcfs pull
+   ```
+
 3. Auf dem Server (in derselben ssh-Sitzung) das Portal neu installieren:
 
    ```bash
-   sudo bash ~/mcportal-src/deploy/install.sh
+   sudo bash ~/mcfs/mcportal/deploy/install.sh
    ```
 
 4. Am iPad oder Handy die Portalseite neu laden.
@@ -93,24 +93,20 @@ bringt das neue Design also mit.
 
 **Rückweg** zum Stand von M19:
 
-1. Auf dem Entwicklungsrechner in PowerShell die alten Web-Dateien zurückholen und auf den Server kopieren:
-
-   ```powershell
-   git checkout 3988f27 -- mcportal/app/web
-   ```
-
-   ```powershell
-   scp -r mcportal/. <benutzer>@<server-ip>:mcportal-src/
-   ```
-
-2. Auf den Server wechseln und neu installieren:
+1. Per ssh auf den Server wechseln:
 
    ```powershell
    ssh <benutzer>@<server-ip>
    ```
 
+2. Auf dem Server die alten Web-Dateien zurückholen und neu installieren:
+
    ```bash
-   sudo bash ~/mcportal-src/deploy/install.sh
+   git -C ~/mcfs checkout 3988f27 -- mcportal/app/web
+   ```
+
+   ```bash
+   sudo bash ~/mcfs/mcportal/deploy/install.sh
    ```
 
 Die Dateien `skin.js` und `skin-init.js` dürfen liegen bleiben, die alte Seite lädt sie nicht.

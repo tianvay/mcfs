@@ -237,5 +237,5 @@ Am 2026-11-06 in einer Wegwerf-VM (frisches Ubuntu 24.04, WSL2), nach `setup.sh 
 Auf einem laufenden Server installieren (danach im Portal neu laden):
 
 ```bash
-sudo bash ~/mcportal-src/deploy/install.sh
+sudo bash ~/mcfs/mcportal/deploy/install.sh
 ```

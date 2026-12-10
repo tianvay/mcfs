@@ -351,7 +351,7 @@ Nach dem Start plant das Script die Stadt (in Node 0,4 s; im Spiel über viele T
 Tick) und setzt dann 420 Regionen von je 64 × 64 Blöcken, die dem Turm nächsten zuerst – zusammen rund 4,6 Mio.
 Blöcke. Betretbar ist die Stadt, sobald die neun Regionen um den Turm stehen. Der Fortschritt steht in der
 Welt-Eigenschaft `uw:built`; nach einem Neustart geht es dort weiter. Gemessen auf einem Testserver am 3.12.2026: Plan in 6 s, betretbar 5 s danach, alle 420 Regionen (609.747 Quader) in
-**191 s**, kein unbekannter Block. Auf einem schwachen Laptop (Blöcke setzen etwa 2-mal, Rechnen etwa 3,7-mal langsamer)
+**191 s**, kein unbekannter Block. Auf einem schwachen Server mit 2 Kernen (Blöcke setzen etwa 2-mal, Rechnen etwa 3,7-mal langsamer)
 ist mit rund 7 bis 12 Minuten zu rechnen (geschätzt).
 
 Im Spiel angesehen (Testserver, 3.12.2026): Uhrturm, Galerie, Alleen, Häuser, das Zahnrad der Gießerei, Straßenlaternen
@@ -544,8 +544,8 @@ Log-Zeilen: `[mcportal-uhrwerk] {"v":1,…}` – `started`, `city: planned`, `bu
 Auf einem bestehenden Server:
 
 ```bash
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_uhrwerk_rp apply
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_uhrwerk apply
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_uhrwerk_rp apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_uhrwerk apply
 ```
 
 Danach im Portal einschalten (oder `ENABLE=1` vor beide Befehle setzen).
@@ -564,6 +564,6 @@ sudo tar -C /opt/minecraft/bedrock -czf /opt/minecraft/mcportal-backups/vor-uhrw
 
 - Ausschalten: Portal → „Funktionen“ → „Uhrwerkstadt“ aus, Neustart. Die Dimension bleibt in der Welt liegen, ist
   aber nicht mehr erreichbar; die Oberwelt ist nicht berührt.
-- Von Hand: `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_uhrwerk rollback`, dann dasselbe mit
+- Von Hand: `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_uhrwerk rollback`, dann dasselbe mit
   `mcportal_uhrwerk_rp`.
 - Ganz weg, einschließlich der Dimension: die Sicherung der Welt von vor dem ersten Einschalten zurückspielen.

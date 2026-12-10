@@ -13,15 +13,15 @@
 #   "Family and Friends", "FAF", random seed, 10; without a terminal these defaults apply), steps 1-5 as --prepare, main unit +
 #   console socket, deploy/install.sh (portal, start check, public IP, update helpers), firewall ports, no suspend,
 #   first start (the world is created now), game rules, verify.sh. No probe copy: the real start is checked the
-#   same way (start check, every pack reports, no script errors). Laptop-only tweaks of the family server
+#   same way (start check, every pack reports, no script errors). Tweaks that only fit single machines
 #   (WLAN power saving, fixed IP, router port forwarding) are NOT part of it.
 #   Re-running is safe; an existing world is kept (seed and world name are then not asked again).
 #
 # KEEP THIS CURRENT: every new pack (packs.list), deploy script, unit, drop-in or system package that the family
-#   server gets must also be set up by --install - a fresh server has to end up exactly like the running one.
+#   server gets must also be set up by --install - a fresh server has to end up exactly like a running one.
 #
 # --prepare runs alongside the test server, without downtime:
-#   1. checks (root, tools, disk space, probe ports free, Laravel answer as reference)
+#   1. checks (root, tools, disk space, probe ports free, answer of a web server on port 80 as reference)
 #   2. system user MC_USER and MC_DIR (750, owned by MC_USER; nothing 777, nothing root)
 #   3. newest official server from minecraft.net (same checks as the portal's update button)
 #   4. server.properties = Mojang's file + provision/server.properties.overrides
@@ -30,7 +30,7 @@
 #      rules as
 #      runtime units mcportal-probe.* (/run, gone after a reboot): the start check must pass, every pack must
 #      report, no script errors, clean stop via "stop"; then the copy is deleted
-#   Does NOT touch the systemd units of the test server, the portal or Laravel.
+#   Does NOT touch the systemd units of the running server, the portal or other services.
 #
 # --switch (cut-over day, ~5 minutes without Minecraft; needs the real settings, not the example):
 #   1-6 as --prepare with the final settings (still without downtime), then
@@ -92,7 +92,7 @@ done
 [[ -n "$MODE" ]] || { echo "Aufruf: sudo bash $0 --prepare|--switch|--switch-back|--install [--conf DATEI] [--seed SEED] [--name SERVERNAME] [--world WELTNAME] [--players MAXSPIELER] [--import-players|--import-allowlist]"; exit 2; }
 [[ "$(id -u)" == 0 ]] || fail "Bitte mit sudo ausführen"
 
-laravel_code() { curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true; }
+web_code() { curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true; }
 players_online() { curl -s -m 5 "$PORTAL/api/status" | python3 -I -c 'import sys,json; print(len(json.load(sys.stdin)["players"]))'; }
 as_mc() { runuser -u "$MC_USER" -- "$@"; }
 # step numbers: --install runs the preparation as steps 3-7 of 12
@@ -398,7 +398,7 @@ do_switch() {
   # game rules live in the world, so they can only be set now that it exists (verify.sh checks them again)
   gamerules_apply /run/minecraft-bedrock/console "$UNIT" \
     || warn "Spielregeln nicht vollständig gesetzt – von Hand in der Konsole: gamerule <Regel> <Wert>"
-  bash "$HERE/verify.sh" --conf "$CONF" --laravel "$LARAVEL_BEFORE" || warn "verify.sh meldet Fehler (siehe oben)"
+  bash "$HERE/verify.sh" --conf "$CONF" --web "$WEB_BEFORE" || warn "verify.sh meldet Fehler (siehe oben)"
   printf '\n\033[1;32mUmgestellt.\033[0m Minecraft läuft aus %s als %s. Die Testinstallation liegt unverändert in %s.\n' \
     "$MC_DIR" "$MC_USER" "$old_dir"
   printf 'Zurück zur Testinstallation: sudo bash %s/setup.sh --switch-back\n' "$HERE"
@@ -676,8 +676,8 @@ if [[ "$MODE" == install ]]; then
   do_install
   exit 0
 fi
-LARAVEL_BEFORE="$(laravel_code)"
-info "Laravel: HTTP $LARAVEL_BEFORE auf Port 80 (Vergleichswert)"
+WEB_BEFORE="$(web_code)"
+[[ "$WEB_BEFORE" == 000 ]] || info "Webserver: HTTP $WEB_BEFORE auf Port 80 (Vergleichswert)"
 case "$MODE" in
   prepare)
     load_conf "$CONF"
@@ -695,11 +695,11 @@ case "$MODE" in
     ;;
   switch-back)
     do_switch_back
-    bash "$HERE/verify.sh" --laravel "$LARAVEL_BEFORE" || warn "verify.sh meldet Fehler (siehe oben)"
+    bash "$HERE/verify.sh" --web "$WEB_BEFORE" || warn "verify.sh meldet Fehler (siehe oben)"
     ;;
 esac
-LARAVEL_AFTER="$(laravel_code)"
-info "Laravel: HTTP $LARAVEL_AFTER (vorher $LARAVEL_BEFORE)"
-[[ "$LARAVEL_AFTER" == "$LARAVEL_BEFORE" ]] || warn "Laravel-Antwort hat sich geändert!"
+WEB_AFTER="$(web_code)"
+[[ "$WEB_AFTER" == 000 && "$WEB_BEFORE" == 000 ]] || info "Webserver: HTTP $WEB_AFTER auf Port 80 (vorher $WEB_BEFORE)"
+[[ "$WEB_AFTER" == "$WEB_BEFORE" ]] || warn "Antwort auf Port 80 hat sich geändert!"
 [[ "$MODE" == prepare ]] && printf '\n\033[1;32mVorbereitet.\033[0m %s ist bereit, die Welt entsteht erst beim Umstellen. Der Testserver läuft unverändert.\n' "$MC_DIR"
 exit 0

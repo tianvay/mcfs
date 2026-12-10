@@ -100,8 +100,8 @@ wird der Umbau vorgemerkt und erledigt, sobald jemand vorbeikommt – außer dor
 Installation (ein Neustart):
 
 ```bash
-NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_waypoints_rp apply
-bash ~/mcportal-src/deploy/world-pack.sh mcportal_waypoints apply
+NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_waypoints_rp apply
+bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_waypoints apply
 ```
 
 ## Getestet
@@ -120,14 +120,14 @@ bash ~/mcportal-src/deploy/world-pack.sh mcportal_waypoints apply
 - Getestet: 6 Node-Tests (u. a. Zugriffsregeln, Liste je Spieler); **mit einer Kopie der echten Welt** auf dem
   Testserver: beide vorhandenen Wegpunkte gelesen, „Dorf“ für Besitzer ja / Fremde nein / Operatoren ja,
   nach dem Freigeben auch für Fremde ja; Liste je Spieler korrekt.
-- Installation: `bash ~/mcportal-src/deploy/world-pack.sh mcportal_waypoints apply` (Upgrade 1.0.0 → 1.1.0, ein Neustart).
+- Installation: `bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_waypoints apply` (Upgrade 1.0.0 → 1.1.0, ein Neustart).
 
 ## Version 1.2.0: Ruinen (2026-10-26)
 
 - Beim Löschen: Diamantblock → Kohleblock, Laternen → Kupferlaternen; beim Abbauen des Diamanten nur die Laternen.
 - Getestet in der echten Engine (Testserver): beide Fälle Block für Block, umgebaute Laterne bleibt unangetastet,
   nicht geladener Bereich wird vorgemerkt; 7 Node-Tests.
-- Installation: `bash ~/mcportal-src/deploy/world-pack.sh mcportal_waypoints apply` (ein Neustart).
+- Installation: `bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_waypoints apply` (ein Neustart).
 
 ## Version 1.3.0: Anzeige im Portal (2026-10-26)
 
@@ -154,4 +154,4 @@ bash ~/mcportal-src/deploy/world-pack.sh mcportal_waypoints apply
   antwortet das Spiel mit dem richtigen Befehl, z. B. `/warp rename "Wegpunkt 1" <neuer Name>`.
 - Getestet: 8 Node-Tests (neu: Hinweis-Logik); Testserver lädt 1.4.0 ohne Script-Fehler. Antippen und
   Abbau-Schutz brauchen einen echten Spieler – im Spiel prüfen.
-- Installation: `bash ~/mcportal-src/deploy/world-pack.sh mcportal_waypoints apply` (ein Neustart, Backup davor).
+- Installation: `bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_waypoints apply` (ein Neustart, Backup davor).

@@ -58,5 +58,5 @@ selbst ändert sich nicht – nur das Aussehen.
 
 ## Rückweg
 
-`bash ~/mcportal-src/deploy/world-pack.sh <pack> rollback` für jedes der sechs Packs (Grafik-Pack und
+`bash ~/mcfs/mcportal/deploy/world-pack.sh <pack> rollback` für jedes der sechs Packs (Grafik-Pack und
 Verhaltenspack eines Paares zusammen), oder den Commit zurücknehmen und die Packs neu einspielen.

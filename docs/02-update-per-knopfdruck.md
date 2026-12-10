@@ -63,7 +63,7 @@ der Server läuft weiter bzw. wird wieder gestartet.
    Am Minecraft-Server selbst ändert die Installation nichts.
 4. **Backup:** install.sh sichert wie bisher vor jeder Installation (`*_pre_portal_install`,
    die letzten zwei werden behalten).
-5. **Rückgängig:** `sudo bash ~/mcportal-src/deploy/uninstall.sh` entfernt alles;
+5. **Rückgängig:** `sudo bash ~/mcfs/mcportal/deploy/uninstall.sh` entfernt alles;
    nur M4: die zwei Unit-Dateien und `/opt/mcportal/bin` löschen, `systemctl daemon-reload`
    und in `50-mcportal.rules` den Block für `mcportal-update-*` entfernen.
 

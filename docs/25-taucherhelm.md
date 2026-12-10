@@ -92,17 +92,17 @@ Er nutzt sich nicht ab, lässt sich nicht verzaubern und nicht reparieren. Herst
    Spielregel, kein `server.properties`-Wert. `provision/packs.list` enthält beide Packs schon, neue Server bekommen
    den Helm mit `setup.sh --install`. Spieler laden das Grafik-Pack beim nächsten Betreten neu herunter.
 4. **Backup:** `world-pack.sh` legt `<Home des Minecraft-Nutzers>/mcportal-backups/<zeit>_pre_mcportal_shop*/` an.
-5. **Rückgängig:** `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop rollback`, danach
-   `sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop_rp rollback`. Damit ist Shop 1.2.0 wieder da;
+5. **Rückgängig:** `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop rollback`, danach
+   `sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop_rp rollback`. Damit ist Shop 1.2.0 wieder da;
    gekaufte Taucherhelme verschwinden, die Sterntaler dafür bucht das Pack nicht zurück (bei Bedarf im Portal
    gutschreiben).
 
 Auf einem laufenden Server installieren, wenn niemand spielt (erst das Grafik-Pack ohne Neustart, dann der Shop mit Neustart):
 
 ```bash
-sudo NO_RESTART=1 bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop_rp apply
+sudo NO_RESTART=1 bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop_rp apply
 ```
 
 ```bash
-sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_shop apply
+sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_shop apply
 ```

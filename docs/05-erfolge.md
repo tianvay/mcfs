@@ -163,7 +163,7 @@ Ein Titel darf höchstens 24 Zeichen haben, sonst wird der ganze Erfolg verworfe
 2. **Warum:** eigene Erfolge mit Nachricht im Spiel.
 3. **Dateien:** nur diese zwei; `server.properties` bleibt unverändert (M5 hat die Log-Ausgabe schon eingeschaltet).
 4. **Backup:** `~/mcportal-backups/<zeit>_pre_mcportal_achievements/`
-5. **Rückgängig:** `bash ~/mcportal-src/deploy/world-pack.sh mcportal_achievements rollback`
+5. **Rückgängig:** `bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_achievements rollback`
    (Pack und Eintrag wieder raus; die gespeicherten Fortschrittsdaten bleiben ungenutzt in der Welt liegen).
 
 ## Getestet

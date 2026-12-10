@@ -31,7 +31,7 @@ Portal ändert sich nichts, das Format der Meldungen bleibt gleich (`"v":2`).
 Startzeile 2.0.1 und stellt sonst den alten Stand wieder her):
 
 ```bash
-git -C ~/mcfs pull && rsync -a ~/mcfs/mcportal/ ~/mcportal-src/ && sudo bash ~/mcportal-src/deploy/world-pack.sh mcportal_stats apply && sudo bash ~/mcportal-src/deploy/install.sh
+git -C ~/mcfs pull && rsync -a ~/mcfs/mcportal/ ~/mcfs/mcportal/ && sudo bash ~/mcfs/mcportal/deploy/world-pack.sh mcportal_stats apply && sudo bash ~/mcfs/mcportal/deploy/install.sh
 ```
 
 **Geprüft:** JavaScript-Syntax, Abgleich der Liste mit den deutschen Namen im Portal. Nicht geprüft: ein echter
@@ -63,7 +63,7 @@ Eigenschaft vorhanden ist. Werte zählen ab der Installation von 2.0; die Block-
    exakt der im Manifest entspricht.
 3. **Dateien:** nur diese zwei. `server.properties` bleibt unverändert.
 4. **Backup:** `~/mcportal-backups/<zeit>_pre_m6/` (alter Pack-Ordner + `world_behavior_packs.json`).
-5. **Rückgängig:** `bash ~/mcportal-src/deploy/m5-stats-pack.sh rollback-upgrade`. Meldet sich 2.0 nach
+5. **Rückgängig:** `bash ~/mcfs/mcportal/deploy/m5-stats-pack.sh rollback-upgrade`. Meldet sich 2.0 nach
    dem Neustart nicht, rollt das Script selbst zurück.
 
 ---
@@ -99,7 +99,7 @@ Spieler setzt/baut Block ab
 3. **Betroffene Dateien:** die drei oben genannten. Sonst nichts – im Probelauf geprüft.
 4. **Backup:** `~/mcportal-backups/<zeit>_pre_m5/` (server.properties, world_behavior_packs.json,
    Liste der Packs).
-5. **Rückgängig:** `bash ~/mcportal-src/deploy/m5-stats-pack.sh rollback` – stellt beide Dateien
+5. **Rückgängig:** `bash ~/mcfs/mcportal/deploy/m5-stats-pack.sh rollback` – stellt beide Dateien
    exakt wieder her, verschiebt das Pack in die Sicherung und startet Minecraft neu.
 
 Erfordert einen Minecraft-Neustart (~10 s), kein sudo.

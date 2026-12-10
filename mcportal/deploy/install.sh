@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Minecraft Family Portal - Installation Phase 1 (S1-S5, M1, M3)
 #
-#   sudo bash ~/mcportal-src/deploy/install.sh
+#   sudo bash ~/mcfs/mcportal/deploy/install.sh
 #
-# Does NOT restart Minecraft and does NOT touch other web servers. If something answers on port 80 (on the
-# family laptop: XAMPP/Laravel), its answer is compared before and after; on a fresh server nothing is shown.
+# Does NOT restart Minecraft and does NOT touch other web servers. If something answers on port 80 (another
+# web application on the same machine), its answer is compared before and after; on a fresh server nothing
+# is shown.
 # The console change (M2) is a separate script: deploy/m2-console.sh
 # Re-running is safe (idempotent); code and service file are updated.
 set -euo pipefail
 
 UNIT=minecraft-bedrock.service
 PORT=8080
-LAN_CIDR="${LAN_CIDR:-192.168.178.0/24}"
 APP=/opt/mcportal
 DATA=/var/lib/mcportal
 ETC=/etc/mcportal
@@ -26,6 +26,14 @@ confirm() { read -r -p "    $1 [j/N] " a; [[ "$a" =~ ^[jJyY]$ ]]; }
 
 [[ $EUID -eq 0 ]] || fail "Bitte mit sudo ausführen."
 
+# home network of the default route, e.g. 192.168.1.0/24 (only there the portal is reachable through ufw);
+# setup.sh passes it as LAN_CIDR
+if [[ -z "${LAN_CIDR:-}" ]]; then
+  dev="$(ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == "dev") {print $(i + 1); exit}}')"
+  [[ -n "$dev" ]] && LAN_CIDR="$(ip -4 -o addr show dev "$dev" | awk '{print $4; exit}' \
+    | python3 -I -c 'import ipaddress,sys; print(ipaddress.ip_interface(sys.stdin.read().strip()).network)' 2>/dev/null || true)"
+fi
+
 # ---------------------------------------------------------------- 1. Inspect
 step "1/9 Prüfungen"
 MC_DIR="$(systemctl show -p WorkingDirectory --value "$UNIT")"
@@ -37,10 +45,10 @@ python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$MC_DIR/allowlist.js
 if ss -Hltn "sport = :$PORT" | grep -q . && ! systemctl is-active -q mcportal; then
   fail "Port $PORT ist belegt"
 fi
-LARAVEL_BEFORE="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
+WEB_BEFORE="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
 info "Minecraft:  $MC_DIR (User $MC_USER, $(systemctl is-active "$UNIT"))"
-[[ "$LARAVEL_BEFORE" == 000 ]] || info "Webserver:  HTTP $LARAVEL_BEFORE auf Port 80 (wird am Ende verglichen)"
-info "Portal:     Port $PORT, LAN $LAN_CIDR"
+[[ "$WEB_BEFORE" == 000 ]] || info "Webserver:  HTTP $WEB_BEFORE auf Port 80 (wird am Ende verglichen)"
+info "Portal:     Port $PORT, LAN ${LAN_CIDR:-nicht erkannt}"
 
 # ---------------------------------------------------------------- 2. Backup
 step "2/9 Sicherung nach $BK"
@@ -229,7 +237,9 @@ systemctl restart mcportal.service
 
 # ---------------------------------------------------------------- S5
 step "9/9 Firewall"
-if ufw status 2>/dev/null | grep -q '^Status: active'; then
+if ufw status 2>/dev/null | grep -q '^Status: active' && [[ -z "${LAN_CIDR:-}" ]]; then
+  info "ufw aktiv, aber Heimnetz nicht erkannt - Regel fehlt: erneut mit LAN_CIDR=<netz>/<maske> ausfuehren"
+elif ufw status 2>/dev/null | grep -q '^Status: active'; then
   ufw allow from "$LAN_CIDR" to any port "$PORT" proto tcp comment 'mcportal' >/dev/null
   info "ufw: Port $PORT/tcp aus $LAN_CIDR erlaubt"
 else
@@ -246,10 +256,10 @@ done
 [[ -n "$ok" ]] || { journalctl -u mcportal -n 30 --no-pager; fail "Portal antwortet nicht (Log oben)"; }
 # only the fields everyone may see (whitelist, console ... need the admin login since 30.10.)
 info "Portal: $(curl -s "http://127.0.0.1:$PORT/api/status" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["status"], "| Version", d["version"], "| Spieler", len(d["players"]))')"
-LARAVEL_AFTER="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
-if [[ "$LARAVEL_BEFORE" != 000 ]]; then
-  info "Webserver: HTTP $LARAVEL_AFTER auf Port 80 (vorher $LARAVEL_BEFORE)"
-  [[ "$LARAVEL_AFTER" == "$LARAVEL_BEFORE" ]] || printf '    \033[1;33mWARNUNG: Antwort auf Port 80 hat sich geändert!\033[0m\n'
+WEB_AFTER="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
+if [[ "$WEB_BEFORE" != 000 ]]; then
+  info "Webserver: HTTP $WEB_AFTER auf Port 80 (vorher $WEB_BEFORE)"
+  [[ "$WEB_AFTER" == "$WEB_BEFORE" ]] || printf '    \033[1;33mWARNUNG: Antwort auf Port 80 hat sich geändert!\033[0m\n'
 fi
 info "Minecraft: $(systemctl is-active "$UNIT") (unverändert, kein Neustart)"
 

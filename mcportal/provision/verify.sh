@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 # Minecraft Family Portal - acceptance test of the installed server (read only, changes nothing).
 #
-#   sudo bash provision/verify.sh [--conf FILE] [--laravel HTTP-CODE]
+#   sudo bash provision/verify.sh [--conf FILE] [--web HTTP-CODE]
 #
 # Checks the installation the unit points to: both services, console, player port, every pack from packs.list
 # (installed version = repo version, reported at the last start, no script/content errors since then), portal and
-# update check, Laravel, rights (nothing world-writable, nothing root), portal access to the server files.
+# update check, another web server on port 80, rights (nothing world-writable, nothing root), portal access to
+# the server files.
 # --conf: also require that the unit points to MC_DIR/MC_USER from server.conf (after the cut-over).
-# --laravel: the HTTP code Laravel gave before (e.g. from setup.sh) - must be the same now.
+# --web: the HTTP code a web server on port 80 gave before (e.g. from setup.sh) - must be the same now;
+#   000 = nothing answered (fresh server), then the check is skipped. --laravel is the old name of --web.
 # Without sudo (as the Minecraft user) the root-only checks are skipped. Exit code 1 if anything failed.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 PORTAL=http://127.0.0.1:8080
 
-CONF_ARG="" LARAVEL_EXPECT=""
+CONF_ARG="" WEB_EXPECT=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --conf) CONF_ARG="${2:-}"; shift ;;
-    --laravel) LARAVEL_EXPECT="${2:-}"; shift ;;
-    *) echo "Aufruf: sudo bash $0 [--conf DATEI] [--laravel HTTP-CODE]"; exit 2 ;;
+    --web|--laravel) WEB_EXPECT="${2:-}"; shift ;;
+    *) echo "Aufruf: sudo bash $0 [--conf DATEI] [--web HTTP-CODE]"; exit 2 ;;
   esac
   shift
 done
@@ -148,12 +150,12 @@ else bad "Update-Prüfung fehlgeschlagen: $(tail -n 1 <<<"$LATEST")"; fi
 if STAND="$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d["commit"])==40; print(d["commit"][:7], "("+d["source"]+")")' /opt/mcportal/installed.json 2>/dev/null)"
 then ok "Installierter Stand bekannt: $STAND"
 else note "Installierter Stand unbekannt (/opt/mcportal/installed.json) – das Portal vergleicht nur die Packs mit GitHub"; fi
-LARAVEL="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
-if [[ -z "$LARAVEL_EXPECT" ]]; then
-  # only the family laptop has Laravel/XAMPP on port 80; on a fresh server nothing answers there
-  [[ "$LARAVEL" == 000 ]] || info "Laravel: HTTP $LARAVEL (Vergleich mit --laravel CODE)"
-elif [[ "$LARAVEL" == "$LARAVEL_EXPECT" ]]; then ok "Laravel antwortet wie vorher (HTTP $LARAVEL)"
-else bad "Laravel: HTTP $LARAVEL, vorher $LARAVEL_EXPECT"; fi
+WEB="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1/ || true)"
+if [[ -z "$WEB_EXPECT" || ( "$WEB_EXPECT" == 000 && "$WEB" == 000 ) ]]; then
+  # another web application may share the machine; on a fresh server nothing answers on port 80
+  [[ "$WEB" == 000 ]] || info "Webserver auf Port 80: HTTP $WEB (Vergleich mit --web CODE)"
+elif [[ "$WEB" == "$WEB_EXPECT" ]]; then ok "Webserver auf Port 80 antwortet wie vorher (HTTP $WEB)"
+else bad "Webserver auf Port 80: HTTP $WEB, vorher $WEB_EXPECT"; fi
 
 # ---------------------------------------------------------------------------
 step "Rechte"

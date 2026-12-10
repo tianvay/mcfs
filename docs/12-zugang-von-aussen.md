@@ -1,7 +1,7 @@
 # Zugang von außen (27.–30.10.2026)
 
 Ziel: Freunde spielen von außerhalb des Heimnetzes mit, auf jedem Gerät (PC, Konsole, Handy im Mobilfunknetz),
-ohne Bezahldienst. Portal (8080) und Laravel (80) bleiben nur im Heimnetz erreichbar.
+ohne Bezahldienst. Das Portal (8080) bleibt nur im Heimnetz erreichbar.
 
 ## Ergebnis
 
@@ -47,7 +47,7 @@ eine **feste IPv6-Adresse**.
 
 ## Einstellungen (Stand 30.10.)
 
-**Router** (bei einer Fritzbox: *Internet → Freigaben → Portfreigaben*; der Server hat eine feste IPv4 `<server-ip>`):
+**Router** (das Menü heißt meist „Portfreigaben“ oder „Port-Weiterleitung“; der Server braucht eine feste IPv4 `<server-ip>`):
 
 | Bezeichnung | Protokoll | Ports | IP-Version |
 |---|---|---|---|
@@ -58,7 +58,7 @@ eine **feste IPv6-Adresse**.
 
 - IPv6-Interface-ID des Geräts: `<Interface-ID>` (fest, siehe unten).
 - Kein „Exposed Host“, keine weiteren IPv6-Öffnungen.
-- Tipp: Viele Router lassen ihre Oberfläche aus dem Internet erreichen (bei der Fritzbox MyFRITZ!). Das hat mit
+- Tipp: Viele Router lassen ihre Oberfläche aus dem Internet erreichen (Fernzugriff). Das hat mit
   Minecraft nichts zu tun; abschalten, falls nicht gebraucht.
 
 **Server:**
@@ -81,5 +81,5 @@ eine **feste IPv6-Adresse**.
 Server hinzufügen: Adresse = `<öffentliche IPv4>`, Port `19132`. Die Whitelist gilt weiter, nur wer darauf steht,
 kommt hinein.
 
-Offen: ein Name statt der Zahl. Ein Name vom Router-Hersteller (z. B. MyFRITZ!) zeigt auf die IPv6 des Routers selbst (nicht des
-Servers). Ob Clients damit klarkommen, ist nicht getestet.
+Offen: ein Name statt der Zahl. Ein Name vom Router-Hersteller (dessen DynDNS-Dienst) zeigt oft auf die IPv6 des Routers selbst
+(nicht des Servers). Ob Clients damit klarkommen, ist nicht getestet.
