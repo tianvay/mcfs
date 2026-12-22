@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:kehrbesen",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_kehrbesen"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.kehrbesen"
+      },
+      "animations": {
+        "sweep": "animation.mcfs.hm.sweep"
+      },
+      "scripts": {
+        "animate": [
+          "sweep"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_kehrbesen"
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:moorschrat",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_moorschrat"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.moorschrat"
+      },
+      "animations": {
+        "lump": "animation.mcfs.hm.lump",
+        "look": "animation.mcfs.hm.look"
+      },
+      "scripts": {
+        "animate": [
+          "lump",
+          "look"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_moorschrat"
+      ]
+    }
+  }
+}

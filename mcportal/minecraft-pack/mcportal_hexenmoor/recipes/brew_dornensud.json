@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_brewing_mix": {
+    "description": {
+      "identifier": "mcfs:brew_dornensud"
+    },
+    "tags": [
+      "brewing_stand"
+    ],
+    "input": "mcfs:modriger_sud",
+    "reagent": "minecraft:sweet_berries",
+    "output": "mcfs:dornensud"
+  }
+}

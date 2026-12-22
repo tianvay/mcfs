@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mcfs:hexenhut",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mcfs_hexenhut",
+      "minecraft:display_name": {
+        "value": "Hexenhut"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.head",
+        "protection": 1
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_head",
+        "value": 15
+      }
+    }
+  }
+}

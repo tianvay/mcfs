@@ -1,0 +1,120 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:hexe",
+      "spawn_category": "creature",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mcfs_hexenmoor",
+          "witch_folk",
+          "hexe",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 2.4
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.18
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {
+        "always_show": true,
+        "allow_name_tag_renaming": false
+      },
+      "minecraft:home": {
+        "restriction_radius": 4,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 4,
+        "look_distance": 8.0,
+        "probability": 0.5
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.7,
+        "xz_dist": 3,
+        "y_dist": 1,
+        "interval": 300
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      }
+    },
+    "component_groups": {
+      "mcfs:v1": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "mcfs:v2": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "mcfs:v3": {
+        "minecraft:variant": {
+          "value": 3
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "set_home_position": {}
+      },
+      "mcfs:v1": {
+        "add": {
+          "component_groups": [
+            "mcfs:v1"
+          ]
+        }
+      },
+      "mcfs:v2": {
+        "add": {
+          "component_groups": [
+            "mcfs:v2"
+          ]
+        }
+      },
+      "mcfs:v3": {
+        "add": {
+          "component_groups": [
+            "mcfs:v3"
+          ]
+        }
+      }
+    }
+  }
+}

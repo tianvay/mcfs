@@ -1,0 +1,33 @@
+{
+  "resource_pack_name": "mcfs_hexenmoor",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "mcfs_modriger_sud": {
+      "textures": "textures/items/mcfs_modriger_sud"
+    },
+    "mcfs_dornensud": {
+      "textures": "textures/items/mcfs_dornensud"
+    },
+    "mcfs_bitterer_sud": {
+      "textures": "textures/items/mcfs_bitterer_sud"
+    },
+    "mcfs_glimmender_sud": {
+      "textures": "textures/items/mcfs_glimmender_sud"
+    },
+    "mcfs_leuchtender_sud": {
+      "textures": "textures/items/mcfs_leuchtender_sud"
+    },
+    "mcfs_hexenflug_trank": {
+      "textures": "textures/items/mcfs_hexenflug_trank"
+    },
+    "mcfs_hexenbesen": {
+      "textures": "textures/items/mcfs_hexenbesen"
+    },
+    "mcfs_uebungsbesen": {
+      "textures": "textures/items/mcfs_uebungsbesen"
+    },
+    "mcfs_hexenhut": {
+      "textures": "textures/items/mcfs_hexenhut"
+    }
+  }
+}

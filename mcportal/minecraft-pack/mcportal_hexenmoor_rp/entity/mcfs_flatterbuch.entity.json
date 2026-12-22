@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:flatterbuch",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_flatterbuch"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.flatterbuch"
+      },
+      "animations": {
+        "book": "animation.mcfs.hm.book"
+      },
+      "scripts": {
+        "animate": [
+          "book"
+        ],
+        "scale": "1.3"
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_flatterbuch"
+      ]
+    }
+  }
+}

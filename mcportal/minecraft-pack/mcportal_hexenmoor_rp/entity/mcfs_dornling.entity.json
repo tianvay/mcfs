@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:dornling",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_dornling"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.dornling"
+      },
+      "animations": {
+        "walk4": "animation.mcfs.hm.walk4"
+      },
+      "scripts": {
+        "animate": [
+          "walk4"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_dornling"
+      ]
+    }
+  }
+}

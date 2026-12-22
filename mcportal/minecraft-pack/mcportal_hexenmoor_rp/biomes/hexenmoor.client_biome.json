@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "mcfs:hexenmoor"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#130f24"
+      },
+      "minecraft:fog_appearance": {
+        "fog_identifier": "mcfs:hexenmoor"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#070d0c"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#3a4a36"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#36452f"
+      },
+      "minecraft:atmosphere_identifier": {
+        "atmosphere_identifier": "mcfs:hexenmoor_atmospherics"
+      }
+    }
+  }
+}

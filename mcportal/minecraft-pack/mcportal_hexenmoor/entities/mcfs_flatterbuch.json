@@ -1,0 +1,83 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:flatterbuch",
+      "spawn_category": "creature",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mcfs_hexenmoor",
+          "flatterbuch",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.5,
+        "height": 0.6
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:physics": {
+        "has_gravity": false
+      },
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.12
+      },
+      "minecraft:can_fly": {},
+      "minecraft:movement.hover": {},
+      "minecraft:navigation.hover": {
+        "can_path_over_water": true,
+        "can_sink": false,
+        "can_pass_doors": false,
+        "can_path_from_air": true,
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "avoid_sun": false
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:flying_speed": {
+        "value": 0.12
+      },
+      "minecraft:home": {
+        "restriction_radius": 8,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:behavior.random_hover": {
+        "priority": 6,
+        "xz_dist": 6,
+        "y_dist": 3,
+        "y_offset": 0,
+        "interval": 1,
+        "hover_height": {
+          "min": 2,
+          "max": 4
+        }
+      }
+    },
+    "component_groups": {},
+    "events": {
+      "minecraft:entity_spawned": {
+        "set_home_position": {}
+      }
+    }
+  }
+}

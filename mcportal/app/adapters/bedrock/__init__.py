@@ -80,6 +80,12 @@ class BedrockAdapter:
     def nordpol_reset_live(self, mode: str) -> None:
         console.send(self.fifo, commands.nordpol_reset(mode))
 
+    def hexenmoor_reset_live(self, mode: str) -> None:
+        console.send(self.fifo, commands.hexenmoor_reset(mode))
+
+    def hexenmoor_foes_live(self, on: bool) -> None:
+        console.send(self.fifo, commands.hexenmoor_foes(on))
+
     def achievement_titles_live(self, on: bool) -> None:
         console.send(self.fifo, commands.achievement_titles(on))
 

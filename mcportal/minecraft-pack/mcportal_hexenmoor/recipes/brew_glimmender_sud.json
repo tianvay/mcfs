@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_brewing_mix": {
+    "description": {
+      "identifier": "mcfs:brew_glimmender_sud"
+    },
+    "tags": [
+      "brewing_stand"
+    ],
+    "input": "mcfs:bitterer_sud",
+    "reagent": "minecraft:glow_berries",
+    "output": "mcfs:glimmender_sud"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:moorkatze",
+      "spawn_category": "creature",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mcfs_hexenmoor",
+          "cat",
+          "moorkatze",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 0.7
+      },
+      "minecraft:health": {
+        "value": 10,
+        "max": 10
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.3
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:nameable": {},
+      "minecraft:leashable": {
+        "presets": [
+          {
+            "soft_distance": 4.0,
+            "hard_distance": 6.0,
+            "max_distance": 10.0
+          }
+        ]
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 3,
+        "speed_multiplier": 1.0,
+        "items": [
+          "cod",
+          "salmon"
+        ],
+        "within_radius": 12
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.8,
+        "interval": 160
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 7,
+        "look_distance": 8.0,
+        "probability": 0.03
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      }
+    },
+    "component_groups": {
+      "mcfs:wild": {
+        "minecraft:despawn": {
+          "despawn_from_distance": {
+            "min_distance": 64,
+            "max_distance": 88
+          }
+        },
+        "minecraft:tameable": {
+          "probability": 0.5,
+          "tame_items": [
+            "cod",
+            "salmon"
+          ],
+          "tame_event": {
+            "event": "mcfs:on_tame",
+            "target": "self"
+          }
+        }
+      },
+      "mcfs:tame": {
+        "minecraft:is_tamed": {},
+        "minecraft:persistent": {},
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.2,
+          "start_distance": 6,
+          "stop_distance": 2,
+          "can_teleport": true
+        }
+      },
+      "mcfs:home": {
+        "minecraft:persistent": {},
+        "minecraft:home": {
+          "restriction_radius": 9,
+          "restriction_type": "random_movement"
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "mcfs:wild"
+          ]
+        }
+      },
+      "mcfs:on_tame": {
+        "remove": {
+          "component_groups": [
+            "mcfs:wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "mcfs:tame"
+          ]
+        }
+      },
+      "mcfs:home": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "mcfs:wild",
+                "mcfs:tame"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "mcfs:home"
+              ]
+            }
+          },
+          {
+            "set_home_position": {}
+          }
+        ]
+      }
+    }
+  }
+}

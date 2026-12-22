@@ -1,0 +1,85 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:kehrbesen",
+      "spawn_category": "creature",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mcfs_hexenmoor",
+          "kehrbesen",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.4,
+        "height": 1.4
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.22
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:behavior.avoid_mob_type": {
+        "priority": 2,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 2,
+            "walk_speed_multiplier": 1.3,
+            "sprint_speed_multiplier": 1.3
+          }
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:home": {
+        "restriction_radius": 10,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 5,
+        "speed_multiplier": 1.0,
+        "interval": 20,
+        "xz_dist": 8,
+        "y_dist": 1
+      }
+    },
+    "component_groups": {},
+    "events": {
+      "minecraft:entity_spawned": {
+        "set_home_position": {}
+      }
+    }
+  }
+}

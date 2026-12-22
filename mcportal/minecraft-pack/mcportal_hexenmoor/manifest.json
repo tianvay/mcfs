@@ -1,0 +1,18 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Family Portal Hexenmoor",
+    "description": "Hexenmoor: ein Moor in ewiger Dämmerung, in dessen Mitte die Oberhexe in einer riesigen Hütte auf Wurzelbeinen wohnt. Hin kommt, wer am Braustand in sieben Schritten den Hexenflug-Trank braut. Die fünf Sude auf dem Weg dorthin sind selbst gute Tränke.",
+    "uuid": "98d8ff82-6ab5-447e-9cc3-2723b9f72471",
+    "version": [0, 2, 2],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    { "type": "data", "uuid": "0f396814-a9e1-4d47-89b1-f836f7dc743e", "version": [0, 2, 2] },
+    { "type": "script", "language": "javascript", "uuid": "2e72d8d8-8efa-4a59-b0cf-dfeb6d546636", "version": [0, 2, 2], "entry": "scripts/main.js" }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "@SERVER_API@" },
+    { "uuid": "c181e035-3642-4b83-a34d-e899f7153979", "version": [0, 2, 2] }
+  ]
+}

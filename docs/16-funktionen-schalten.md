@@ -1,6 +1,6 @@
 # Funktionen ein- und ausschalten (Änderung M17)
 
-Stand: 2026-12-06 (Nordpol: Dimension, Zurücksetzen im Tab „Welt“ · Weihnachtsdeko; Rezepte mit einer wechselnden Zutat als eine Karte · Uhrwerkstadt: Federwerk-Stiefel, Erfolge und Zurücksetzen im Tab „Welt“ · Himmelswelt: zerbrochener Regenbogen, Regenbogenelytra, Erfolge, Himmelsbrief, Tagesaufgabe ergänzt; eigene Gegenstände im Tab „Spenden“, Himmelswelt zurücksetzen) · Portal: Tab „Funktionen“ · `app/services/packs.py`
+Stand: 2026-12-14 (Hexenmoor: Dimension, Wesen, Hexenprüfung, Erfolge, Zurücksetzen und Gegner-Schalter im Tab „Welt“ · Nordpol: Dimension, Zurücksetzen im Tab „Welt“ · Weihnachtsdeko; Rezepte mit einer wechselnden Zutat als eine Karte · Uhrwerkstadt: Federwerk-Stiefel, Erfolge und Zurücksetzen im Tab „Welt“ · Himmelswelt: zerbrochener Regenbogen, Regenbogenelytra, Erfolge, Himmelsbrief, Tagesaufgabe ergänzt; eigene Gegenstände im Tab „Spenden“, Himmelswelt zurücksetzen) · Portal: Tab „Funktionen“ · `app/services/packs.py`
 
 Jede Erweiterung des Servers lässt sich im Portal einzeln abschalten. Wer alles abschaltet, spielt reines
 Minecraft (Vanilla). Statistik und Erfolge können dabei an bleiben, sie bringen keine eigenen Gegenstände mit.
@@ -34,6 +34,7 @@ Tab **Funktionen**, für alle sichtbar:
 | Uhrwerkstadt | `mcportal_uhrwerk` + Grafik | dreizehn Blöcke (Dampf, Messingplatte, Nietenblech, Zifferblatt, Uhrzeiger, Zahnrad, zwei Kupferzahnräder, Uhrsockel, Uhrteil, Rohrpost-Röhre, Uhrwerktor-Rahmen, Uhrwerktor), Gegenstände Aufziehschlüssel und Federwerk-Stiefel (wirken in allen Welten), 23 eigene Wesen (`mcfs:uw_…`), Dimension `mcfs:uhrwerk` | **die eigenen Blöcke und Wesen der Stadt** (auch gezähmte Katzen) verschwinden, sobald Minecraft die Chunks ohne das Pack lädt, die Federwerk-Stiefel aus Inventaren und Truhen aller Welten; die Dimension bleibt in der Welt liegen, ist aber nicht mehr erreichbar ([Uhrwerkstadt](28-uhrwerkstadt.md)) |
 | Weihnachtsdeko | `mcportal_xmas` + Grafik | 38 Blöcke (Lichterketten in 18 Farben, dauerhaft und blinkend; Adventskranz, Türkranz) mit 38 Gegenständen zum Setzen | **gesetzte Lichterketten und Kränze werden gelöscht**, ebenso die Gegenstände im Inventar ([Weihnachtsdeko](30-weihnachtsdeko.md)) |
 | Nordpol | `mcportal_nordpol` + Grafik | Dimension `mcfs:nordpol`, Wesen Rentier (`mcfs:rentier`), Elf (`mcfs:elf`), Polarfuchs (`mcfs:polarfuchs`), Weihnachtsmann und Fundstück, Gegenstände Rentiersattel, Schneekugel und Weihnachtsmannhose (wirkt in allen Welten) | **Rentiere verschwinden** (auch gezähmte und gesattelte), sobald Minecraft ihre Chunks ohne das Pack lädt, ebenso Elfen, Polarfüchse und der Weihnachtsmann sowie Rentiersättel, Weihnachtsmannhosen und Schneekugeln aus Inventaren und Truhen. Das Land und alles dort Gebaute bleibt in der Welt, ist aber nicht mehr erreichbar; wer dort steht, landet in der Oberwelt. **Standardmäßig ausgeschaltet** ([Nordpol](32-nordpol.md)) |
+| Hexenmoor | `mcportal_hexenmoor` + Grafik | Dimension `mcfs:hexenmoor`, 23 Wesen (Hexen, Katzen, Kröten, Fledermäuse, Rabe, Irrlicht, Irrwisch, Kehrbesen, Flatterbuch, Vogelscheuche, Alraune, Moorschrat, Dornling, Fundstück, fliegender Besen – alle `mcfs:…`), Gegenstände Modriger Sud, Dornensud, Bitterer Sud, Glimmender Sud, Leuchtender Sud und Hexenflug-Trank samt ihren sechs Brau-Rezepten, Hexenbesen, Übungsbesen, Hexenhut | **Alle Sude, Hexenflug-Tränke, Hexenbesen, Übungsbesen und Hexenhüte verschwinden** aus Inventaren, Truhen und Brauständen, sobald Minecraft sie ohne das Pack lädt, ebenso alle Wesen des Moors; die Brau-Rezepte gibt es nicht mehr. Die Erfolge des Hexenmoors führt das Erfolgs-Pack nicht mehr; der Stand der Hexenprüfung bleibt in der Welt gespeichert. Das Land und alles dort Gebaute bleibt in der Welt, ist aber nicht mehr erreichbar; wer dort steht, landet in der Oberwelt. **Standardmäßig ausgeschaltet** ([Hexenmoor](33-hexenmoor.md)) |
 
 Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abhängigkeiten-zwischen-den-funktionen).
 
@@ -59,12 +60,13 @@ Welche Funktionen auf anderen aufbauen, steht unten unter [Abhängigkeiten](#abh
   `blocks.json`) über `textures/terrain_texture.json`.
 - Der Satz unter dem Namen einer Funktion ist die `description` aus dem `manifest.json` des Behavior Packs.
 
-### Himmelswelt, Uhrwerkstadt und Nordpol von vorn
+### Himmelswelt, Uhrwerkstadt, Nordpol und Hexenmoor von vorn
 
-Das Zurücksetzen der Himmelswelt, der Uhrwerkstadt und des Nordpols steht nicht hier, sondern im Tab **„Welt“** (je eine Karte mit
-zwei Schaltern und „Ausführen“), solange die jeweilige Funktion läuft: [Himmelswelt](26-himmelswelt.md#von-vorn-beginnen),
+Das Zurücksetzen der Himmelswelt, der Uhrwerkstadt, des Nordpols und des Hexenmoors steht nicht hier, sondern im Tab **„Welt“** (je eine Karte mit
+Schaltern und „Ausführen“), solange die jeweilige Funktion läuft: [Himmelswelt](26-himmelswelt.md#von-vorn-beginnen),
 [Uhrwerkstadt](28-uhrwerkstadt.md#von-vorn-beginnen),
-[Nordpol](32-nordpol.md#von-vorn-beginnen).
+[Nordpol](32-nordpol.md#von-vorn-beginnen),
+[Hexenmoor](33-hexenmoor.md#von-vorn-beginnen).
 
 ### Eigene Gegenstände verschenken (Tab „Spenden“)
 
@@ -86,7 +88,7 @@ Blöcke der Funktionen, die gerade laufen – mit Namen und Bild wie bei den Rez
 
 ## Abhängigkeiten zwischen den Funktionen
 
-Stand 2026-12-06 (bis M33). Bei jedem neuen Pack wird diese Liste ergänzt. Der Nordpol (M33) hat die feste Bindung an sein Grafik-Pack und seit 0.3.0 eine lose Verbindung zu den Erfolgen (Tabelle unten). Die Weihnachtsdeko (M31) hat nur die
+Stand 2026-12-14 (bis M34). Bei jedem neuen Pack wird diese Liste ergänzt. Das Hexenmoor (M34) hat die feste Bindung an sein Grafik-Pack und seit 0.2.0 eine lose Verbindung zu den Erfolgen (Tabelle unten). Der Nordpol (M33) hat die feste Bindung an sein Grafik-Pack und seit 0.3.0 eine lose Verbindung zu den Erfolgen (Tabelle unten). Die Weihnachtsdeko (M31) hat nur die
 feste Bindung an ihr Grafik-Pack und keine losen Verbindungen. Die Uhrwerkstadt (M29) hat nur die feste
 Bindung an ihr Grafik-Pack; lose Verbindungen zu anderen Packs gibt es keine. Ihr Tor (seit 0.6.0) hat eigene Blöcke und einen eigenen Schlüssel; mit dem Himmelstor teilt es nur die Bauform, nicht den Code – beide Tore stehen auch nebeneinander, und jedes Pack lässt sich ohne das andere schalten.
 
@@ -107,6 +109,7 @@ entfernen**, nur gemeinsam:
 | `mcportal_uhrwerk` | `mcportal_uhrwerk_rp` | Texturen und Namen der dreizehn Blöcke, Himmelsfarbe, Atmosphäre und Dunst der Stadt (auch der dichte Dunst der schlafenden Viertel), Modelle und Texturen der 23 Wesen (ohne das Grafik-Pack sind sie unsichtbar), Symbol und getragenes Modell der Federwerk-Stiefel |
 | `mcportal_xmas` | `mcportal_xmas_rp` | Modelle, Texturen, Bildfolgen (Blinken, Kerzenflammen) und Namen der Lichterketten und Kränze |
 | `mcportal_nordpol` | `mcportal_nordpol_rp` | Modelle, Texturen und Bewegungen von Rentier und Elf, Aussehen des Polarfuchses, Modelle von Weihnachtsmann und Fundstücken (ohne das Grafik-Pack sind sie unsichtbar), Bilder und Namen von Rentiersattel, Schneekugel und Weihnachtsmannhose, das getragene Modell der Hose, Himmelsfarbe und Dunst des Nordpols (auch der dichte Dunst des Schneesturms) |
+| `mcportal_hexenmoor` | `mcportal_hexenmoor_rp` | Modelle, Texturen, Bewegungen und Namen aller Wesen (ohne das Grafik-Pack sind sie unsichtbar), der getragene Hexenhut, Bilder und Namen der Besen, des Huts, der fünf Sude und des Hexenflug-Tranks, alle Partikel der Sude, der Reise und der Hütte (ohne das Grafik-Pack wirken die Sude, aber man sieht nichts davon), Himmelsfarbe und Dunst des Moors |
 
 Alle Grafik-Packs sind für Lebendige Grafik gekennzeichnet ([M30](29-lebendige-grafik.md)). Ein einziges aktives
 Grafik-Pack ohne das Kennzeichen sperrt den Schalter für die ganze Welt.
@@ -132,6 +135,7 @@ es fehlt nur der Teil, der vom Partner kommt:
 | Erfolge (`mcportal_achievements`) | Events | `mcfs:event_news` | keine Event-Erfolge; alle anderen Erfolge gehen weiter |
 | Himmelswelt (`mcportal_skybound`) | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge der Himmelswelt; sie zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Himmelswelt kennt das Erfolgs-Pack diese Erfolge nicht, alle anderen gehen weiter |
 | Nordpol (`mcportal_nordpol`) **ab 0.3.0** | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge des Nordpols; er zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Nordpol kennt das Erfolgs-Pack diese Erfolge nicht |
+| Hexenmoor (`mcportal_hexenmoor`) **ab 0.2.0** | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge des Hexenmoors; es zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Hexenmoor kennt das Erfolgs-Pack diese Erfolge nicht |
 | Uhrwerkstadt (`mcportal_uhrwerk`) **ab 0.10.0** | Erfolge **ab 1.5.0** | `mcfs:ach_ext`, `mcfs:ach_hello` | keine Erfolge der Uhrwerkstadt; sie zählt für sich weiter und übergibt den Stand, sobald die Erfolge laufen. Umgekehrt: Ohne Uhrwerkstadt kennt das Erfolgs-Pack diese Erfolge nicht, alle anderen gehen weiter |
 | Feiertage (`mcportal_holidays`) | Sterntaler **ab 1.1.0** | `mcfs:holiday_news` | Türchen ohne Sterntaler, die Gegenstände kommen trotzdem |
 | Tagesaufgaben (`mcportal_daily`) | Sterntaler **ab 1.2.0** | `mcfs:daily_news` | Aufgaben ohne Sterntaler |
@@ -140,7 +144,7 @@ es fehlt nur der Teil, der vom Partner kommt:
 
 Die Versionsgrenzen gelten in eine Richtung: Ein älterer Shop hört die Nachrichten einfach nicht. Darum beim
 Installieren **zuerst den Shop** aktualisieren (`NO_RESTART=1`), dann das Pack, das ihm Nachrichten schickt.
-Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der Himmelswelt, der Uhrwerkstadt und des Nordpols nicht.
+Dasselbe gilt für die Erfolge: Ein Erfolgs-Pack vor 1.5.0 hört die Erfolge der Himmelswelt, der Uhrwerkstadt, des Nordpols und des Hexenmoors nicht.
 
 ### Im Portal
 
@@ -190,9 +194,9 @@ folgt dann der Uhr des Geräts). Die gespeicherten Daten im Portal bleiben in je
   ohne Neustart. Einschalten geht dann im Portal.
 - Ein **Update-Rollback** stellt die Welt mitsamt ACLs wieder her (`tar --acls`).
 - Neue Server (`setup.sh --install`) starten mit allen Funktionen an (`provision/packs.list`), **außer den eigenen
-  Dimensionen**. Himmelswelt, Uhrwerkstadt und Nordpol (und später jede weitere Dimension) stehen in `packs.list` mit dem dritten Wort
+  Dimensionen**. Himmelswelt, Uhrwerkstadt, Nordpol und Hexenmoor (und später jede weitere Dimension) stehen in `packs.list` mit dem dritten Wort
   `off`: Sie sind **bereits installiert, müssen aber erst aktiviert werden** – hier im Tab „Funktionen“, Schalter
-  „Himmelswelt“, „Uhrwerkstadt“ bzw. „Nordpol“, dann der angebotene Neustart. Grund: Eine Dimension lässt sich nicht rückstandslos wieder aus einer
+  „Himmelswelt“, „Uhrwerkstadt“, „Nordpol“ bzw. „Hexenmoor“, dann der angebotene Neustart. Grund: Eine Dimension lässt sich nicht rückstandslos wieder aus einer
   Welt nehmen (Ausschalten lässt sie und alles Gebaute in der Welt liegen), und ihr Aufbau belastet den Server
   eine halbe Stunde im Hintergrund. Ein Server, auf dem sie schon läuft, behält sie bei Updates eingeschaltet.
 

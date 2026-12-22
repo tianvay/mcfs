@@ -1,0 +1,110 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.mcfs.flatterbuch",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                7.5,
+                -3.5
+              ],
+              "size": [
+                1,
+                1,
+                7
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cover_l",
+          "pivot": [
+            0.5,
+            8,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                0.5,
+                7.75,
+                -3
+              ],
+              "size": [
+                5,
+                1,
+                6
+              ],
+              "uv": [
+                16,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cover_r",
+          "pivot": [
+            -0.5,
+            8,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -5.5,
+                7.75,
+                -3
+              ],
+              "size": [
+                5,
+                1,
+                6
+              ],
+              "uv": [
+                38,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

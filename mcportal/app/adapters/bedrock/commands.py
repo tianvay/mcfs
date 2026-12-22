@@ -221,6 +221,25 @@ def nordpol_reset(mode: str) -> str:
     return f"scriptevent mcfs:nordpol reset {mode}"
 
 
+HEXENMOOR_RESETS = ("story", "world", "all")
+
+
+def hexenmoor_reset(mode: str) -> str:
+    """The Hexenmoor from the beginning. story: the trials of the head witch are open again; world: the land is
+    emptied and built anew (what players built there is gone); all: both."""
+    if mode not in HEXENMOOR_RESETS:
+        raise ValueError("unknown reset")
+    return f"scriptevent mcfs:hexenmoor reset {mode}"
+
+
+def hexenmoor_foes(on: bool) -> str:
+    """Hostile creatures off the ways of the Hexenmoor: on or off at once, without a restart. Off also removes the
+    ones that are there."""
+    if not isinstance(on, bool):
+        raise ValueError("on or off")
+    return f"scriptevent mcfs:hexenmoor foes {'on' if on else 'off'}"
+
+
 def achievement_titles(on: bool) -> str:
     """Titles in front of the players' names: off at once when the achievements pack is switched off (it runs on
     until the restart), on again when it is switched back on."""

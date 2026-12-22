@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_brewing_mix": {
+    "description": {
+      "identifier": "mcfs:brew_hexenflug_trank"
+    },
+    "tags": [
+      "brewing_stand"
+    ],
+    "input": "mcfs:leuchtender_sud",
+    "reagent": "minecraft:end_rod",
+    "output": "mcfs:hexenflug_trank"
+  }
+}

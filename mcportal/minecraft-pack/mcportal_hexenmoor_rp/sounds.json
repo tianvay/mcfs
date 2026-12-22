@@ -1,0 +1,152 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "mcfs:moorkatze": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.cat.meow",
+          "hurt": "mob.cat.hit"
+        }
+      },
+      "mcfs:kater_grimm": {
+        "volume": 0.8,
+        "pitch": [
+          0.7,
+          0.9
+        ],
+        "events": {
+          "ambient": "mob.cat.purr",
+          "hurt": "mob.cat.hiss"
+        }
+      },
+      "mcfs:schattenkatze": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.cat.hiss",
+          "hurt": "mob.cat.hit",
+          "death": "mob.cat.hit"
+        }
+      },
+      "mcfs:moorkroete": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.frog.ambient",
+          "hurt": "mob.frog.hurt",
+          "death": "mob.frog.death"
+        }
+      },
+      "mcfs:giftkroete": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.frog.ambient",
+          "hurt": "mob.frog.hurt",
+          "death": "mob.frog.death"
+        }
+      },
+      "mcfs:ochsenunke": {
+        "volume": 0.8,
+        "pitch": [
+          0.7,
+          0.9
+        ],
+        "events": {
+          "ambient": "mob.frog.ambient"
+        }
+      },
+      "mcfs:moorfledermaus": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.bat.idle",
+          "hurt": "mob.bat.hurt",
+          "death": "mob.bat.death"
+        }
+      },
+      "mcfs:blutfledermaus": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.bat.idle",
+          "hurt": "mob.bat.hurt",
+          "death": "mob.bat.death"
+        }
+      },
+      "mcfs:rabe": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.parrot.idle",
+          "hurt": "mob.parrot.hurt",
+          "death": "mob.parrot.death"
+        }
+      },
+      "mcfs:moorhexe": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.witch.ambient"
+        }
+      },
+      "mcfs:nebelhexe": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.witch.ambient",
+          "hurt": "mob.witch.hurt",
+          "death": "mob.witch.death"
+        }
+      },
+      "mcfs:hexe": {
+        "volume": 0.8,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.witch.ambient"
+        }
+      },
+      "mcfs:oberhexe": {
+        "volume": 0.8,
+        "pitch": [
+          0.7,
+          0.9
+        ],
+        "events": {
+          "ambient": "mob.witch.ambient"
+        }
+      }
+    }
+  }
+}

@@ -145,15 +145,16 @@ const SKY_PARTS = {
     + "schon nach wenigen Sekunden wieder.",
 };
 
-/** Each of the three cards is there only while its world runs. */
+/** Each of the four cards is there only while its world runs. */
 async function loadWorldSky() {
-  const sky = $("#world-sky"), uw = $("#world-uw"), np = $("#world-np");
+  const sky = $("#world-sky"), uw = $("#world-uw"), np = $("#world-np"), hm = $("#world-hm");
   try {
     const data = await api("GET", "/api/features");
     sky.hidden = !data.features.some((f) => f.id === SKY_FEATURE);
     uw.hidden = !data.features.some((f) => f.id === UW_FEATURE);
     np.hidden = !data.features.some((f) => f.id === NP_FEATURE);
-  } catch { sky.hidden = true; uw.hidden = true; np.hidden = true; }
+    hm.hidden = !data.features.some((f) => f.id === HM_FEATURE);
+  } catch { sky.hidden = true; uw.hidden = true; np.hidden = true; hm.hidden = true; }
 }
 
 function skyChosen() {
@@ -271,6 +272,58 @@ async function npRun() {
 document.getElementById("np-story").addEventListener("change", npSwitched);
 document.getElementById("np-world").addEventListener("change", npSwitched);
 document.getElementById("np-run").addEventListener("click", npRun);
+
+// ---------- the Hexenmoor from the beginning (admin, tab "Welt") ----------
+// The story (the witches' trial), the land, or both; and the hostile creatures on or off at once.
+
+const HM_FEATURE = "mcportal_hexenmoor";
+const HM_PARTS = {
+  story: "Die Runen an den Zirkelsteinen erlöschen, Kräuter, Katzen, Irrlichter und der große Sud sind wieder offen, "
+    + "Oberhexe Griselda zieht sich zurück, und jeder muss die Flugprüfung neu fliegen.",
+  world: "⚠ Das ganze Land wird geleert und neu gesetzt: Was Spieler dort gebaut oder in Truhen gelegt haben, ist "
+    + "danach weg. Wer gerade dort ist, wird zurückgeholt. Das dauert etwa 1 bis 3 Minuten; betreten kann man das "
+    + "Hexenmoor schon nach wenigen Sekunden wieder.",
+};
+
+function hmChosen() {
+  const story = $("#hm-story").checked, land = $("#hm-world").checked;
+  return story && land ? "all" : story ? "story" : land ? "world" : null;
+}
+
+function hmSwitched() {
+  $("#hm-run").disabled = !hmChosen();
+}
+
+async function hmRun() {
+  const mode = hmChosen();
+  if (!mode) return;
+  const parts = [];
+  if (mode !== "world") parts.push(`Geschichte neu starten: ${HM_PARTS.story}`);
+  if (mode !== "story") parts.push(`Hexenmoor neu aufbauen: ${HM_PARTS.world}`);
+  parts.push("Sude, Tränke, Hexenbesen, Hexenhüte und Erfolge der Spieler bleiben.");
+  if (!(await dialog(`Hexenmoor zurücksetzen?\n\n${parts.join("\n\n")}`))) return;
+  $("#hm-run").disabled = true;
+  try {
+    await api("POST", "/api/hexenmoor/reset", { mode });
+    $("#hm-story").checked = false;
+    $("#hm-world").checked = false;
+    toast(mode === "story" ? "Die Hexenprüfung beginnt von vorn" : "Das Hexenmoor wird neu aufgebaut (etwa 1 bis 3 Minuten)");
+  } catch (e) { toast(e.message, true); }
+  hmSwitched();
+}
+
+async function hmFoes(on) {
+  try {
+    await api("POST", "/api/hexenmoor/foes", { on });
+    toast(on ? "Im Hexenmoor lauern abseits der Wege wieder Gegner" : "Im Hexenmoor gibt es keine Gegner mehr");
+  } catch (e) { toast(e.message, true); }
+}
+
+document.getElementById("hm-story").addEventListener("change", hmSwitched);
+document.getElementById("hm-world").addEventListener("change", hmSwitched);
+document.getElementById("hm-run").addEventListener("click", hmRun);
+document.getElementById("hm-foes-off").addEventListener("click", () => hmFoes(false));
+document.getElementById("hm-foes-on").addEventListener("click", () => hmFoes(true));
 
 function packWarning(f) {
   const lines = [`„${f.name}“ ausschalten?`];

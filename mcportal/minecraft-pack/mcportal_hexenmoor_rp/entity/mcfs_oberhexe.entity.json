@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:oberhexe",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_oberhexe"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.oberhexe"
+      },
+      "animations": {
+        "walk2": "animation.mcfs.hm.walk2",
+        "look": "animation.mcfs.hm.look"
+      },
+      "scripts": {
+        "animate": [
+          "walk2",
+          "look"
+        ],
+        "scale": "1.3"
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_oberhexe"
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:hexe",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_hexe_salbei",
+        "brodel": "textures/entity/mcfs_hexe_brodel",
+        "mau": "textures/entity/mcfs_hexe_mau",
+        "reisig": "textures/entity/mcfs_hexe_reisig"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.hexe"
+      },
+      "animations": {
+        "walk2": "animation.mcfs.hm.walk2",
+        "look": "animation.mcfs.hm.look"
+      },
+      "scripts": {
+        "animate": [
+          "walk2",
+          "look"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_hexe"
+      ]
+    }
+  }
+}

@@ -327,6 +327,29 @@
               Dauert etwa 2 bis 5 Minuten.</small></span></label>
         <div class="sky-run-row"><button id="np-run" class="btn primary" type="button" disabled>Ausführen</button></div>
       </div>
+      <div id="world-hm" class="card" hidden>
+        <h2>🧙 Hexenmoor zurücksetzen</h2>
+        <p class="note small">Die Hexenprüfung und das Moor so herstellen, wie sie am ersten Tag waren. Wähle, was
+          zurückgesetzt wird, und drücke dann „Ausführen“. Sude, Tränke, Hexenbesen, Hexenhüte und Erfolge der
+          Spieler bleiben in jedem Fall.</p>
+        <label class="switch"><input id="hm-story" type="checkbox">
+          <span><b>Geschichte neu starten</b>
+            <small>Die Runen an den Zirkelsteinen erlöschen, alle vier Prüfungen sind wieder offen, und jeder muss die
+              Flugprüfung neu fliegen. Das Land und Gebautes bleiben. Dauert Sekunden.</small></span></label>
+        <label class="switch"><input id="hm-world" type="checkbox">
+          <span><b>Hexenmoor neu aufbauen</b>
+            <small>Das ganze Land wird geleert und neu gesetzt – was Spieler dort gebaut oder in Truhen gelegt haben,
+              ist danach weg. Dauert etwa 1 bis 3 Minuten.</small></span></label>
+        <div class="sky-run-row"><button id="hm-run" class="btn primary" type="button" disabled>Ausführen</button></div>
+        <h3 class="events-sub">Gegner im Moor</h3>
+        <p class="note small">Abseits der Wege lauern im Moor Moorschrate, Dornlinge, Irrwische und Nebelhexen. Am See,
+          an den Stegen, in der Hütte und an den Orten mit Namen ist man immer sicher. Für kleine Kinder lassen sich
+          die Gegner ganz ausschalten – das gilt sofort, ohne Neustart, und bleibt bis zum Einschalten.</p>
+        <div class="sky-run-row">
+          <button id="hm-foes-off" class="btn" type="button">Gegner ausschalten</button>
+          <button id="hm-foes-on" class="btn" type="button">Gegner einschalten</button>
+        </div>
+      </div>
     </section>
 
     <!-- Funktionen: everyone sees what runs (with recipes), the admin switches (M17) -->

@@ -528,6 +528,16 @@ class FakeAdapter:
         nordpol_reset(mode)  # same validation as the real console command
         self._log("[Scripting] [mcportal-nordpol] " + json.dumps({"v": 1, "reset": mode}))
 
+    def hexenmoor_reset_live(self, mode: str) -> None:
+        from .bedrock.commands import hexenmoor_reset
+        hexenmoor_reset(mode)  # same validation as the real console command
+        self._log("[Scripting] [mcportal-hexenmoor] " + json.dumps({"v": 1, "reset": mode}))
+
+    def hexenmoor_foes_live(self, on: bool) -> None:
+        from .bedrock.commands import hexenmoor_foes
+        hexenmoor_foes(on)  # same validation as the real console command
+        self._log("[Scripting] [mcportal-hexenmoor] " + json.dumps({"v": 1, "foes": "on" if on else "off", "gone": 0}))
+
     def achievement_titles_live(self, on: bool) -> None:
         self._log("[Scripting] [mcportal-ach] " + json.dumps({"v": 1, "titles_off": not on}))
         if not on:  # like the pack: everybody plain at once

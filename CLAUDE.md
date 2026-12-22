@@ -17,5 +17,7 @@
   Nachricht per `sendScriptEvent`, Mindestversion, Wesen/Items eines anderen Packs) oder lässt es sich nicht einzeln
   entfernen, gehört das in derselben Änderung in die Tabellen unter „Abhängigkeiten zwischen den Funktionen“ in
   `docs/16-funktionen-schalten.md` und als Hinweis oben auf die Seite des Packs.
+- **Eigene Dimension bauen oder ändern:** zuerst `.claude/dimensionen-bauen.md` lesen (Aufbau der Packs, Bauschleife,
+  Reise, Portal, Tests, Fallstricke) statt im Code zu suchen; neue Erkenntnisse dort nachtragen.
 - Jede Änderung an der Minecraft-Installation bekommt eine Nummer (M1, M2, …) und eine Seite unter `docs/`:
   was, warum, welche Dateien, Sicherung, Rückweg.

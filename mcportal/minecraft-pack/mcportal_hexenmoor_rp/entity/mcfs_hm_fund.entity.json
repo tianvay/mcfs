@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:hm_fund",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "kraut": "textures/entity/mcfs_hm_kraut",
+        "ring": "textures/entity/mcfs_hm_ring"
+      },
+      "geometry": {
+        "kraut": "geometry.mcfs.hm_kraut",
+        "ring": "geometry.mcfs.hm_ring"
+      },
+      "animations": {
+        "turn": "animation.mcfs.hm.turn"
+      },
+      "scripts": {
+        "animate": [
+          "turn"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_hm_fund"
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:vogelscheuche",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_vogelscheuche",
+        "awake": "textures/entity/mcfs_vogelscheuche_wach"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.vogelscheuche"
+      },
+      "animations": {
+        "scare": "animation.mcfs.hm.scare",
+        "look": "animation.mcfs.hm.look"
+      },
+      "scripts": {
+        "animate": [
+          "scare",
+          "look"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_vogelscheuche"
+      ]
+    }
+  }
+}

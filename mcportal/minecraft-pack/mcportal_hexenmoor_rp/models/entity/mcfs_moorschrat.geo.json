@@ -1,0 +1,201 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.mcfs.moorschrat",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            6,
+            0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0.25,
+                -5
+              ],
+              "size": [
+                12,
+                10,
+                10
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                10.25,
+                -3.5
+              ],
+              "size": [
+                9,
+                1,
+                7
+              ],
+              "uv": [
+                0,
+                33
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            11,
+            -1
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                11.25,
+                -5
+              ],
+              "size": [
+                8,
+                6,
+                7
+              ],
+              "uv": [
+                0,
+                20
+              ]
+            },
+            {
+              "origin": [
+                -2.5,
+                17.25,
+                -3.5
+              ],
+              "size": [
+                5,
+                1,
+                4
+              ],
+              "uv": [
+                32,
+                33
+              ]
+            },
+            {
+              "origin": [
+                1,
+                18.25,
+                -1
+              ],
+              "size": [
+                1,
+                4,
+                1
+              ],
+              "uv": [
+                50,
+                33
+              ]
+            },
+            {
+              "origin": [
+                -2.25,
+                18.25,
+                -2.5
+              ],
+              "size": [
+                1,
+                2,
+                1
+              ],
+              "uv": [
+                54,
+                33
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arm0",
+          "pivot": [
+            -7.5,
+            10,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -9,
+                1,
+                -2
+              ],
+              "size": [
+                3,
+                9,
+                4
+              ],
+              "uv": [
+                30,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arm1",
+          "pivot": [
+            7.5,
+            10,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                6,
+                1,
+                -2
+              ],
+              "size": [
+                3,
+                9,
+                4
+              ],
+              "uv": [
+                44,
+                20
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -96,7 +96,7 @@ Systempaket, kein Grafik-Pack.
 kommen über `packs.list` mit, **aber ausgeschaltet** (drittes Wort `off`): Die Dateien liegen in der Welt, in
 `world_behavior_packs.json` und `world_resource_packs.json` stehen sie nicht. **Wer die Himmelswelt möchte, schaltet
 sie im Portal ein: Tab „Funktionen“ → Himmelswelt → Schalter, dann der Neustart, den das Portal anbietet.** Das gilt
-für jede eigene Dimension (auch die Uhrwerkstadt und den Nordpol; sobald eine läuft, stellt das Portal sie auf der Startseite mit einer Karte vor – bei mehreren im Wechsel, `app/web/worlds.js`, kommt mit dem Portal-Code): Eine Dimension lässt sich nicht rückstandslos wieder aus
+für jede eigene Dimension (auch die Uhrwerkstadt, den Nordpol und das Hexenmoor; sobald eine läuft, stellt das Portal sie auf der Startseite mit einer Karte vor – bei mehreren im Wechsel, `app/web/worlds.js`, kommt mit dem Portal-Code): Eine Dimension lässt sich nicht rückstandslos wieder aus
 einer Welt nehmen, und ihr Aufbau beschäftigt den Server eine halbe Stunde im Hintergrund. `verify.sh` meldet solche
 Packs als Hinweis „installiert, ausgeschaltet“, nicht als Fehler. Ein Server, auf dem die Himmelswelt schon läuft,
 behält sie bei jedem Update eingeschaltet. `deploy/world-pack.sh <pack> apply` setzt ein solches Pack in einer Welt,
@@ -130,6 +130,17 @@ baut das Land im Hintergrund (das Dorf steht nach Sekunden, der Rest nach wenige
 selbst gebauten Schneekugel (Rezept bringt das Pack mit, `/nordpol kugel` zeigt es). Seine Erfolge zeigt das
 Erfolgs-Pack an, wenn es läuft (lose Verbindung). Zurücksetzen lässt sich der
 Nordpol im Tab „Welt“; auf der Startseite stellt ihn eine Karte vor. Kein Systempaket, keine Spielregel, kein
+`server.properties`-Wert, kein Rechte-Schritt.
+
+**Hexenmoor (M34, [Hexenmoor](33-hexenmoor.md)):** die Packs `mcportal_hexenmoor` und `mcportal_hexenmoor_rp` kommen über
+`packs.list` mit, **aber ausgeschaltet** (`off`), wie jede eigene Dimension. **Wer das Hexenmoor möchte: Tab
+„Funktionen“ → Hexenmoor → Schalter, dann der angebotene Neustart** – vorher die Welt sichern. Der erste Start danach
+baut das Land im Hintergrund (Hexenring, Steg und Hütte stehen nach Sekunden, der Rest nach wenigen Minuten). Hin kommt
+jeder mit einem selbst gebrauten Hexenflug-Trank (sieben Schritte am Braustand, `/hexenmoor rezept` zeigt sie); die
+Brau-Rezepte bringt das Pack mit. Im Moor leben 21 Wesen, und die Hexenprüfung (fünf Aufgaben) führt zu Hexenbesen
+und Hexenhut. Die Erfolge des Hexenmoors zeigt das Erfolgs-Pack (ab 1.5.0, lose Verbindung – ohne es läuft alles
+andere unverändert). Zurücksetzen (Geschichte, Land) lässt sich das Hexenmoor im Tab „Welt“; dort schaltet ein Klick
+auch die Gegner im Moor aus oder ein, ohne Neustart. Auf der Startseite stellt es eine Karte vor. Kein Systempaket, keine Spielregel, kein
 `server.properties`-Wert, kein Rechte-Schritt.
 
 **Weihnachtsdeko (M31, [Weihnachtsdeko](30-weihnachtsdeko.md)):** die Packs `mcportal_xmas` und `mcportal_xmas_rp`

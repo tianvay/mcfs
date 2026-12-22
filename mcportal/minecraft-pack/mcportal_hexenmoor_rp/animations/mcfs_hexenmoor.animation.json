@@ -1,0 +1,371 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.mcfs.hm.walk4": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5)",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5))",
+            0,
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5))",
+            0,
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 38.17) * 35.0 * Math.min(1.0, query.modified_move_speed * 2.5)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.walk2": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0))",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)) * 0.6",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)) * 0.3",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.tail": {
+      "loop": true,
+      "bones": {
+        "tail": {
+          "rotation": [
+            "-18.0 + Math.sin(query.life_time * 90.0) * 10.0",
+            "Math.sin(query.life_time * 140.0) * 18.0",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.hop": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "Math.abs(Math.sin(query.modified_distance_moved * 120.0)) * 2.5 * Math.min(1.0, query.modified_move_speed * 4.0)",
+            0
+          ]
+        },
+        "throat": {
+          "scale": [
+            "1.0 + Math.max(0.0, Math.sin(query.life_time * 200.0)) * 0.5",
+            "1.0 + Math.max(0.0, Math.sin(query.life_time * 200.0)) * 0.6",
+            "1.0 + Math.max(0.0, Math.sin(query.life_time * 200.0)) * 1.2"
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.flap": {
+      "loop": true,
+      "bones": {
+        "wing_l": {
+          "rotation": [
+            0,
+            0,
+            "Math.sin(query.life_time * 900.0) * 42.0"
+          ]
+        },
+        "wing_r": {
+          "rotation": [
+            0,
+            0,
+            "-(Math.sin(query.life_time * 900.0) * 42.0)"
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "Math.sin(query.life_time * 900.0) * -0.8",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.bird": {
+      "loop": true,
+      "bones": {
+        "wing_l": {
+          "rotation": [
+            0,
+            0,
+            "query.is_on_ground ? 0.0 : -50.0 + Math.sin(query.life_time * 900.0) * 42.0"
+          ]
+        },
+        "wing_r": {
+          "rotation": [
+            0,
+            0,
+            "query.is_on_ground ? 0.0 : 50.0 - (Math.sin(query.life_time * 900.0) * 42.0)"
+          ]
+        },
+        "head": {
+          "rotation": [
+            0,
+            0,
+            "Math.sin(query.life_time * 40.0) > 0.7 ? 22.0 : 0.0"
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            "query.is_on_ground ? Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0) : 50.0",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "query.is_on_ground ? -(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)) : 50.0",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.float": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "Math.sin(query.life_time * 160.0) * 1.5",
+            0
+          ],
+          "rotation": [
+            0,
+            "Math.sin(query.life_time * 70.0) * 20.0",
+            0
+          ],
+          "scale": [
+            "1.0 + Math.sin(query.life_time * 500.0) * 0.06",
+            "1.0 + Math.sin(query.life_time * 430.0) * 0.1",
+            "1.0 + Math.sin(query.life_time * 500.0) * 0.06"
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.book": {
+      "loop": true,
+      "bones": {
+        "cover_l": {
+          "rotation": [
+            0,
+            0,
+            "20.0 + Math.sin(query.life_time * 500.0) * 35.0"
+          ]
+        },
+        "cover_r": {
+          "rotation": [
+            0,
+            0,
+            "-20.0 - Math.sin(query.life_time * 500.0) * 35.0"
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "Math.sin(query.life_time * 500.0) * -1.0",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.sweep": {
+      "loop": true,
+      "bones": {
+        "stick": {
+          "rotation": [
+            "Math.sin(query.life_time * 360.0) * 14.0",
+            0,
+            "Math.cos(query.life_time * 360.0) * 10.0"
+          ]
+        },
+        "bristles": {
+          "rotation": [
+            "Math.sin(query.life_time * 360.0) * -24.0",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.scare": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            "query.variant == 1 ? Math.abs(Math.sin(query.life_time * 400.0)) * 3.0 : 0.0",
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            "query.variant == 1 ? Math.sin(query.life_time * 400.0) * 8.0 : 0.0"
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            0,
+            0,
+            "query.variant == 1 ? Math.sin(query.life_time * 500.0) * 25.0 : 6.0"
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            0,
+            0,
+            "query.variant == 1 ? Math.sin(query.life_time * 500.0) * 25.0 : -6.0"
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.mandrake": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            "query.variant == 1 ? 0.0 : -7.5",
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            0,
+            0,
+            "query.variant == 1 ? Math.sin(query.life_time * 900.0) * 50.0 : 0.0"
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            0,
+            0,
+            "query.variant == 1 ? Math.sin(query.life_time * 900.0) * -50.0 : 0.0"
+          ]
+        },
+        "leaves": {
+          "rotation": [
+            0,
+            "Math.sin(query.life_time * 60.0) * 8.0",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.lump": {
+      "loop": true,
+      "bones": {
+        "arm0": {
+          "rotation": [
+            "(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)) * 0.6",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "-(Math.cos(query.modified_distance_moved * 60.0) * 40.0 * Math.min(1.0, query.modified_move_speed * 4.0)) * 0.6",
+            0,
+            0
+          ]
+        },
+        "body": {
+          "scale": [
+            1.0,
+            "1.0 + Math.sin(query.life_time * 120.0) * 0.04",
+            1.0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.turn": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            0,
+            "query.variant == 1 ? 0.0 : query.life_time * 50.0",
+            0
+          ],
+          "position": [
+            0,
+            "Math.sin(query.life_time * 120.0) * 1.2",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mcfs.hm.ride": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "Math.sin(query.life_time * 200.0) * 0.6",
+            0
+          ],
+          "rotation": [
+            "Math.sin(query.life_time * 130.0) * 2.0",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

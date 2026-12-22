@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:schattenkatze",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_schattenkatze"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.moorkatze"
+      },
+      "animations": {
+        "walk4": "animation.mcfs.hm.walk4",
+        "look": "animation.mcfs.hm.look",
+        "tail": "animation.mcfs.hm.tail"
+      },
+      "scripts": {
+        "animate": [
+          "walk4",
+          "look",
+          "tail"
+        ],
+        "scale": "1.1"
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_schattenkatze"
+      ]
+    }
+  }
+}

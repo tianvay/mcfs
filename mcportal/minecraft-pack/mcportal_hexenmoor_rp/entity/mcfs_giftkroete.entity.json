@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:giftkroete",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_giftkroete"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.moorkroete"
+      },
+      "animations": {
+        "hop": "animation.mcfs.hm.hop"
+      },
+      "scripts": {
+        "animate": [
+          "hop"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_giftkroete"
+      ]
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:alraune",
+      "spawn_category": "creature",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mcfs_hexenmoor",
+          "alraune",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.4,
+        "height": 0.4
+      },
+      "minecraft:health": {
+        "value": 10,
+        "max": 10
+      },
+      "minecraft:physics": {},
+      "minecraft:persistent": {},
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no",
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "event": "mcfs:pull",
+              "target": "self"
+            }
+          }
+        ]
+      }
+    },
+    "component_groups": {
+      "mcfs:planted": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "has_equipment",
+                  "subject": "other",
+                  "domain": "hand",
+                  "value": "bone_meal"
+                },
+                "event": "mcfs:soothe"
+              },
+              "use_item": true,
+              "swing": true,
+              "spawn_items": {
+                "table": "loot_tables/entities/mcfs_alraune.json"
+              },
+              "interact_text": "action.interact.feed"
+            },
+            {
+              "on_interact": {
+                "filters": {
+                  "none_of": [
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "value": "bone_meal"
+                    }
+                  ]
+                },
+                "event": "mcfs:pull"
+              },
+              "swing": true,
+              "interact_text": "action.interact.harvest"
+            }
+          ]
+        }
+      },
+      "mcfs:running": {
+        "minecraft:variant": {
+          "value": 1
+        },
+        "minecraft:movement": {
+          "value": 0.38
+        },
+        "minecraft:movement.basic": {},
+        "minecraft:jump.static": {},
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true
+        },
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 14,
+              "walk_speed_multiplier": 1.2,
+              "sprint_speed_multiplier": 1.2
+            }
+          ]
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 4,
+          "speed_multiplier": 1.0,
+          "interval": 1,
+          "xz_dist": 10,
+          "y_dist": 2
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": 12,
+          "time_down_event": {
+            "event": "mcfs:plant",
+            "target": "self"
+          }
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "mcfs:planted"
+          ]
+        }
+      },
+      "mcfs:pull": {
+        "remove": {
+          "component_groups": [
+            "mcfs:planted"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "mcfs:running"
+          ]
+        }
+      },
+      "mcfs:plant": {
+        "remove": {
+          "component_groups": [
+            "mcfs:running"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "mcfs:planted"
+          ]
+        }
+      },
+      "mcfs:soothe": {}
+    }
+  }
+}

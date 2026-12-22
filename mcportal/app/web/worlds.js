@@ -3,9 +3,18 @@
 // tab). Every slide can be hidden for this browser.
 //
 // A NEW DIMENSION gets one entry at the top of WORLD_NEWS and a picture of 900 x 300 in this folder
-// (tools/skybound_card.mjs, tools/uhrwerk_card.mjs, tools/nordpol_card.mjs draw them from the real generator).
+// (tools/skybound_card.mjs, tools/uhrwerk_card.mjs, tools/nordpol_card.mjs, tools/hexenmoor_card.mjs draw them from the real generator).
 // Nothing else.
 const WORLD_NEWS = [
+  {
+    pack: "mcportal_hexenmoor",
+    img: "/static/hexenmoor-huette.png",
+    alt: "Die Hütte der Oberhexe in der Dämmerung: ein riesiger Hexenhut auf Wurzelbeinen über dem Schwarzen See, mit leuchtenden Fenstern und einem violetten Auge",
+    title: "Neu: das Hexenmoor",
+    text: "Hinter dem Nebel liegt ein Moor in ewiger Dämmerung, und mitten im Schwarzen See steht auf Wurzelbeinen "
+      + "die Hütte der Oberhexe. Hin kommt nur, wer am Braustand in sieben Schritten ihren Hexenflug-Trank braut – "
+      + "mit Zutaten aus Sumpf, Taiga, Dschungel, Höhlen, Nether und End. Jeder Sud auf dem Weg ist selbst ein starker Trank.",
+  },
   {
     pack: "mcportal_nordpol",
     img: "/static/nordpol-dorf.png",

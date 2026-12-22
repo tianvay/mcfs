@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:alraune",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_alraune"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.alraune"
+      },
+      "animations": {
+        "mandrake": "animation.mcfs.hm.mandrake",
+        "walk2": "animation.mcfs.hm.walk2"
+      },
+      "scripts": {
+        "animate": [
+          "mandrake",
+          "walk2"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_alraune"
+      ]
+    }
+  }
+}

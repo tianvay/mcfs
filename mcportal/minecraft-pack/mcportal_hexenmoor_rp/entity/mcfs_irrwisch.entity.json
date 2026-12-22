@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mcfs:irrwisch",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mcfs_irrwisch"
+      },
+      "geometry": {
+        "default": "geometry.mcfs.irrlicht"
+      },
+      "animations": {
+        "float": "animation.mcfs.hm.float"
+      },
+      "scripts": {
+        "animate": [
+          "float"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mcfs_hm_irrwisch"
+      ]
+    }
+  }
+}

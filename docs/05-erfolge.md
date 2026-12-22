@@ -154,6 +154,7 @@ Katalog-Zeile neu ins Log – das Portal braucht dafür keine Änderung.
 Erstes Pack, das das nutzt: die [Himmelswelt](26-himmelswelt.md#erfolge) (11 Erfolge, 15 Stufen, Bereich „Himmelswelt“).
 Zweites: die [Uhrwerkstadt](28-uhrwerkstadt.md#erfolge) seit 0.10.0 (13 Erfolge, 19 Stufen, Bereich „Uhrwerkstadt“, Quelle `uhrwerk`).
 Drittes: der [Nordpol](32-nordpol.md#erfolge) seit 0.3.0 (12 Erfolge, 16 Stufen, Bereich „Nordpol“, Quelle `nordpol`).
+Viertes: das [Hexenmoor](33-hexenmoor.md#erfolge) seit 0.2.0 (15 Erfolge, 19 Stufen, Bereich „Hexenmoor“, Quelle `hexenmoor`).
 Ein Titel darf höchstens 24 Zeichen haben, sonst wird der ganze Erfolg verworfen.
 
 ## Änderung M7

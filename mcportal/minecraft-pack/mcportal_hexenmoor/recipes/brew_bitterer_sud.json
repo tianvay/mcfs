@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_brewing_mix": {
+    "description": {
+      "identifier": "mcfs:brew_bitterer_sud"
+    },
+    "tags": [
+      "brewing_stand"
+    ],
+    "input": "mcfs:dornensud",
+    "reagent": "minecraft:cocoa_beans",
+    "output": "mcfs:bitterer_sud"
+  }
+}

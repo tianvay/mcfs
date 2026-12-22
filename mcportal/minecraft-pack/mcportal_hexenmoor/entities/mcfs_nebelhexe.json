@@ -1,0 +1,113 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "mcfs:nebelhexe",
+      "spawn_category": "monster",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mcfs_hexenmoor",
+          "monster",
+          "nebelhexe",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 2.4
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:movement": {
+        "value": 0.25
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {
+          "min_distance": 64,
+          "max_distance": 88
+        }
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "reselect_targets": true,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 12
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:behavior.ranged_attack": {
+        "priority": 3,
+        "attack_interval_min": 3,
+        "attack_interval_max": 4,
+        "attack_radius": 10,
+        "speed_multiplier": 1.0
+      },
+      "minecraft:shooter": {
+        "def": "minecraft:splash_potion",
+        "aux_val": 17,
+        "magic": true,
+        "sound": "throw",
+        "power": 0.75,
+        "projectiles": [
+          {
+            "def": "minecraft:splash_potion",
+            "aux_val": 34,
+            "chance": 0.4,
+            "filters": {
+              "none_of": [
+                {
+                  "subject": "other",
+                  "test": "has_mob_effect",
+                  "value": "weakness"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.8
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 7,
+        "look_distance": 10.0,
+        "probability": 0.1
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/mcfs_nebelhexe.json"
+      }
+    },
+    "component_groups": {},
+    "events": {}
+  }
+}
